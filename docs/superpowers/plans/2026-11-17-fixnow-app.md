@@ -175,16 +175,16 @@
 - Consumes: File ảnh/video từ URI máy
 - Produces: Ảnh nén (<150KB dạng Base64 hoặc File JPEG) và URL ảnh/video bảo mật (`secure_url`) sau khi tải lên Cloudinary.
 
-- [ ] **Step 1: Viết test cho `MediaCompressorTest.java`**: Kiểm tra tính toán tỉ lệ scale nén ảnh sao cho dung lượng đầu ra không vượt quá ngưỡng cho phép.
-- [ ] **Step 2: Chạy test xác nhận fail**:
+- [x] **Step 1: Viết test cho `MediaCompressorTest.java`**: Kiểm tra tính toán tỉ lệ scale nén ảnh sao cho dung lượng đầu ra không vượt quá ngưỡng cho phép.
+- [x] **Step 2: Chạy test xác nhận fail**:
   Run: `powershell -Command "./gradlew testDebugUnitTest --tests com.fixnow.app.data.remote.media.MediaCompressorTest"`
   Expected: FAIL
-- [ ] **Step 3: Cài đặt `MediaCompressor.java`**:
+- [x] **Step 3: Cài đặt `MediaCompressor.java`**:
   - `compressImageToBase64(Context, Uri, maxWidth, maxHeight, quality)`
   - `compressImageToFile(Context, Uri, outputFile)`
-- [ ] **Step 4: Cài đặt `CloudinaryUploader.java`**:
+- [x] **Step 4: Cài đặt `CloudinaryUploader.java`**:
   - Gọi `MediaManager.get().upload(uri)` sử dụng `unsigned` upload preset từ `BuildConfig.CLOUDINARY_UPLOAD_PRESET`.
-- [ ] **Step 5: Chạy test xác nhận pass**:
+- [x] **Step 5: Chạy test xác nhận pass**:
   Run: `powershell -Command "./gradlew testDebugUnitTest --tests com.fixnow.app.data.remote.media.MediaCompressorTest"`
   Expected: PASS
 
@@ -202,20 +202,20 @@
 - Consumes: Base64 image data + mô tả triệu chứng của người dùng
 - Produces: `KetQuaChanDoanAi` (chuẩn JSON: `categoryCode`, `detectedIssue`, `estimatedMinPrice`, `estimatedMaxPrice`, `safetyAdvice`...).
 
-- [ ] **Step 1: Viết test `AiResponseParserTest.java`**: Kiểm tra việc parse chuỗi JSON trả về từ AI thành `KetQuaChanDoanAi` và xử lý trường hợp JSON có chứa định dạng markdown fence.
-- [ ] **Step 2: Chạy test xác nhận fail**:
+- [x] **Step 1: Viết test `AiResponseParserTest.java`**: Kiểm tra việc parse chuỗi JSON trả về từ AI thành `KetQuaChanDoanAi` và xử lý trường hợp JSON có chứa định dạng markdown fence.
+- [x] **Step 2: Chạy test xác nhận fail**:
   Run: `powershell -Command "./gradlew testDebugUnitTest --tests com.fixnow.app.data.remote.ai.AiResponseParserTest"`
   Expected: FAIL
-- [ ] **Step 3: Cài đặt Interface `AiDiagnosticService.java`**:
+- [x] **Step 3: Cài đặt Interface `AiDiagnosticService.java`**:
   - `void diagnoseIssue(String base64Image, String description, AiCallback callback);`
-- [ ] **Step 4: Cài đặt `GeminiVisionClient.java`**:
+- [x] **Step 4: Cài đặt `GeminiVisionClient.java`**:
   - Sử dụng `OkHttp` gọi endpoint `gemini-2.5-flash:generateContent?key=GEMINI_API_KEY`.
   - Thiết lập System Prompt neo giá tham chiếu địa phương và ép kiểu `application/json`.
-- [ ] **Step 5: Cài đặt `OpenAiVisionClient.java`**:
+- [x] **Step 5: Cài đặt `OpenAiVisionClient.java`**:
   - Sử dụng `OkHttp` gọi endpoint `v1/chat/completions` với model `gpt-4o-mini` và `response_format: {type: "json_object"}`.
-- [ ] **Step 6: Cài đặt `AiProviderManager.java`**:
+- [x] **Step 6: Cài đặt `AiProviderManager.java`**:
   - Điều phối: Gọi ưu tiên `GeminiVisionClient` (miễn phí hoàn toàn). Nếu gặp mã lỗi (4xx, 5xx, timeout), tự động chuyển tiếp sang `OpenAiVisionClient`.
-- [ ] **Step 7: Chạy test xác nhận pass**:
+- [x] **Step 7: Chạy test xác nhận pass**:
   Run: `powershell -Command "./gradlew testDebugUnitTest --tests com.fixnow.app.data.remote.ai.AiResponseParserTest"`
   Expected: PASS
 
