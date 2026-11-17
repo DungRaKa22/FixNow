@@ -1,3 +1,44 @@
 <resources>
-    <string name="app_name">Fixnow</string>
+    <string name="app_name">FixNow</string>
+    <string name="app_tagline">Kết nối thợ nhanh - Minh bạch chi phí với AI</string>
+
+    <!-- Auth -->
+    <string name="login_title">Đăng Nhập</string>
+    <string name="login_subtitle">Chào mừng bạn quay trở lại với FixNow</string>
+    <string name="email_label">Email</string>
+    <string name="email_hint">nhap_email@gmail.com</string>
+    <string name="password_label">Mật khẩu</string>
+    <string name="password_hint">••••••••</string>
+    <string name="btn_login">ĐĂNG NHẬP</string>
+    <string name="dont_have_account">Chưa có tài khoản? </string>
+    <string name="btn_register_prompt">Đăng ký ngay</string>
+
+    <string name="register_title">Tạo Tài Khoản</string>
+    <string name="register_subtitle">Chọn vai trò của bạn để bắt đầu</string>
+    <string name="full_name_label">Họ và tên</string>
+    <string name="full_name_hint">Nguyễn Văn A</string>
+    <string name="phone_label">Số điện thoại</string>
+    <string name="phone_hint">0901234567</string>
+
+    <string name="role_selection_title">Bạn là ai?</string>
+    <string name="role_khach_hang">Khách hàng</string>
+    <string name="role_chu_tro">Chủ trọ</string>
+    <string name="role_tho">Thợ sửa chữa</string>
+
+    <string name="technician_skills_title">Chuyên môn của bạn (Chọn ít nhất 1)</string>
+    <string name="skill_dien">Điện</string>
+    <string name="skill_nuoc">Nước</string>
+    <string name="skill_dieu_hoa">Điều hòa</string>
+    <string name="skill_may_tinh">Máy tính</string>
+    <string name="skill_gia_dung">Gia dụng</string>
+
+    <string name="landlord_info_title">Thông tin khu trọ</string>
+    <string name="landlord_property_name_label">Tên nhà trọ / Khu trọ</string>
+    <string name="landlord_property_name_hint">Nhà trọ Hạnh Phúc</string>
+    <string name="landlord_property_address_label">Địa chỉ khu trọ</string>
+    <string name="landlord_property_address_hint">123 Xuân Thủy, Cầu Giấy, Hà Nội</string>
+
+    <string name="btn_register">HOÀN TẤT ĐĂNG KÝ</string>
+    <string name="already_have_account">Đã có tài khoản? </string>
+    <string name="btn_login_prompt">Đăng nhập</string>
 </resources>

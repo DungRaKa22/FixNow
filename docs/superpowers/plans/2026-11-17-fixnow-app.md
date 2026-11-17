@@ -151,15 +151,15 @@
 - Consumes: Firebase Auth, `COLLECTION_NGUOI_DUNG`, `NguoiDung.java`
 - Produces: Luồng đăng ký tài khoản (chọn vai trò `KHACH_HANG`, `CHU_TRO`, `THO`), đăng nhập bằng Email/Password, lưu thông tin vào Firestore và điều hướng tới màn hình chính tương ứng.
 
-- [ ] **Step 1: Viết test cho logic phân luồng Role**: Kiểm tra hàm xác định màn hình đích dựa trên chuỗi vai trò (`KHACH_HANG` $\rightarrow$ `CustomerMainActivity`, `THO` $\rightarrow$ `TechnicianMainActivity`).
-- [ ] **Step 2: Cài đặt `AuthRepository.java`**:
+- [x] **Step 1: Viết test cho logic phân luồng Role**: Kiểm tra hàm xác định màn hình đích dựa trên chuỗi vai trò (`KHACH_HANG` $\rightarrow$ `CustomerMainActivity`, `THO` $\rightarrow$ `TechnicianMainActivity`).
+- [x] **Step 2: Cài đặt `AuthRepository.java`**:
   - `loginWithEmail(email, password, callback)`
   - `registerUser(email, password, NguoiDung profile, callback)`
   - `getCurrentUserProfile(callback)`
-- [ ] **Step 3: Thiết kế layout `activity_login.xml` và `activity_register_role.xml`** theo Material Design 3.
-- [ ] **Step 4: Cài đặt `LoginActivity.java` và `RegisterRoleActivity.java`**:
+- [x] **Step 3: Thiết kế layout `activity_login.xml` và `activity_register_role.xml`** theo Material Design 3.
+- [x] **Step 4: Cài đặt `LoginActivity.java` và `RegisterRoleActivity.java`**:
   - Giao diện đăng ký cho phép chọn vai trò qua `RadioGroup` hoặc `MaterialButtonToggleGroup`. Nếu là Thợ, hiển thị thêm các Chip chọn kỹ năng (`DIEN`, `NUOC`, `DIEU_HOA`,...). Nếu là Chủ trọ, cho phép thêm tên khu trọ.
-- [ ] **Step 5: Chạy unit test và kiểm tra biên dịch**:
+- [x] **Step 5: Chạy unit test và kiểm tra biên dịch**:
   Run: `powershell -Command "./gradlew assembleDebug"`
   Expected: `BUILD SUCCESSFUL`
 
