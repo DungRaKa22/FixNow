@@ -264,21 +264,21 @@
 - Consumes: `geofire-android-common`, `osmdroid`, `yeu_cau_sua_chua`
 - Produces: Radar quét đơn hàng trong bán kính 5 km theo chuyên môn thợ; gửi báo giá vào subcollection `yeu_cau_sua_chua/{maYeuCau}/bao_gia`.
 
-- [ ] **Step 1: Viết test cho thuật toán lọc bán kính và tính điểm matching score $S$**:
+- [x] **Step 1: Viết test cho thuật toán lọc bán kính và tính điểm matching score $S$**:
   $$S = 0.45 \times (1 - d/5) + 0.35 \times (\text{rating}/5) + 0.20 \times \min(1.0, \text{jobs}/20)$$
-- [ ] **Step 2: Cài đặt `LocationHelper.java` và `OsmMapHelper.java`**:
+- [x] **Step 2: Cài đặt `LocationHelper.java` và `OsmMapHelper.java`**:
   - Quản lý runtime permissions và `FusedLocationProviderClient`.
   - Cấu hình bản đồ osmdroid, vẽ marker thợ và bán kính quét.
-- [ ] **Step 3: Cài đặt `GeoTechnicianRepository.java`**:
+- [x] **Step 3: Cài đặt `GeoTechnicianRepository.java`**:
   - Truy vấn `GeoQueryBounds` trên Firestore với `center` và bán kính 5000m.
   - Lọc thợ có kỹ năng khớp với danh mục đơn.
-- [ ] **Step 4: Cài đặt `TechnicianMainActivity.java`**:
+- [x] **Step 4: Cài đặt `TechnicianMainActivity.java`**:
   - Switch bật/tắt `trangThaiTrucTuyen`.
   - Radar hiển thị danh sách đơn `CHO_BAO_GIA` xung quanh.
-- [ ] **Step 5: Cài đặt `JobDetailQuoteActivity.java`**:
+- [x] **Step 5: Cài đặt `JobDetailQuoteActivity.java`**:
   - Xem chi tiết sự cố, xem ảnh/video và khoảng giá tham chiếu AI.
   - Biểu mẫu nhập giá báo (VNĐ), chi tiết vật tư, thời gian đến (phút) và bấm gửi báo giá.
-- [ ] **Step 6: Kiểm tra biên dịch**:
+- [x] **Step 6: Kiểm tra biên dịch**:
   Run: `powershell -Command "./gradlew assembleDebug"`
   Expected: `BUILD SUCCESSFUL`
 

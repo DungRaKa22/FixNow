@@ -175,7 +175,7 @@ public class AuthRepository {
     // Helper xác định Activity đích tương ứng với vai trò người dùng
     public static Class<?> resolveDestinationClass(String vaiTro) {
         if (Constants.ROLE_THO.equals(vaiTro)) {
-            return MainActivity.class;
+            return com.fixnow.app.ui.technician.TechnicianMainActivity.class;
         }
         if (Constants.ROLE_CHU_TRO.equals(vaiTro)) {
             return MainActivity.class;
