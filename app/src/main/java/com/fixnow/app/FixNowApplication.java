@@ -1,0 +1,45 @@
+package com.fixnow.app;
+
+import android.app.Application;
+
+import com.cloudinary.android.MediaManager;
+import com.google.firebase.FirebaseApp;
+
+import org.osmdroid.config.Configuration;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class FixNowApplication extends Application {
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+
+        // Khởi tạo Firebase SDK
+        FirebaseApp.initializeApp(this);
+
+        // Cấu hình User-Agent cho OpenStreetMap (osmdroid) tuân thủ chính sách sử dụng
+        Configuration.getInstance().setUserAgentValue(getPackageName());
+
+        // Khởi tạo Cloudinary Android SDK cho lưu trữ đa phương tiện
+        initCloudinary();
+    }
+
+    private void initCloudinary() {
+        try {
+            Map<String, Object> config = new HashMap<>();
+            String cloudName = BuildConfig.CLOUDINARY_CLOUD_NAME;
+            if (cloudName == null || cloudName.trim().isEmpty()) {
+                cloudName = "fixnow";
+            }
+            config.put("cloud_name", cloudName);
+            config.put("secure", true);
+            MediaManager.init(this, config);
+        } catch (IllegalStateException e) {
+            // MediaManager đã được khởi tạo trước đó (ví dụ trong môi trường test)
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

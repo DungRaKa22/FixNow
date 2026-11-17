@@ -1,11 +1,20 @@
 package com.fixnow.app.data.model;
 
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity(tableName = "bao_hanh_danh_gia")
 public class BaoHanhDanhGia implements Serializable {
-    private String maHoSo;
+
+    @PrimaryKey
+    @NonNull
+    private String maHoSo = "";
+
     private String maYeuCau;
     private String maKhachHang;
     private String maTho;
@@ -26,7 +35,8 @@ public class BaoHanhDanhGia implements Serializable {
         this.danhSachAnhSauSua = new ArrayList<>();
     }
 
-    public BaoHanhDanhGia(String maHoSo, String maYeuCau, String maKhachHang, String maTho,
+    @androidx.room.Ignore
+    public BaoHanhDanhGia(@NonNull String maHoSo, String maYeuCau, String maKhachHang, String maTho,
                           String tenTho, String chuyenMon, String tomTatSuCo, long giaCuoiCung,
                           List<String> danhSachAnhSauSua, int soThangBaoHanh, String dieuKhoanBaoHanh,
                           long ngayHetHanBaoHanh, float soSaoDanhGia, String nhanXet, long ngayHoanThanh) {
@@ -47,11 +57,12 @@ public class BaoHanhDanhGia implements Serializable {
         this.ngayHoanThanh = ngayHoanThanh;
     }
 
+    @NonNull
     public String getMaHoSo() {
         return maHoSo;
     }
 
-    public void setMaHoSo(String maHoSo) {
+    public void setMaHoSo(@NonNull String maHoSo) {
         this.maHoSo = maHoSo;
     }
 

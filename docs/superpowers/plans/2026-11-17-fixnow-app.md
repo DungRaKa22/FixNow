@@ -119,20 +119,20 @@
 - Consumes: `BaoHanhDanhGia.java`
 - Produces: `FixNowDatabase` instance dùng cho lưu cache offline; `FixNowApplication` khởi tạo Firebase, Cloudinary, osmdroid User-Agent.
 
-- [ ] **Step 1: Viết test cho `BaoHanhDao`**: Thêm mới và truy vấn danh sách bảo hành theo `maKhachHang`.
-- [ ] **Step 2: Chạy test xác nhận fail**:
+- [x] **Step 1: Viết test cho `BaoHanhDao`**: Thêm mới và truy vấn danh sách bảo hành theo `maKhachHang`.
+- [x] **Step 2: Chạy test xác nhận fail**:
   Run: `powershell -Command "./gradlew testDebugUnitTest --tests com.fixnow.app.data.local.BaoHanhDaoTest"`
   Expected: FAIL
-- [ ] **Step 3: Cài đặt Entity và DAO**:
+- [x] **Step 3: Cài đặt Entity và DAO**:
   - Gắn annotation `@Entity(tableName = "bao_hanh_danh_gia")` và `@PrimaryKey` cho `BaoHanhDanhGia`.
   - Cài đặt `BaoHanhDao` (`insert`, `getAllByKhachHang`, `getById`).
   - Cài đặt `FixNowDatabase extends RoomDatabase`.
-- [ ] **Step 4: Cài đặt `FixNowApplication.java`**:
+- [x] **Step 4: Cài đặt `FixNowApplication.java`**:
   - Khởi tạo `FirebaseApp.initializeApp(this)`.
   - Cấu hình `Configuration.getInstance().setUserAgentValue(getPackageName())` cho osmdroid.
   - Khởi tạo cấu hình Cloudinary qua `MediaManager.init()`.
-- [ ] **Step 5: Tạo `file_paths.xml` và đăng ký Application trong `AndroidManifest.xml`**.
-- [ ] **Step 6: Chạy test và biên dịch kiểm tra**:
+- [x] **Step 5: Tạo `file_paths.xml` và đăng ký Application trong `AndroidManifest.xml`**.
+- [x] **Step 6: Chạy test và biên dịch kiểm tra**:
   Run: `powershell -Command "./gradlew assembleDebug"`
   Expected: `BUILD SUCCESSFUL`
 
