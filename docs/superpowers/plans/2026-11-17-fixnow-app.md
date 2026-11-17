@@ -83,24 +83,24 @@
 - Consumes: None
 - Produces: Các POJO Java có no-arg constructor và đầy đủ getters/setters để Firestore deserialize tự động; hằng số mã chuyên môn và trạng thái đơn.
 
-- [ ] **Step 1: Viết Unit Test `ModelMappingTest.java` kiểm tra khởi tạo POJO và chuyển đổi JSON**:
+- [x] **Step 1: Viết Unit Test `ModelMappingTest.java` kiểm tra khởi tạo POJO và chuyển đổi JSON**:
   - Test serialization/deserialization cho `NguoiDung`, `YeuCauSuaChua`, `BaoGia`, `BaoHanhDanhGia`.
-- [ ] **Step 2: Chạy test để xác nhận fail**:
+- [x] **Step 2: Chạy test để xác nhận fail**:
   Run: `powershell -Command "./gradlew testDebugUnitTest --tests com.fixnow.app.data.model.ModelMappingTest"`
   Expected: FAIL (class not found)
-- [ ] **Step 3: Cài đặt `Constants.java`**:
+- [x] **Step 3: Cài đặt `Constants.java`**:
   - Tên Collection: `COLLECTION_NGUOI_DUNG = "nguoi_dung"`, `COLLECTION_YEU_CAU = "yeu_cau_sua_chua"`, `SUB_COLLECTION_BAO_GIA = "bao_gia"`, `COLLECTION_BAO_HANH = "bao_hanh_danh_gia"`.
   - Vai trò: `ROLE_KHACH_HANG = "KHACH_HANG"`, `ROLE_CHU_TRO = "CHU_TRO"`, `ROLE_THO = "THO"`.
   - Chuyên môn: `CAT_DIEN = "DIEN"`, `CAT_NUOC = "NUOC"`, `CAT_DIEU_HOA = "DIEU_HOA"`, `CAT_MAY_TINH = "MAY_TINH"`, `CAT_GIA_DUNG = "GIA_DUNG"`.
   - Trạng thái: `STATUS_CHO_BAO_GIA = "CHO_BAO_GIA"`, `STATUS_DA_CHOT = "DA_CHOT"`, `STATUS_DANG_SUA = "DANG_SUA"`, `STATUS_CHO_NGHIEM_THU = "CHO_NGHIEM_THU"`, `STATUS_HOAN_THANH = "HOAN_THANH"`, `STATUS_DA_HUY = "DA_HUY"`.
-- [ ] **Step 4: Cài đặt các file Model POJO theo đúng schema thiết kế**:
+- [x] **Step 4: Cài đặt các file Model POJO theo đúng schema thiết kế**:
   - `NhaTro.java` (`tenNhaTro`, `diaChi`, `viDo`, `kinhDo`, `geohash`)
   - `KetQuaChanDoanAi.java` (`isValidIssue`, `categoryCode`, `detectedIssue`, `severity`, `estimatedMinPrice`, `estimatedMaxPrice`, `priceExplanation`, `recommendedSkills`, `safetyAdvice`)
   - `NguoiDung.java` (chứa đầy đủ các trường hồ sơ và danh sách `danhSachNhaTro`)
   - `YeuCauSuaChua.java` (chứa thông tin sự cố, `chanDoanAi`, trạng thái và các trường nghiệm thu)
   - `BaoGia.java` (chứa báo giá thợ)
   - `BaoHanhDanhGia.java` (chứa thông tin nghiệm thu, số tháng bảo hành, ngày hết hạn và đánh giá sao)
-- [ ] **Step 5: Chạy lại test xác nhận pass**:
+- [x] **Step 5: Chạy lại test xác nhận pass**:
   Run: `powershell -Command "./gradlew testDebugUnitTest --tests com.fixnow.app.data.model.ModelMappingTest"`
   Expected: PASS
 
