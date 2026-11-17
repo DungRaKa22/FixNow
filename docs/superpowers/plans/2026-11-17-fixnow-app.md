@@ -331,21 +331,21 @@
 - Consumes: `YeuCauSuaChua`, `BaoHanhDanhGia`, `BaoHanhDao`
 - Produces: `TrackingForegroundService` phát tọa độ thợ khi di chuyển; Transaction nghiệm thu cập nhật số sao của thợ; lưu phiếu bảo hành vào Room và hiển thị đếm ngược ngày bảo hành.
 
-- [ ] **Step 1: Viết test cho Transaction tính toán điểm sao**: Kiểm tra công thức tính lại `diemDanhGia` mới của thợ:
+- [x] **Step 1: Viết test cho Transaction tính toán điểm sao**: Kiểm tra công thức tính lại `diemDanhGia` mới của thợ:
   $$\text{newAvg} = \frac{\text{oldAvg} \times \text{completedJobs} + \text{newRating}}{\text{completedJobs} + 1}$$
-- [ ] **Step 2: Cài đặt `TrackingForegroundService.java`**:
+- [x] **Step 2: Cài đặt `TrackingForegroundService.java`**:
   - Chạy `startForeground()` với Notification kênh vị trí.
   - Đẩy tọa độ lên `yeu_cau_sua_chua` mỗi khi di chuyển > 15m hoặc sau mỗi 10 giây.
-- [ ] **Step 3: Cài đặt `ActiveJobProgressActivity.java` (Thợ)**:
+- [x] **Step 3: Cài đặt `ActiveJobProgressActivity.java` (Thợ)**:
   - Nút chuyển trạng thái sang `DANG_SUA`.
   - Khi sửa xong: Chụp ảnh kết quả sau sửa, nhập số tháng bảo hành, bấm "Hoàn tất" chuyển trạng thái sang `CHO_NGHIEM_THU`.
-- [ ] **Step 4: Cài đặt `ReviewWarrantyRepository.java` & `CompleteAndReviewDialog.java` (Khách)**:
+- [x] **Step 4: Cài đặt `ReviewWarrantyRepository.java` & `CompleteAndReviewDialog.java` (Khách)**:
   - Khi đơn sang `CHO_NGHIEM_THU`, máy khách tự động mở dialog.
   - Khách chấm sao và xác nhận: Chạy `Firestore.runTransaction()` chuyển `HOAN_THANH`, tạo `bao_hanh_danh_gia` và lưu cache vào Room Database.
-- [ ] **Step 5: Cài đặt `WarrantyHistoryActivity.java`**:
+- [x] **Step 5: Cài đặt `WarrantyHistoryActivity.java`**:
   - Hiển thị danh sách phiếu bảo hành kèm huy hiệu "Còn hạn bảo hành X ngày" (màu xanh lá) hoặc "Hết hạn" (màu xám).
   - Tra cứu offline từ Room Database khi không có Internet.
-- [ ] **Step 6: Chạy kiểm thử toàn bộ hệ thống**:
+- [x] **Step 6: Chạy kiểm thử toàn bộ hệ thống**:
   Run: `powershell -Command "./gradlew test"`
   Run: `powershell -Command "./gradlew assembleDebug"`
   Expected: `BUILD SUCCESSFUL` với 100% test pass.

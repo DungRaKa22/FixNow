@@ -32,6 +32,8 @@ public class TechnicianMainActivity extends AppCompatActivity {
     private double currentLng = LocationHelper.DEFAULT_LNG;
 
     private NguoiDung currentTech;
+    private com.google.firebase.firestore.ListenerRegistration activeJobListener;
+    private YeuCauSuaChua currentActiveJob;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,6 +104,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
                         user.getSoDonHoanThanh() + " đơn hoàn thành";
                 binding.tvTechStats.setText(stats);
                 binding.switchOnline.setChecked(user.isTrangThaiTrucTuyen());
+                listenToActiveAssignedJob();
                 scanNearbyJobs();
             }
 
@@ -167,6 +170,43 @@ public class TechnicianMainActivity extends AppCompatActivity {
         super.onPause();
         if (binding.mapViewTechnician != null) {
             binding.mapViewTechnician.onPause();
+        }
+    }
+
+    private void listenToActiveAssignedJob() {
+        if (currentTech == null || currentTech.getUid() == null) return;
+        activeJobListener = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection(Constants.COLLECTION_YEU_CAU)
+                .whereEqualTo("maThoDuocChon", currentTech.getUid())
+                .whereIn("trangThai", java.util.Arrays.asList(Constants.STATUS_DA_CHOT, Constants.STATUS_DANG_SUA))
+                .limit(1)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (error != null || isFinishing() || isDestroyed()) return;
+                    if (snapshots != null && !snapshots.isEmpty()) {
+                        YeuCauSuaChua job = snapshots.getDocuments().get(0).toObject(YeuCauSuaChua.class);
+                        if (job != null) {
+                            currentActiveJob = job;
+                            binding.cardActiveJob.setVisibility(View.VISIBLE);
+                            binding.tvActiveJobDesc.setText("Đơn #" + job.getMaYeuCau() + ": " +
+                                    (job.getTenKhachHang() != null ? job.getTenKhachHang() : "Khách hàng") +
+                                    " (" + (job.getDiaChiText() != null ? job.getDiaChiText() : "") + ")");
+                            binding.btnViewActiveJob.setOnClickListener(v -> {
+                                Intent intent = new Intent(TechnicianMainActivity.this, ActiveJobProgressActivity.class);
+                                intent.putExtra(ActiveJobProgressActivity.EXTRA_JOB, currentActiveJob);
+                                startActivity(intent);
+                            });
+                            return;
+                        }
+                    }
+                    binding.cardActiveJob.setVisibility(View.GONE);
+                });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (activeJobListener != null) {
+            activeJobListener.remove();
         }
     }
 }

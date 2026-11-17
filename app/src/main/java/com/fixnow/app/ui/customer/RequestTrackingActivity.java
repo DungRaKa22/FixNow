@@ -32,6 +32,7 @@ public class RequestTrackingActivity extends AppCompatActivity {
 
     private ListenerRegistration requestRegistration;
     private ListenerRegistration quotesRegistration;
+    private boolean isReviewDialogShown = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -135,6 +136,15 @@ public class RequestTrackingActivity extends AppCompatActivity {
                 binding.btnCancelRequest.setVisibility(View.GONE);
                 break;
 
+            case Constants.STATUS_CHO_NGHIEM_THU:
+                binding.tvCurrentStageName.setText("Giai đoạn 4: Thợ đã hoàn tất - Chờ bạn nghiệm thu");
+                binding.progressStepper.setProgress(90);
+                setStepColors(activeColor, activeColor, activeColor, activeColor);
+                displayAcceptedTechInfo(request);
+                binding.btnCancelRequest.setVisibility(View.GONE);
+                showReviewDialogIfNeeded(request);
+                break;
+
             case Constants.STATUS_HOAN_THANH:
                 binding.tvCurrentStageName.setText("Giai đoạn 4: Đã hoàn tất sửa chữa & Kích hoạt bảo hành");
                 binding.progressStepper.setProgress(100);
@@ -160,6 +170,16 @@ public class RequestTrackingActivity extends AppCompatActivity {
         binding.tvAcceptedTechPhone.setText("Hotline thợ: " + (request.getSoDienThoaiTho() != null ? request.getSoDienThoaiTho() : "---"));
         binding.tvAgreedPrice.setText("Giá đã thỏa thuận: " + RepairRepository.formatVnd(request.getGiaThoaThuan()));
         binding.tvWaitingQuotes.setVisibility(View.GONE);
+    }
+
+    private void showReviewDialogIfNeeded(YeuCauSuaChua request) {
+        if (!isReviewDialogShown && !isFinishing() && !isDestroyed()) {
+            isReviewDialogShown = true;
+            CompleteAndReviewDialog dialog = CompleteAndReviewDialog.newInstance(request, baoHanh -> {
+                Toast.makeText(RequestTrackingActivity.this, "Cảm ơn bạn đã đánh giá dịch vụ!", Toast.LENGTH_SHORT).show();
+            });
+            dialog.show(getSupportFragmentManager(), "CompleteAndReviewDialog");
+        }
     }
 
     private void setStepColors(int c1, int c2, int c3, int c4) {
