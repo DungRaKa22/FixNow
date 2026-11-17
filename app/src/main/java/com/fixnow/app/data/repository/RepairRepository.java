@@ -151,6 +151,33 @@ public class RepairRepository {
                 .addOnFailureListener(callback::onError);
     }
 
+    public void acceptQuotation(String maYeuCau, BaoGia quote, Callback<Void> callback) {
+        if (maYeuCau == null || quote == null || quote.getMaBaoGia() == null) {
+            callback.onError(new IllegalArgumentException("Dữ liệu chốt báo giá không hợp lệ"));
+            return;
+        }
+        com.google.firebase.firestore.WriteBatch batch = firestore.batch();
+        com.google.firebase.firestore.DocumentReference reqRef = firestore.collection(Constants.COLLECTION_YEU_CAU).document(maYeuCau);
+        com.google.firebase.firestore.DocumentReference quoteRef = reqRef.collection(Constants.SUB_COLLECTION_BAO_GIA).document(quote.getMaBaoGia());
+
+        batch.update(reqRef,
+                "trangThai", Constants.STATUS_DA_CHOT,
+                "maBaoGiaDuocChon", quote.getMaBaoGia(),
+                "maThoDuocChon", quote.getMaTho(),
+                "tenThoDuocChon", quote.getTenTho(),
+                "soDienThoaiTho", quote.getSoDienThoaiTho(),
+                "giaThoaThuan", quote.getGiaDeXuat(),
+                "ngayCapNhat", System.currentTimeMillis()
+        );
+        batch.update(quoteRef,
+                "trangThai", Constants.QUOTE_CHAP_NHAN
+        );
+
+        batch.commit()
+                .addOnSuccessListener(aVoid -> callback.onSuccess(null))
+                .addOnFailureListener(callback::onError);
+    }
+
     // Sinh GeoHash 
     public static String computeGeoHash(double latitude, double longitude) {
         return GeoFireUtils.getGeoHashForLocation(new GeoLocation(latitude, longitude));

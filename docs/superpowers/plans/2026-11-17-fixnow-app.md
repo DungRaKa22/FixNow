@@ -298,17 +298,17 @@
 - Consumes: Subcollection `bao_gia`, `RepairRepository`
 - Produces: Cập nhật đơn sang `DA_CHOT`, gán `maThoDuocChon`, `giaThoaThuan`.
 
-- [ ] **Step 1: Viết test cho cảnh báo giá `BaoGiaPriceAlertTest`**: Báo giá cao hơn 1.3 lần mức trần AI đưa ra phải hiển thị cảnh báo đỏ.
-- [ ] **Step 2: Cài đặt `BaoGiaAdapter.java`**:
+- [x] **Step 1: Viết test cho cảnh báo giá `BaoGiaPriceAlertTest`**: Báo giá cao hơn 1.3 lần mức trần AI đưa ra phải hiển thị cảnh báo đỏ.
+- [x] **Step 2: Cài đặt `BaoGiaAdapter.java`**:
   - Hiển thị thông tin thợ, điểm đánh giá sao, khoảng cách, ETA, giá đề xuất.
   - Nút "Chốt thợ này".
-- [ ] **Step 3: Cài đặt `RequestTrackingActivity.java`**:
+- [x] **Step 3: Cài đặt `RequestTrackingActivity.java`**:
   - Thanh tiến trình 4 bước (`CHO_BAO_GIA` $\rightarrow$ `DA_CHOT` $\rightarrow$ `DANG_SUA` $\rightarrow$ `HOAN_THANH`).
   - Lắng nghe subcollection `bao_gia` thời gian thực.
   - Khách bấm "Chốt thợ": Chạy update Firestore đổi trạng thái sang `DA_CHOT`.
-- [ ] **Step 4: Cài đặt `CustomerMainActivity.java`**:
+- [x] **Step 4: Cài đặt `CustomerMainActivity.java`**:
   - Hiển thị bản đồ tổng quan, các nút chọn nhanh danh mục sửa chữa, nút nổi "Báo hỏng & Chẩn đoán AI".
-- [ ] **Step 5: Kiểm tra biên dịch**:
+- [x] **Step 5: Kiểm tra biên dịch**:
   Run: `powershell -Command "./gradlew assembleDebug"`
   Expected: `BUILD SUCCESSFUL`
 

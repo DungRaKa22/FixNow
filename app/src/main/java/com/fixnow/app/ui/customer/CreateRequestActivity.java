@@ -30,6 +30,8 @@ import java.util.concurrent.Executors;
 
 public class CreateRequestActivity extends AppCompatActivity {
 
+    public static final String EXTRA_CATEGORY = "extra_category";
+
     private ActivityCreateRequestBinding binding;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -40,6 +42,7 @@ public class CreateRequestActivity extends AppCompatActivity {
     private Uri selectedImageUri;
     private String base64Image;
     private KetQuaChanDoanAi currentAiResult;
+    private String preselectedCategory;
 
     // Default location (Xuân Thủy, Cầu Giấy, Hà Nội)
     private static final double DEFAULT_LAT = 21.036237;
@@ -61,6 +64,8 @@ public class CreateRequestActivity extends AppCompatActivity {
         aiProviderManager = AiProviderManager.getInstance();
         repairRepository = RepairRepository.getInstance();
         authRepository = AuthRepository.getInstance();
+
+        preselectedCategory = getIntent().getStringExtra(EXTRA_CATEGORY);
 
         setupListeners();
     }
@@ -226,6 +231,8 @@ public class CreateRequestActivity extends AppCompatActivity {
         if (currentAiResult != null) {
             req.setChanDoanAi(currentAiResult);
             req.setChuyenMon(currentAiResult.getCategoryCode());
+        } else if (preselectedCategory != null) {
+            req.setChuyenMon(preselectedCategory);
         } else {
             req.setChuyenMon(Constants.CAT_GIA_DUNG);
         }
@@ -238,6 +245,9 @@ public class CreateRequestActivity extends AppCompatActivity {
             public void onSuccess(String requestId) {
                 setSubmitLoading(false);
                 Toast.makeText(CreateRequestActivity.this, "Đăng yêu cầu thành công! Đang phát sóng tìm thợ...", Toast.LENGTH_LONG).show();
+                Intent intent = new Intent(CreateRequestActivity.this, RequestTrackingActivity.class);
+                intent.putExtra(RequestTrackingActivity.EXTRA_REQUEST_ID, requestId);
+                startActivity(intent);
                 finish();
             }
 

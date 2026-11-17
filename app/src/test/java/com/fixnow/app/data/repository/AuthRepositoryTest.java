@@ -18,10 +18,10 @@ public class AuthRepositoryTest {
     @Test
     public void testRoleRoutingDestination() {
         // Kiểm tra phân luồng màn hình chính theo vai trò người dùng
-        assertEquals(MainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_KHACH_HANG));
+        assertEquals(com.fixnow.app.ui.customer.CustomerMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_KHACH_HANG));
         assertEquals(MainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_CHU_TRO));
         assertEquals(com.fixnow.app.ui.technician.TechnicianMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_THO));
-        assertEquals(MainActivity.class, AuthRepository.resolveDestinationClass(null));
+        assertEquals(com.fixnow.app.ui.customer.CustomerMainActivity.class, AuthRepository.resolveDestinationClass(null));
     }
 
     @Test

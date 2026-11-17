@@ -56,6 +56,10 @@ public class AuthRepository {
         auth.signOut();
     }
 
+    public void logout() {
+        signOut();
+    }
+
     public void loginWithEmail(String email, String password, Callback<NguoiDung> callback) {
         if (!isValidEmail(email)) {
             callback.onError(new IllegalArgumentException("Email không đúng định dạng"));
@@ -180,6 +184,6 @@ public class AuthRepository {
         if (Constants.ROLE_CHU_TRO.equals(vaiTro)) {
             return MainActivity.class;
         }
-        return MainActivity.class; // Mặc định khách hàng
+        return com.fixnow.app.ui.customer.CustomerMainActivity.class; // Mặc định khách hàng
     }
 }
