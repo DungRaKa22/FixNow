@@ -232,18 +232,18 @@
 - Consumes: `AiProviderManager`, `CloudinaryUploader`, `YeuCauSuaChua`
 - Produces: Tạo document yêu cầu sửa chữa trong `yeu_cau_sua_chua` với trạng thái `CHO_BAO_GIA` và mã `geohash`.
 
-- [ ] **Step 1: Viết test cho `RepairRepositoryTest.java`**: Kiểm tra hàm sinh mã GeoHash và đóng gói `YeuCauSuaChua`.
-- [ ] **Step 2: Cài đặt `RepairRepository.java`**:
+- [x] **Step 1: Viết test cho `RepairRepositoryTest.java`**: Kiểm tra hàm sinh mã GeoHash và đóng gói `YeuCauSuaChua`.
+- [x] **Step 2: Cài đặt `RepairRepository.java`**:
   - `createRepairRequest(YeuCauSuaChua request, Callback callback)`
   - `listenToRequest(String requestId, EventListener listener)`
-- [ ] **Step 3: Thiết kế layout `activity_create_request.xml`**:
+- [x] **Step 3: Thiết kế layout `activity_create_request.xml`**:
   - Khung chọn/chụp ảnh, ô nhập mô tả, nút "Phân tích bằng AI".
   - Thẻ `MaterialCardView` hiển thị kết quả chẩn đoán: tên sự cố, khoảng giá VNĐ tham chiếu, lời khuyên an toàn.
   - Nút "Đăng yêu cầu tìm thợ".
-- [ ] **Step 4: Cài đặt `CreateRequestActivity.java`**:
+- [x] **Step 4: Cài đặt `CreateRequestActivity.java`**:
   - Tích hợp gọi AI chẩn đoán khi người dùng chọn ảnh.
   - Bấm gửi đơn: Nén ảnh $\rightarrow$ Upload Cloudinary $\rightarrow$ Lấy tọa độ GPS $\rightarrow$ Sinh GeoHash $\rightarrow$ Ghi vào Firestore.
-- [ ] **Step 5: Kiểm tra biên dịch**:
+- [x] **Step 5: Kiểm tra biên dịch**:
   Run: `powershell -Command "./gradlew assembleDebug"`
   Expected: `BUILD SUCCESSFUL`
 
