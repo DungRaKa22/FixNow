@@ -74,8 +74,13 @@ public class CustomerMainActivity extends AppCompatActivity {
         binding.cardCatMayTinh.setOnClickListener(v -> openCreateRequestWithCategory(Constants.CAT_MAY_TINH));
         binding.cardCatGiaDung.setOnClickListener(v -> openCreateRequestWithCategory(Constants.CAT_GIA_DUNG));
 
-        // Floating Action Button
+        // Floating Action Button & AI Quick Scan Banner
         binding.fabCreateRequest.setOnClickListener(v -> {
+            Intent intent = new Intent(CustomerMainActivity.this, CreateRequestActivity.class);
+            startActivity(intent);
+        });
+
+        binding.btnQuickAiScan.setOnClickListener(v -> {
             Intent intent = new Intent(CustomerMainActivity.this, CreateRequestActivity.class);
             startActivity(intent);
         });

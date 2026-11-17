@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:background="@color/surface"
     android:padding="20dp">
 
     <!-- Header -->
@@ -20,7 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:text="Thợ đã hoàn thành công việc. Vui lòng kiểm tra và đánh giá chất lượng."
-        android:textColor="#666666"
+        android:textColor="@color/text_secondary"
         android:textSize="12sp" />
 
     <!-- Repair Info Card -->
@@ -28,24 +29,24 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        app:cardBackgroundColor="#F8F9FD"
-        app:cardCornerRadius="10dp"
-        app:strokeColor="@color/outline"
+        app:cardBackgroundColor="@color/surface_container_low"
+        app:cardCornerRadius="14dp"
+        app:strokeColor="@color/outline_variant"
         app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="14dp">
 
             <TextView
                 android:id="@+id/tvFinalPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Chi phí thanh toán: 250.000 ₫"
+                android:text="Chi phí thanh toán: 220.000 ₫"
                 android:textColor="@color/primary"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -53,17 +54,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Thời hạn bảo hành: 3 tháng"
-                android:textColor="#333333"
-                android:textSize="13sp" />
+                android:text="Thời hạn bảo hành: 6 tháng"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvWarrantyTerms"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Điều khoản: Bảo hành linh kiện thay thế"
-                android:textColor="#666666"
+                android:text="Điều khoản: Cam kết bảo hành theo tiêu chuẩn FixNow Guarantee"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
             <!-- Post-repair Image Preview -->
@@ -71,7 +73,7 @@
                 android:id="@+id/ivAfterRepairPreview"
                 android:layout_width="match_parent"
                 android:layout_height="140dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
         </LinearLayout>
@@ -84,7 +86,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="16dp"
         android:text="Chấm điểm dịch vụ thợ"
-        android:textColor="#222222"
+        android:textColor="@color/text_primary"
         android:textSize="14sp"
         android:textStyle="bold" />
 
@@ -97,19 +99,71 @@
         android:numStars="5"
         android:rating="5.0"
         android:stepSize="1.0"
+        android:progressTint="#FFB300"
+        android:secondaryProgressTint="#FFD54F"
         android:theme="@style/Widget.AppCompat.RatingBar" />
+
+    <!-- Quick Review Chips (Stitch Screen 4) -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Đánh giá nhanh trải nghiệm:"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupQuickReviews"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        app:singleLine="false">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDungGio"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⏱️ Đúng giờ"
+            android:textSize="12sp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipTayNgheGioi"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🛠️ Tay nghề giỏi"
+            android:textSize="12sp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipGiaDungCamKet"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="💰 Giá đúng cam kết"
+            android:textSize="12sp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDonDepSachSe"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✨ Dọn dẹp sạch sẽ"
+            android:textSize="12sp" />
+    </com.google.android.material.chip.ChipGroup>
 
     <!-- Review Text Input -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilReviewComment"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="Nhận xét trải nghiệm của bạn (tùy chọn)"
-        app:boxCornerRadiusBottomEnd="8dp"
-        app:boxCornerRadiusBottomStart="8dp"
-        app:boxCornerRadiusTopEnd="8dp"
-        app:boxCornerRadiusTopStart="8dp">
+        android:layout_marginTop="10dp"
+        android:hint="Nhận xét trải nghiệm của bạn"
+        app:boxCornerRadiusBottomEnd="10dp"
+        app:boxCornerRadiusBottomStart="10dp"
+        app:boxCornerRadiusTopEnd="10dp"
+        app:boxCornerRadiusTopStart="10dp">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etReviewComment"
@@ -128,12 +182,13 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnConfirmReview"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
+            android:backgroundTint="@color/primary"
             android:text="XÁC NHẬN &amp; KÍCH HOẠT BẢO HÀNH"
             android:textColor="@color/white"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold"
-            app:cornerRadius="8dp" />
+            app:cornerRadius="12dp" />
 
         <ProgressBar
             android:id="@+id/progressReview"

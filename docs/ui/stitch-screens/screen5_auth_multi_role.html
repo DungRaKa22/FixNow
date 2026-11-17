@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FixNow Vietnam - Đăng nhập &amp; Đăng ký</title>
+<!-- Plus Jakarta Sans Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#ffffff",
+            "secondary-container": "#fb6d00",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#001848",
+            "surface-container-high": "#dee8ff",
+            "on-primary-fixed-variant": "#0040a1",
+            "on-primary-container": "#b6c8ff",
+            "surface": "#f9f9ff",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#dae2ff",
+            "primary-fixed-dim": "#b2c5ff",
+            "on-tertiary-fixed-variant": "#005048",
+            "error": "#ba1a1a",
+            "secondary": "#9e4200",
+            "tertiary": "#00453e",
+            "on-tertiary-fixed": "#00201c",
+            "surface-bright": "#f9f9ff",
+            "secondary-fixed": "#ffdbcb",
+            "secondary-fixed-dim": "#ffb691",
+            "outline": "#737785",
+            "surface-container-low": "#f0f3ff",
+            "tertiary-fixed-dim": "#70d8c8",
+            "tertiary-container": "#005f55",
+            "on-secondary-fixed": "#341100",
+            "surface-variant": "#d8e3fb",
+            "surface-dim": "#cfdaf2",
+            "inverse-surface": "#263143",
+            "primary": "#00378d",
+            "on-background": "#111c2d",
+            "inverse-primary": "#b2c5ff",
+            "tertiary-fixed": "#8df5e4",
+            "on-secondary-fixed-variant": "#793100",
+            "on-surface-variant": "#434653",
+            "on-primary": "#ffffff",
+            "on-error-container": "#93000a",
+            "on-secondary-container": "#562100",
+            "surface-container": "#e7eeff",
+            "on-tertiary-container": "#72daca",
+            "outline-variant": "#c3c6d5",
+            "on-surface": "#111c2d",
+            "surface-container-highest": "#d8e3fb",
+            "inverse-on-surface": "#ecf1ff",
+            "error-container": "#ffdad6",
+            "background": "#f9f9ff",
+            "primary-container": "#0a4dba",
+            "surface-tint": "#2058c5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-lg": "2rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "margin-md": "1.5rem",
+            "gutter-sm": "0.75rem",
+            "margin": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["18px", {"lineHeight": "26px", "fontWeight": "600"}],
+            "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+            "display-lg": ["40px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+            "body-lg": ["16px", {"lineHeight": "26px", "fontWeight": "400"}],
+            "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700"}],
+            "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+            "headline-lg-mobile": ["24px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+            "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+            "headline-lg": ["30px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+            "body-md": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+            "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Smooth transition for conditional fields */
+    .role-section-transition {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen antialiased flex flex-col justify-between selection:bg-primary-fixed selection:text-primary">
+<!-- Ambient Glow Background -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute -top-32 -left-32 w-96 h-96 bg-primary-fixed/40 rounded-full blur-3xl"></div>
+<div class="absolute top-1/4 -right-24 w-80 h-80 bg-secondary-fixed/30 rounded-full blur-3xl"></div>
+</div>
+<!-- Primary Centered Wrapper -->
+<main class="relative z-10 w-full max-w-md mx-auto px-margin py-space-lg flex-1 flex flex-col justify-center">
+<!-- Top Brand & Logo Anchor -->
+<header class="text-center mb-space-lg">
+<div class="inline-flex items-center justify-center p-space-sm bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 mb-space-sm">
+<div class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-md">
+<span class="material-symbols-outlined text-3xl font-bold" data-icon="build">build</span>
+</div>
+<div class="ml-space-sm text-left pr-space-xs">
+<div class="flex items-center gap-1">
+<span class="font-headline-lg-mobile text-headline-lg-mobile font-extrabold text-primary tracking-tight">FixNow</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary font-label-sm text-label-sm">VN</span>
+</div>
+<p class="font-label-sm text-label-sm text-outline font-medium tracking-wide">VIỆT NAM</p>
+</div>
+</div>
+<p class="font-label-md text-label-md text-primary font-semibold tracking-wide flex items-center justify-center gap-1.5">
+<span>Sửa chữa nhanh chóng</span>
+<span class="w-1 h-1 rounded-full bg-secondary-container"></span>
+<span>Báo giá minh bạch</span>
+</p>
+</header>
+<!-- M3 Expressive Segmented Tab Control (Đăng nhập / Đăng ký mới) -->
+<div class="p-1 bg-surface-container rounded-full flex relative mb-space-lg shadow-inner">
+<button class="flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-bold transition-all duration-200 text-on-primary bg-primary shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.98]" id="tab-login" onclick="setAuthMode('login')">
+<span class="material-symbols-outlined text-lg" data-icon="login">login</span>
+<span>Đăng nhập</span>
+</button>
+<button class="flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-semibold transition-all duration-200 text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 active:scale-[0.98]" id="tab-register" onclick="setAuthMode('register')">
+<span class="material-symbols-outlined text-lg" data-icon="person_add">person_add</span>
+<span>Đăng ký mới</span>
+</button>
+</div>
+<!-- Main Container Card -->
+<div class="bg-surface-container-lowest rounded-3xl p-gutter shadow-sm border border-outline-variant/30 backdrop-blur-sm">
+<!-- Role Selector Header -->
+<div class="mb-space-md">
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1">Bước 1: Chọn vai trò của bạn</label>
+<p class="font-headline-sm text-headline-sm text-on-surface">Bạn sử dụng FixNow với tư cách nào?</p>
+</div>
+<!-- 3 Role Selector Interactive Cards -->
+<div class="grid grid-cols-1 gap-2.5 mb-space-lg" id="role-cards-container">
+<!-- Role 1: Khách hàng (Default Active) -->
+<div class="cursor-pointer border-2 border-primary bg-primary-fixed/20 p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]" id="role-khach-hang" onclick="selectRole('khach-hang')">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined material-symbols-fill" data-icon="home">home</span>
+</div>
+<div class="flex-1 min-w-0 pr-6">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-label-lg font-bold text-primary">Khách hàng</span>
+<span class="bg-primary/10 text-primary font-label-sm text-label-sm px-1.5 py-0.2 rounded-full">Cá nhân &amp; Hộ GĐ</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-1">Cần tìm thợ sửa chữa tức thì, bảo hành minh bạch</p>
+</div>
+<div class="absolute right-3.5 top-3.5">
+<span class="material-symbols-outlined text-primary text-xl material-symbols-fill" data-icon="check_circle" id="radio-khach-hang">check_circle</span>
+</div>
+</div>
+<!-- Role 2: Chủ nhà trọ -->
+<div class="cursor-pointer border border-outline-variant/60 hover:border-outline bg-surface-container-lowest p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]" id="role-chu-tro" onclick="selectRole('chu-tro')">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="apartment">apartment</span>
+</div>
+<div class="flex-1 min-w-0 pr-6">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Chủ nhà trọ</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-1.5 py-0.2 rounded-full">Căn hộ &amp; Trọ</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-1">Quản lý nhiều phòng trọ, hóa đơn bảo trì định kỳ</p>
+</div>
+<div class="absolute right-3.5 top-3.5">
+<span class="material-symbols-outlined text-outline-variant text-xl" data-icon="radio_button_unchecked" id="radio-chu-tro">radio_button_unchecked</span>
+</div>
+</div>
+<!-- Role 3: Thợ sửa chữa -->
+<div class="cursor-pointer border border-outline-variant/60 hover:border-outline bg-surface-container-lowest p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]" id="role-tho" onclick="selectRole('tho')">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="handyman">handyman</span>
+</div>
+<div class="flex-1 min-w-0 pr-6">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Thợ sửa chữa</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-1.5 py-0.2 rounded-full font-bold">Đối tác Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-1">Nhận đơn quanh bán kính 5km, thu nhập trực tiếp</p>
+</div>
+<div class="absolute right-3.5 top-3.5">
+<span class="material-symbols-outlined text-outline-variant text-xl" data-icon="radio_button_unchecked" id="radio-tho">radio_button_unchecked</span>
+</div>
+</div>
+</div>
+<!-- Credentials & Dynamic Role-specific Form -->
+<form class="space-y-space-md" onsubmit="event.preventDefault();">
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1">Bước 2: Thông tin xác thực</label>
+</div>
+<!-- Phone or Email input -->
+<div class="space-y-1">
+<label class="block font-label-md text-label-md font-semibold text-on-surface" for="input-account">Số điện thoại hoặc Email</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-lg" data-icon="call">call</span>
+</div>
+<input class="w-full pl-10 pr-3.5 py-3 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" id="input-account" placeholder="VD: 0912 345 678 hoặc email@domain.vn" type="text"/>
+</div>
+</div>
+<!-- Password input with Toggle -->
+<div class="space-y-1">
+<div class="flex justify-between items-center">
+<label class="font-label-md text-label-md font-semibold text-on-surface" for="input-password">Mật khẩu</label>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Quên mật khẩu?</a>
+</div>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-lg" data-icon="lock">lock</span>
+</div>
+<input class="w-full pl-10 pr-11 py-3 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" id="input-password" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" type="password"/>
+<button class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-outline hover:text-on-surface transition-colors" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="visibility" id="eye-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- CONDITIONAL FORM SECTION: Chủ nhà trọ -->
+<div class="hidden space-y-space-md p-space-sm bg-surface-container-low rounded-2xl border border-outline-variant/50 role-section-transition" id="section-chu-tro">
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-sm font-bold" data-icon="info">info</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wide font-bold">Thông tin quản lý phòng trọ / căn hộ</span>
+</div>
+<div class="space-y-1">
+<label class="block font-label-md text-label-md font-medium text-on-surface" for="input-building-address">Địa chỉ khu trọ / Tên chung cư mini</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+<span class="material-symbols-outlined text-lg" data-icon="location_on">location_on</span>
+</div>
+<input class="w-full pl-9 pr-3 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="input-building-address" placeholder="Nhập địa chỉ nhà trọ hoặc chung cư mini..." type="text" value="Số 12 ngõ 89 Xuân Thủy, Cầu Giấy, Hà Nội"/>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="space-y-1">
+<label class="block font-label-sm text-label-sm font-medium text-on-surface" for="input-room-count">Quy mô số phòng</label>
+<select class="w-full py-2 px-3 bg-surface-container-lowest border border-outline-variant rounded-xl font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary" id="input-room-count">
+<option value="5-10">5 - 10 phòng</option>
+<option selected="" value="11-25">11 - 25 phòng</option>
+<option value="26-50">26 - 50 phòng</option>
+<option value="50+">Trên 50 phòng</option>
+</select>
+</div>
+<div class="space-y-1">
+<label class="block font-label-sm text-label-sm font-medium text-on-surface" for="input-billing-pref">Gói bảo trì ưu đãi</label>
+<div class="py-2 px-2.5 bg-surface-container-highest rounded-xl text-primary font-label-sm text-label-sm font-bold flex items-center justify-between">
+<span>Ưu đãi -15%</span>
+<span class="material-symbols-outlined text-xs" data-icon="verified">verified</span>
+</div>
+</div>
+</div>
+</div>
+<!-- CONDITIONAL FORM SECTION: Thợ sửa chữa -->
+<div class="hidden space-y-space-sm p-space-sm bg-surface-container-low rounded-2xl border border-secondary-container/30 role-section-transition" id="section-tho">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-sm font-bold" data-icon="handyman">handyman</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wide font-bold">Chuyên môn nghề nghiệp chính</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">(Chọn ít nhất 1)</span>
+</div>
+<!-- Professional Field Chips -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<button class="skill-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-on-primary bg-primary border border-primary font-label-sm text-label-sm font-bold transition-all shadow-xs" onclick="toggleSkillChip(this)" type="button">
+<span class="material-symbols-outlined text-xs material-symbols-fill" data-icon="check">check</span>
+<span>Điện dân dụng</span>
+</button>
+<button class="skill-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-on-surface bg-surface-container-lowest border border-outline-variant/60 font-label-sm text-label-sm font-medium hover:bg-surface-container transition-all" onclick="toggleSkillChip(this)" type="button">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="water_drop">water_drop</span>
+<span>Hệ thống Nước</span>
+</button>
+<button class="skill-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-on-surface bg-surface-container-lowest border border-outline-variant/60 font-label-sm text-label-sm font-medium hover:bg-surface-container transition-all" onclick="toggleSkillChip(this)" type="button">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="ac_unit">ac_unit</span>
+<span>Điều hòa / Điện lạnh</span>
+</button>
+<button class="skill-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-on-surface bg-surface-container-lowest border border-outline-variant/60 font-label-sm text-label-sm font-medium hover:bg-surface-container transition-all" onclick="toggleSkillChip(this)" type="button">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="laptop_chromebook">laptop_chromebook</span>
+<span>Máy tính / Mạng</span>
+</button>
+<button class="skill-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-on-surface bg-surface-container-lowest border border-outline-variant/60 font-label-sm text-label-sm font-medium hover:bg-surface-container transition-all" onclick="toggleSkillChip(this)" type="button">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="kitchen">kitchen</span>
+<span>Gia dụng &amp; Bếp</span>
+</button>
+</div>
+<!-- SafePay & Artisan Guarantee Shield Notification -->
+<div class="mt-2 p-2.5 bg-tertiary-container/10 border border-tertiary/20 rounded-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary material-symbols-fill text-lg shrink-0" data-icon="shield_with_heart">shield_with_heart</span>
+<p class="font-body-sm text-body-sm text-tertiary font-medium">
+              Đối tác thợ được bảo lãnh nghề &amp; cấp tài khoản ký quỹ <strong>SafePay</strong> nhận tiền ngay sau khi khách nghiệm thu.
+            </p>
+</div>
+</div>
+<!-- Main CTA Button -->
+<button class="w-full min-h-[52px] bg-primary text-on-primary rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.98] transition-all duration-200 mt-space-md" id="btn-submit" type="submit">
+<span class="material-symbols-outlined text-xl" data-icon="login" id="submit-icon">login</span>
+<span id="submit-text">Đăng nhập ngay</span>
+</button>
+</form>
+<!-- Social Logins Divider -->
+<div class="relative my-space-lg flex items-center justify-center">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-outline-variant/50"></div>
+</div>
+<div class="relative px-3 bg-surface-container-lowest font-body-sm text-body-sm text-outline">
+          Hoặc tiếp tục qua tài khoản
+        </div>
+</div>
+<!-- Quick Social Authentication Buttons -->
+<div class="grid grid-cols-2 gap-space-sm mb-space-sm">
+<!-- Google Auth -->
+<button class="py-2.5 px-3 rounded-xl border border-outline-variant/70 hover:bg-surface-container-low bg-surface-container-lowest flex items-center justify-center gap-2 font-label-md text-label-md text-on-surface font-semibold active:scale-[0.98] transition-all" type="button">
+<svg class="w-4 h-4 shrink-0" viewbox="0 0 24 24">
+<path d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.03h3.88c2.27-2.09 3.66-5.17 3.66-9.12z" fill="#4285F4"></path>
+<path d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.03c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.13C3.26 21.4 7.36 24 12 24z" fill="#34A853"></path>
+<path d="M5.28 14.29c-.25-.72-.38-1.49-.38-2.29s.13-1.57.38-2.29V6.57H1.24C.45 8.14 0 9.99 0 12s.45 3.86 1.24 5.43l4.04-3.14z" fill="#FBBC05"></path>
+<path d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.6 1.24 6.57l4.04 3.14c.95-2.83 3.6-4.96 6.72-4.96z" fill="#EA4335"></path>
+</svg>
+<span>Google</span>
+</button>
+<!-- Zalo / Apple Auth -->
+<button class="py-2.5 px-3 rounded-xl border border-outline-variant/70 hover:bg-surface-container-low bg-surface-container-lowest flex items-center justify-center gap-2 font-label-md text-label-md text-on-surface font-semibold active:scale-[0.98] transition-all" type="button">
+<div class="w-4 h-4 rounded-full bg-[#0068FF] text-white flex items-center justify-center font-bold text-[9px] shrink-0">Z</div>
+<span>Zalo ID</span>
+</button>
+</div>
+</div>
+<!-- Legal Terms & Footer Shield -->
+<footer class="mt-space-md text-center">
+<div class="flex items-center justify-center gap-1.5 text-tertiary mb-1">
+<span class="material-symbols-outlined text-sm material-symbols-fill" data-icon="verified_user">verified_user</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-wide">Hệ thống bảo vệ dữ liệu khách hàng 256-bit SSL</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">
+        Bằng việc tiếp tục, bạn đồng ý với 
+        <a class="text-primary font-semibold hover:underline" href="#">Điều khoản dịch vụ</a> &amp; 
+        <a class="text-primary font-semibold hover:underline" href="#">Chính sách bảo mật</a> của FixNow Việt Nam.
+      </p>
+</footer>
+</main>
+<!-- Interactive State Controller Script -->
+<script>
+    let currentAuthMode = 'login';
+    let currentRole = 'khach-hang';
+
+    function setAuthMode(mode) {
+      currentAuthMode = mode;
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const submitText = document.getElementById('submit-text');
+      const submitIcon = document.getElementById('submit-icon');
+      const btnSubmit = document.getElementById('btn-submit');
+
+      if (mode === 'login') {
+        tabLogin.className = "flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-bold transition-all duration-200 text-on-primary bg-primary shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.98]";
+        tabRegister.className = "flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-semibold transition-all duration-200 text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 active:scale-[0.98]";
+        
+        submitText.textContent = "Đăng nhập ngay";
+        submitIcon.textContent = "login";
+        btnSubmit.className = "w-full min-h-[52px] bg-primary text-on-primary rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.98] transition-all duration-200 mt-space-md";
+      } else {
+        tabRegister.className = "flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-bold transition-all duration-200 text-on-primary bg-secondary-container shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.98]";
+        tabLogin.className = "flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-semibold transition-all duration-200 text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 active:scale-[0.98]";
+        
+        submitText.textContent = "Tạo tài khoản FixNow";
+        submitIcon.textContent = "how_to_reg";
+        btnSubmit.className = "w-full min-h-[52px] bg-secondary-container text-on-secondary rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-secondary active:scale-[0.98] transition-all duration-200 mt-space-md";
+      }
+    }
+
+    function selectRole(role) {
+      currentRole = role;
+      const roles = ['khach-hang', 'chu-tro', 'tho'];
+      
+      roles.forEach(r => {
+        const card = document.getElementById('role-' + r);
+        const radio = document.getElementById('radio-' + r);
+        
+        if (r === role) {
+          card.className = "cursor-pointer border-2 border-primary bg-primary-fixed/20 p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]";
+          radio.textContent = "check_circle";
+          radio.className = "material-symbols-outlined text-primary text-xl material-symbols-fill";
+        } else {
+          card.className = "cursor-pointer border border-outline-variant/60 hover:border-outline bg-surface-container-lowest p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]";
+          radio.textContent = "radio_button_unchecked";
+          radio.className = "material-symbols-outlined text-outline-variant text-xl";
+        }
+      });
+
+      // Role conditional sections
+      const secChuTro = document.getElementById('section-chu-tro');
+      const secTho = document.getElementById('section-tho');
+
+      if (role === 'chu-tro') {
+        secChuTro.classList.remove('hidden');
+        secTho.classList.add('hidden');
+      } else if (role === 'tho') {
+        secTho.classList.remove('hidden');
+        secChuTro.classList.add('hidden');
+      } else {
+        secChuTro.classList.add('hidden');
+        secTho.classList.add('hidden');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('input-password');
+      const eyeIcon = document.getElementById('eye-icon');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.textContent = 'visibility_off';
+      } else {
+        passwordInput.type = 'password';
+        eyeIcon.textContent = 'visibility';
+      }
+    }
+
+    function toggleSkillChip(btn) {
+      const isSelected = btn.classList.contains('bg-primary');
+      if (isSelected) {
+        btn.className = "skill-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-on-surface bg-surface-container-lowest border border-outline-variant/60 font-label-sm text-label-sm font-medium hover:bg-surface-container transition-all";
+        btn.querySelector('.material-symbols-outlined').classList.remove('material-symbols-fill', 'text-white');
+      } else {
+        btn.className = "skill-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-on-primary bg-primary border border-primary font-label-sm text-label-sm font-bold transition-all shadow-xs";
+        btn.querySelector('.material-symbols-outlined').classList.add('material-symbols-fill');
+      }
+    }
+  </script>
+</body></html>

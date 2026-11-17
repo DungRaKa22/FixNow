@@ -86,6 +86,11 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
 
     private void setupListeners() {
         binding.btnSubmitQuotation.setOnClickListener(v -> submitQuote());
+
+        binding.chipEta10.setOnClickListener(v -> binding.etEtaMinutes.setText("10"));
+        binding.chipEta15.setOnClickListener(v -> binding.etEtaMinutes.setText("15"));
+        binding.chipEta25.setOnClickListener(v -> binding.etEtaMinutes.setText("25"));
+        binding.chipEta35.setOnClickListener(v -> binding.etEtaMinutes.setText("35"));
     }
 
     private void submitQuote() {

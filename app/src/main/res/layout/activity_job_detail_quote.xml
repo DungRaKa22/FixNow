@@ -177,17 +177,72 @@
                 android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Quick ETA Chips (Stitch Screen 3) -->
+        <TextView
+            android:id="@+id/tvEtaLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Thời gian có mặt nhanh:"
+            android:textColor="#555555"
+            android:textSize="12sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tilQuotedPrice" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupEta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:singleSelection="true"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvEtaLabel">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEta10"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⚡ 10 phút"
+                android:textSize="12sp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEta15"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="⏱️ 15 phút"
+                android:textSize="12sp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEta25"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🚗 25 phút"
+                android:textSize="12sp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEta35"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🛵 35 phút"
+                android:textSize="12sp" />
+        </com.google.android.material.chip.ChipGroup>
+
         <!-- ETA Minutes Input -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilEtaMinutes"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:hint="Thời gian dự kiến có mặt (phút, ví dụ: 15)"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tilQuotedPrice">
+            app:layout_constraintTop_toBottomOf="@id/chipGroupEta">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etEtaMinutes"

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>FixNow - Theo dõi đơn hàng &amp; Nhận báo giá</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with configuration -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#ffb691",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#b2c5ff",
+            "surface-bright": "#f9f9ff",
+            "primary-container": "#0a4dba",
+            "on-tertiary-fixed-variant": "#005048",
+            "on-secondary-fixed": "#341100",
+            "on-primary-fixed-variant": "#0040a1",
+            "on-surface-variant": "#434653",
+            "primary-fixed": "#dae2ff",
+            "on-surface": "#111c2d",
+            "surface-container-low": "#f0f3ff",
+            "inverse-on-surface": "#ecf1ff",
+            "on-primary-fixed": "#001848",
+            "surface-variant": "#d8e3fb",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#70d8c8",
+            "surface-tint": "#2058c5",
+            "background": "#f9f9ff",
+            "on-background": "#111c2d",
+            "secondary-container": "#fb6d00",
+            "surface-container": "#e7eeff",
+            "outline": "#737785",
+            "secondary-fixed": "#ffdbcb",
+            "secondary": "#9e4200",
+            "inverse-surface": "#263143",
+            "on-tertiary-fixed": "#00201c",
+            "on-error": "#ffffff",
+            "surface-container-high": "#dee8ff",
+            "on-primary-container": "#b6c8ff",
+            "surface-dim": "#cfdaf2",
+            "on-secondary-fixed-variant": "#793100",
+            "inverse-primary": "#b2c5ff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c3c6d5",
+            "surface-container-highest": "#d8e3fb",
+            "on-tertiary-container": "#72daca",
+            "on-secondary-container": "#562100",
+            "surface": "#f9f9ff",
+            "tertiary": "#00453e",
+            "tertiary-fixed": "#8df5e4",
+            "tertiary-container": "#005f55",
+            "primary": "#00378d",
+            "on-primary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin-lg": "2rem",
+            "margin": "1rem",
+            "space-xs": "0.25rem",
+            "margin-md": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "gutter-sm": "0.75rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg": ["30px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill-icon {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Radar glow pulse */
+    @keyframes subtleRadar {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .radar-pulse {
+      animation: subtleRadar 2.5s infinite ease-in-out;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#F0F3FF] text-on-surface font-body-md antialiased min-h-screen flex justify-center selection:bg-primary-fixed selection:text-primary">
+<!-- Mobile Viewport Shell (Android ~390px centered screen) -->
+<div class="w-full max-w-md bg-surface flex flex-col min-h-screen shadow-2xl relative pb-28">
+<!-- 1. Android Status Bar -->
+<div class="w-full bg-surface-container-lowest px-5 pt-3 pb-1 flex justify-between items-center z-40 select-none">
+<span class="font-label-md text-label-md font-bold text-on-surface">09:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- 2. Top App Bar (Task-focused context with back navigation) -->
+<header class="w-full bg-surface-container-lowest px-margin py-space-sm flex items-center justify-between shadow-sm sticky top-0 z-30">
+<div class="flex items-center space-x-3">
+<button aria-label="Quay lại" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-[0.98] transition-all duration-200">
+<span class="material-symbols-outlined text-primary text-[22px]">arrow_back</span>
+</button>
+<div>
+<div class="flex items-center space-x-2">
+<h1 class="font-headline-sm text-headline-sm font-bold text-on-surface leading-tight">Đơn Sửa Chữa #FN-8291</h1>
+</div>
+<div class="flex items-center space-x-1.5 mt-0.5">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary-container"></span>
+</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">Đang nhận báo giá (3 thợ)</span>
+</div>
+</div>
+</div>
+<button aria-label="Chia sẻ đơn hàng" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-[20px]">share</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="px-margin pt-space-md space-y-space-md flex-1">
+<!-- 3. Progress Stepper (4 Stages) -->
+<section aria-label="Tiến độ đơn hàng" class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm border border-[#E2E8F0]">
+<div class="relative flex justify-between items-start">
+<!-- Step Connect Line -->
+<div class="absolute top-4 left-6 right-6 h-[2.5px] bg-[#E2E8F0] -z-0">
+<div class="h-full bg-primary w-[15%] transition-all duration-500"></div>
+</div>
+<!-- Step 1: Active -->
+<div class="flex flex-col items-center text-center z-10 w-20">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-sm ring-4 ring-primary-fixed shadow-md">
+<span class="material-symbols-outlined text-[16px] animate-pulse">radar</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold mt-2 leading-tight">Chờ báo giá</span>
+<span class="font-label-sm text-[10px] text-secondary font-semibold">Đang mở</span>
+</div>
+<!-- Step 2: Upcoming -->
+<div class="flex flex-col items-center text-center z-10 w-20 opacity-70">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-label-sm border border-[#CBD5E1]">
+              2
+            </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-2 leading-tight">Chốt thợ</span>
+</div>
+<!-- Step 3: Upcoming -->
+<div class="flex flex-col items-center text-center z-10 w-20 opacity-50">
+<div class="w-8 h-8 rounded-full bg-surface-container text-outline flex items-center justify-center font-bold text-label-sm border border-[#E2E8F0]">
+              3
+            </div>
+<span class="font-label-sm text-label-sm text-outline mt-2 leading-tight">Đang sửa</span>
+</div>
+<!-- Step 4: Upcoming -->
+<div class="flex flex-col items-center text-center z-10 w-20 opacity-50">
+<div class="w-8 h-8 rounded-full bg-surface-container text-outline flex items-center justify-center font-bold text-label-sm border border-[#E2E8F0]">
+              4
+            </div>
+<span class="font-label-sm text-label-sm text-outline mt-2 leading-tight">Nghiệm thu</span>
+</div>
+</div>
+</section>
+<!-- 4. Incident Summary Card (Collapsible Style) -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md border border-[#E2E8F0] shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary-fixed text-primary font-bold">
+<span class="material-symbols-outlined text-[14px] mr-1 text-primary">bolt</span>
+              Điện dân dụng
+            </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF3F0] text-error border border-[#FFCDD2]">
+              Khẩn cấp
+            </span>
+</div>
+<button aria-label="Thu gọn hoặc mở rộng thông tin" class="text-on-surface-variant hover:text-primary transition-colors flex items-center text-label-sm">
+<span class="material-symbols-outlined text-[20px]">expand_less</span>
+</button>
+</div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface mt-2.5 leading-snug">
+          Chập cầu dao tổng &amp; nhảy Aptomat
+        </h2>
+<!-- AI Benchmark Price Pill -->
+<div class="mt-3 p-2.5 bg-gradient-to-r from-surface-container-low to-surface-variant/40 rounded-xl border border-primary/10 flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] text-primary-fixed">auto_awesome</span>
+</div>
+<div>
+<p class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">Khung giá tham chiếu AI</p>
+<p class="font-headline-sm text-label-lg font-bold text-primary">180.000₫ - 300.000₫</p>
+</div>
+</div>
+<div class="flex items-center text-tertiary-container bg-tertiary-fixed/30 px-2 py-1 rounded-full text-[11px] font-bold">
+<span class="material-symbols-outlined text-[14px] mr-0.5 fill-icon">verified</span>
+            Chuẩn thị trường
+          </div>
+</div>
+<!-- Address row -->
+<div class="mt-3 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-body-sm text-on-surface-variant">
+<div class="flex items-center space-x-1.5 overflow-hidden">
+<span class="material-symbols-outlined text-secondary text-[18px] flex-shrink-0">location_on</span>
+<span class="truncate font-body-sm">Số 12 ngõ 89 Xuân Thủy, Cầu Giấy, Hà Nội</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline flex-shrink-0">chevron_right</span>
+</div>
+</section>
+<!-- 5. Live Reverse-Auction Countdown & Status Header -->
+<section class="space-y-space-sm pt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Báo giá trực tiếp từ thợ</h3>
+<span class="bg-primary text-on-primary text-label-sm font-bold px-2 py-0.5 rounded-full">3</span>
+</div>
+<div class="flex items-center space-x-1 text-secondary font-label-sm text-label-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span>Thời gian thực</span>
+</div>
+</div>
+<!-- Countdown Banner -->
+<div class="w-full bg-surface-container-high/60 border border-primary/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-xs">
+<div class="flex items-center space-x-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-[20px]">timer</span>
+<span class="font-body-sm text-body-sm">Hệ thống mở nhận giá tốt trong:</span>
+</div>
+<span class="font-label-lg text-label-lg font-extrabold text-primary tracking-wider bg-surface-container-lowest px-2.5 py-0.5 rounded-lg border border-primary/15 shadow-xs">
+            04:32
+          </span>
+</div>
+</section>
+<!-- 6. Quote Cards Stream (Reverse Auction) -->
+<div class="space-y-space-md">
+<!-- CARD 1: BEST VALUE / RECOMMENDED (HERO TILE) -->
+<article class="bg-surface-container-lowest rounded-2xl p-space-md border-2 border-primary shadow-[0px_6px_16px_-4px_rgba(10,77,186,0.12)] relative overflow-hidden transition-all duration-200">
+<!-- Top highlight banner badge -->
+<div class="absolute top-0 right-0 bg-primary text-on-primary font-label-sm text-[11px] font-bold px-3 py-1 rounded-bl-xl flex items-center space-x-1 shadow-xs">
+<span class="material-symbols-outlined text-[13px] fill-icon">recommend</span>
+<span>Đề xuất tốt nhất</span>
+</div>
+<!-- Technician Bio Header -->
+<div class="flex items-start space-x-3 pr-24">
+<div class="relative">
+<img class="w-14 h-14 rounded-2xl object-cover border-2 border-primary/20" data-alt="A portrait photograph of a confident Vietnamese male electrician in his mid-30s wearing a clean professional navy blue technician uniform with an embroidered company badge. He is smiling warmly in a bright, modern workshop environment with tools organized neatly in the background. High-key natural lighting, crisp professional quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6IVlmaJZlQCjIkUzIw4tSugbp2QVvNC-DLNuy0-qamZhJrP9PR-C1DRMrQpaGux7-KA-9V6kK5nnz8Qf4Bh7Ox3fjoqQgU5Z16SQSnNVCxRk1uLRBKqH9nuQEHMlTKvLLzNqblc4tkz6Pk30r-GLEw4EFlrYe0G_8XxyqFl8UuFf_Xl0dY2GDSVGSHLD488_4S5Rh6mpBOnVkGqRkiaOx4jditoQ7hzxmHNAgJ1gSrzYyMR6oWoaiTy6p_3lDkm-bWxgrQQjNr8Fl"/>
+<span class="absolute -bottom-1 -right-1 bg-tertiary-container text-white p-0.5 rounded-full flex items-center justify-center ring-2 ring-white">
+<span class="material-symbols-outlined text-[12px] fill-icon">verified_user</span>
+</span>
+</div>
+<div>
+<div class="flex items-center space-x-1.5">
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Nguyễn Văn Hùng</h4>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant">Thợ Điện Lạnh • 7 năm kinh nghiệm</p>
+<div class="flex items-center space-x-2 mt-1">
+<div class="flex items-center text-[#B45309] font-bold text-label-sm">
+<span class="material-symbols-outlined text-[15px] fill-icon mr-0.5 text-amber-500">star</span>
+                  4.9
+                </div>
+<span class="text-outline text-[12px]">•</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant font-medium">142 đơn hoàn thành</span>
+</div>
+</div>
+</div>
+<!-- Distance & ETA -->
+<div class="mt-3 flex items-center space-x-2 text-label-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container text-primary font-semibold">
+<span class="material-symbols-outlined text-[14px] mr-1">near_me</span>
+              1.2 km
+            </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-fixed text-on-primary-fixed font-bold">
+<span class="material-symbols-outlined text-[14px] mr-1">schedule</span>
+              Có mặt sau 15 phút
+            </span>
+</div>
+<!-- Price & Scope Breakdown -->
+<div class="mt-3.5 pt-3 border-t border-[#F1F5F9] flex justify-between items-baseline">
+<div>
+<span class="font-body-sm text-[11px] text-on-surface-variant block">Giá chào trọn gói</span>
+<div class="flex items-baseline space-x-1">
+<span class="font-headline-md text-[26px] font-extrabold text-primary tracking-tight">220.000₫</span>
+</div>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#E6F4EA] text-[#137333] border border-[#CEEAD6]">
+<span class="material-symbols-outlined text-[13px] mr-0.5 fill-icon">check_circle</span>
+              Trong khung AI
+            </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-2 bg-surface-container-low px-2.5 py-1.5 rounded-lg border border-[#E2E8F0]">
+<span class="font-semibold text-on-surface">Hạng mục:</span> Công kiểm tra + thay Aptomat LiOA 32A chính hãng
+          </p>
+<!-- Action Button -->
+<div class="mt-3.5">
+<button class="w-full h-[48px] bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold rounded-xl flex items-center justify-center space-x-2 shadow-sm active:scale-[0.98] transition-all">
+<span>Chốt thợ này ngay</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</article>
+<!-- CARD 2: FASTEST ARRIVAL -->
+<article class="bg-surface-container-lowest rounded-2xl p-space-md border border-[#E2E8F0] shadow-sm relative overflow-hidden transition-all duration-200">
+<!-- Fastest Badge -->
+<div class="absolute top-0 right-0 bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[11px] font-bold px-3 py-1 rounded-bl-xl flex items-center space-x-1">
+<span class="material-symbols-outlined text-[13px] text-secondary">bolt</span>
+<span>Đến nhanh nhất</span>
+</div>
+<div class="flex items-start space-x-3 pr-24">
+<div class="relative">
+<img class="w-13 h-13 rounded-2xl object-cover border border-[#CBD5E1]" data-alt="A candid profile photo of an energetic Vietnamese young professional service technician holding a digital multimeter tool. The scene is brightly lit with neutral daylight, showing his clean grey collared uniform and a genuine friendly expression. Clean background with subtle workshop blur." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcghE4UZWTs10vkgWFk0MhVducL10slNb_Z87mRk0q5xEADV4iiJnApF-HUD4dej1jhwWOSKRWd6H8tMYHLr4ZZF6eHs9FTwh-DDkSDMWv0BktRbzLg7hwNlFb_uFaJgCH3O7c5csnxmfqbRGk-RBa4hM2hBONkfvMxBL9M77IA3AwTiHwtP82tYExsk2uDE5NRqCeP6XANkLsp6R5fE0RZs-EOH1HckNGixWHWbnGy4opEIbyGCmMvErlepIqzHFdrw_ZjRUvnrkj"/>
+<span class="absolute -bottom-1 -right-1 bg-tertiary-container text-white p-0.5 rounded-full flex items-center justify-center ring-2 ring-white">
+<span class="material-symbols-outlined text-[11px] fill-icon">verified_user</span>
+</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Trần Đình Trọng</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant">Thợ Điện Nước Cầu Giấy</p>
+<div class="flex items-center space-x-2 mt-1">
+<div class="flex items-center text-[#B45309] font-bold text-label-sm">
+<span class="material-symbols-outlined text-[15px] fill-icon mr-0.5 text-amber-500">star</span>
+                  4.8
+                </div>
+<span class="text-outline text-[12px]">•</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant font-medium">89 đơn</span>
+</div>
+</div>
+</div>
+<!-- Distance & ETA -->
+<div class="mt-3 flex items-center space-x-2 text-label-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[14px] mr-1 text-secondary">directions_bike</span>
+              600 m
+            </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FFF3E0] text-secondary font-bold">
+<span class="material-symbols-outlined text-[14px] mr-1">speed</span>
+              Có mặt sau 8 phút
+            </span>
+</div>
+<!-- Price & Scope -->
+<div class="mt-3.5 pt-3 border-t border-[#F1F5F9] flex justify-between items-baseline">
+<div>
+<span class="font-body-sm text-[11px] text-on-surface-variant block">Giá chào trọn gói</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">250.000₫</span>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F4EA] text-[#137333]">
+              Trong khung AI
+            </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-2 bg-surface-container-low px-2.5 py-1.5 rounded-lg">
+<span class="font-semibold text-on-surface">Hạng mục:</span> Kiểm tra hộp kỹ thuật và xử lý chập nguồn âm tường
+          </p>
+<!-- Action Button -->
+<div class="mt-3.5">
+<button class="w-full h-[44px] bg-transparent border-1.5 border-primary text-primary hover:bg-primary-fixed/20 font-label-lg text-label-lg font-bold rounded-xl flex items-center justify-center space-x-1.5 active:scale-[0.98] transition-all">
+<span>Chốt thợ này</span>
+<span class="material-symbols-outlined text-[18px]">check</span>
+</button>
+</div>
+</article>
+<!-- CARD 3: HIGH PRICE OUTLIER ALERT -->
+<article class="bg-surface-container-lowest rounded-2xl p-space-md border border-[#E2E8F0] shadow-sm relative overflow-hidden transition-all duration-200">
+<div class="flex items-start space-x-3">
+<div class="relative">
+<img class="w-13 h-13 rounded-2xl object-cover border border-[#CBD5E1]" data-alt="A portrait of a senior mature Vietnamese technician in his late 40s wearing a work vest, with a serious and experienced demeanor. Setting is a well-lit residential garage with soft neutral tones, soft background illumination, clean professional framing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsPvXdb19Tg7eEVyAlZMxv4d56m_6cIz7QV1hpMO-7hitqQsI3mQi7tgqLe7sdBEJ3qDJFW3aHYpLmvT8IzMMhgm3Dv9Gp_v4Qv0xnKahTRDcpSkAfRyI-gBxS2kkg9PeAJyficbXCff11wAy72BWuAZ3-GTxPp1Rr0beRt3U7lq1mA5iRKzBi-QoCWVZ0qj4vSZYuDh3UADz6bFjEnQ-gCOK97pTsGqmlCITY7SkGKeDU_MMQb2Mfhk5HT0TIIraBCIJAjqUMA7Ql"/>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Lê Hoàng Nam</h4>
+<span class="font-body-sm text-[11px] text-outline">3.4 km • 25 phút</span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant">Thợ Điện Dân Dụng</p>
+<div class="flex items-center space-x-1.5 mt-0.5">
+<span class="text-[#B45309] font-bold text-label-sm flex items-center">
+<span class="material-symbols-outlined text-[14px] fill-icon mr-0.5 text-amber-500">star</span>
+                  4.6
+                </span>
+<span class="text-outline text-[12px]">•</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">35 đơn</span>
+</div>
+</div>
+</div>
+<!-- Price & High-Price Warning Pill -->
+<div class="mt-3 pt-3 border-t border-[#F1F5F9] flex justify-between items-center">
+<div>
+<span class="font-body-sm text-[11px] text-on-surface-variant block">Giá chào</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">420.000₫</span>
+</div>
+<!-- Alert Badge -->
+<span class="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold bg-[#FFF3F0] text-error border border-[#FFCDD2]">
+<span class="material-symbols-outlined text-[13px] mr-1">warning</span>
+              Cao hơn 40% giá AI
+            </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-2 bg-surface-container-low px-2.5 py-1.5 rounded-lg">
+<span class="font-semibold text-on-surface">Ghi chú thợ:</span> Đề xuất thay mới toàn bộ dây nguồn phụ ngoài Aptomat
+          </p>
+<!-- Subtle Action -->
+<div class="mt-3 flex justify-end">
+<button class="px-4 py-2 text-primary font-label-md text-label-md font-bold hover:bg-surface-container rounded-lg transition-colors flex items-center space-x-1">
+<span>Xem chi tiết đề xuất</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</article>
+</div>
+<!-- Trust & Safe Transaction Note -->
+<div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant/40 flex items-start space-x-2 text-on-surface-variant text-[11px] leading-relaxed">
+<span class="material-symbols-outlined text-primary text-[16px] flex-shrink-0 mt-0.5">verified</span>
+<span>
+          FixNow giữ tiền an toàn 100%. Thợ chỉ nhận thanh toán khi bạn đã nghiệm thu xong và hài lòng. Bảo hành tiêu chuẩn 30 ngày cho mọi linh kiện.
+        </span>
+</div>
+</main>
+<!-- 7. Fixed Bottom Action Bar -->
+<footer class="fixed bottom-0 left-0 right-0 w-full max-w-md mx-auto bg-surface-container-lowest border-t-0 shadow-[0px_-4px_20px_rgba(0,0,0,0.06)] px-margin py-3 z-50 flex items-center justify-between">
+<!-- Cancel Request Button -->
+<button class="px-3 py-2 text-error hover:bg-[#FFF3F0] rounded-xl font-label-md text-label-md font-bold transition-all active:scale-[0.98] flex items-center space-x-1" onclick="alert('Xác nhận hủy yêu cầu sửa chữa?')">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+<span>Hủy đơn yêu cầu</span>
+</button>
+<!-- Emergency / Hotline Call Button -->
+<a class="inline-flex items-center space-x-2 bg-surface-container hover:bg-surface-container-high text-on-surface px-3.5 py-2 rounded-xl transition-all active:scale-[0.98]" href="tel:19006868">
+<div class="w-7 h-7 rounded-full bg-secondary-container text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">support_agent</span>
+</div>
+<div class="text-left">
+<span class="block font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Hỗ trợ khẩn cấp</span>
+<span class="block font-label-md text-label-md font-bold text-primary">1900 6868</span>
+</div>
+</a>
+</footer>
+</div>
+</body></html>

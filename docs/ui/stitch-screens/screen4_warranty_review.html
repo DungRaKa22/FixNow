@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>FixNow - Phiếu Bảo Hành Điện Tử &amp; Nghiệm Thu Đánh Giá</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Font: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config verbatum -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#793100",
+            "on-primary": "#ffffff",
+            "outline-variant": "#c3c6d5",
+            "tertiary-fixed": "#8df5e4",
+            "on-background": "#111c2d",
+            "surface-bright": "#f9f9ff",
+            "primary": "#00378d",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#00201c",
+            "on-primary-fixed-variant": "#0040a1",
+            "surface-variant": "#d8e3fb",
+            "on-tertiary-container": "#72daca",
+            "on-tertiary-fixed-variant": "#005048",
+            "on-secondary-fixed": "#341100",
+            "secondary-fixed": "#ffdbcb",
+            "secondary-container": "#fb6d00",
+            "on-primary-container": "#b6c8ff",
+            "tertiary-fixed-dim": "#70d8c8",
+            "inverse-primary": "#b2c5ff",
+            "primary-fixed": "#dae2ff",
+            "on-error-container": "#93000a",
+            "inverse-on-surface": "#ecf1ff",
+            "surface-container-low": "#f0f3ff",
+            "primary-container": "#0a4dba",
+            "surface-container-highest": "#d8e3fb",
+            "on-surface-variant": "#434653",
+            "error-container": "#ffdad6",
+            "on-secondary-container": "#562100",
+            "secondary-fixed-dim": "#ffb691",
+            "surface-container-high": "#dee8ff",
+            "surface-dim": "#cfdaf2",
+            "on-surface": "#111c2d",
+            "tertiary-container": "#005f55",
+            "surface": "#f9f9ff",
+            "primary-fixed-dim": "#b2c5ff",
+            "tertiary": "#00453e",
+            "on-error": "#ffffff",
+            "surface-tint": "#2058c5",
+            "inverse-surface": "#263143",
+            "on-primary-fixed": "#001848",
+            "background": "#f9f9ff",
+            "outline": "#737785",
+            "surface-container": "#e7eeff",
+            "on-secondary": "#ffffff",
+            "secondary": "#9e4200"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin-lg": "2rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "margin-md": "1.5rem",
+            "gutter-sm": "0.75rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["30px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "display-lg": ["40px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-shield-gradient {
+      background: linear-gradient(135deg, #00453e 0%, #005f55 50%, #0a4dba 100%);
+    }
+    .gold-emboss {
+      background: linear-gradient(180deg, #ffe082 0%, #ffb300 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-shadow-custom {
+      box-shadow: 0px 6px 20px -4px rgba(10, 77, 186, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.04);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased font-body-md min-h-screen pb-28 selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile Viewport Wrapper (Capped max-w-md for native smartphone layout) -->
+<div class="max-w-md mx-auto min-h-screen bg-surface-bright flex flex-col relative shadow-2xl">
+<!-- 1. System Status Bar & Header Container -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md shadow-sm transition-all duration-200">
+<!-- iOS / Android Standard Status Bar -->
+<div class="flex justify-between items-center px-margin pt-2.5 pb-1 text-on-surface">
+<span class="font-label-md text-label-md tracking-tight font-bold">09:41</span>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- Top App Bar Navigation -->
+<div class="flex justify-between items-center px-margin py-2.5">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Quay lại" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container active:scale-[0.98] transition-all flex items-center justify-center text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<h1 class="font-headline-sm text-headline-sm text-primary leading-tight">Phiếu Bảo Hành Điện Tử</h1>
+<span class="font-label-sm text-label-sm text-outline tracking-wider font-semibold">#BH-8291-LIOA</span>
+</div>
+</div>
+<!-- Action cluster: Share & Download PDF -->
+<div class="flex items-center gap-1.5">
+<button aria-label="Chia sẻ phiếu" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-primary flex items-center justify-center active:scale-[0.98] transition-all" title="Chia sẻ" type="button">
+<span class="material-symbols-outlined text-[20px]">share</span>
+</button>
+<button aria-label="Tải file PDF" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-primary flex items-center justify-center active:scale-[0.98] transition-all" title="Tải PDF/QR" type="button">
+<span class="material-symbols-outlined text-[20px]">download</span>
+</button>
+</div>
+</div>
+<!-- 2. Offline Cache & Trust Indicator Bar -->
+<div class="bg-tertiary/5 px-margin py-1.5 flex items-center justify-between border-y border-tertiary/10">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary-container text-[18px]" style="font-variation-settings: 'FILL' 1;">offline_pin</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold tracking-tight">Đã lưu offline trong máy</span>
+<span class="text-outline text-xs">•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tra cứu không cần mạng</span>
+</div>
+<span class="material-symbols-outlined text-tertiary-container text-[16px]">cloud_done</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-margin pt-space-md space-y-space-md">
+<!-- 3. HERO CARD: Thẻ Chứng Nhận Bảo Hành Chính Hãng FixNow -->
+<section class="relative rounded-2xl p-0.5 custom-shield-gradient card-shadow-custom overflow-hidden transition-all duration-300">
+<!-- Holographic Watermark / Ambient Texture -->
+<div class="absolute -right-8 -top-8 w-36 h-36 bg-tertiary-fixed/20 rounded-full blur-2xl pointer-events-none"></div>
+<div class="absolute -left-6 -bottom-6 w-32 h-32 bg-primary-container/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="bg-surface-container-lowest rounded-[15px] p-space-md relative overflow-hidden">
+<!-- Header of Certificate -->
+<div class="flex items-start justify-between border-b border-surface-container pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-xl bg-tertiary-container text-on-tertiary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div>
+<span class="font-label-sm text-[10px] tracking-wider text-secondary uppercase block font-extrabold">CHỨNG CHỈ SỐ HÓA FIXNOW</span>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">CHỨNG NHẬN BẢO HÀNH CHÍNH HÃNG</h2>
+</div>
+</div>
+<!-- Verified Seal Badge -->
+<div class="flex flex-col items-center bg-surface-container-low px-2 py-1 rounded-lg border border-tertiary-fixed">
+<span class="material-symbols-outlined text-tertiary text-[18px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span class="font-label-sm text-[9px] text-tertiary font-extrabold text-center uppercase leading-tight">FixNow<br/>Guarantee</span>
+</div>
+</div>
+<!-- Quick QR & Service Identification Grid -->
+<div class="grid grid-cols-12 gap-space-sm my-space-md items-center bg-surface-bright p-space-sm rounded-xl border border-surface-container">
+<div class="col-span-8 flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-outline">Dịch vụ thi công:</span>
+<h3 class="font-label-lg text-label-lg text-on-surface font-bold line-clamp-2 mt-0.5">Thay mới Aptomat LiOA 32A &amp; Xử lý chập điện âm tường</h3>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-primary font-extrabold">220.000 ₫</span>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-tertiary-fixed/40 text-tertiary">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+                  SafePay
+                </span>
+</div>
+</div>
+<!-- Stylized QR Code Box -->
+<div class="col-span-4 flex flex-col items-center justify-center p-2 bg-surface-container-lowest rounded-lg border border-outline-variant shadow-inner">
+<!-- Material icon QR pattern representation -->
+<div class="w-16 h-16 bg-on-background flex flex-col items-center justify-center rounded p-1 text-surface-container-lowest relative">
+<span class="material-symbols-outlined text-[44px]">qr_code_2</span>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-4 h-4 bg-primary rounded flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[10px]" style="font-variation-settings: 'FILL' 1;">build</span>
+</div>
+</div>
+</div>
+<span class="font-label-sm text-[8px] text-on-surface-variant font-mono mt-1 text-center font-bold tracking-tight">FN-8291-LIOA</span>
+</div>
+</div>
+<!-- Countdown Progress Tracker -->
+<div class="bg-surface-container-low p-space-sm rounded-xl border border-surface-container-high space-y-2">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-tertiary text-on-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed animate-ping"></span>
+                CÒN HẠN BẢO HÀNH
+              </span>
+<div class="flex items-center text-tertiary font-bold font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] mr-1">timelapse</span>
+                Còn 178 ngày
+              </div>
+</div>
+<!-- Progress bar -->
+<div class="w-full bg-surface-variant rounded-full h-2 overflow-hidden">
+<div class="bg-tertiary h-2 rounded-full transition-all duration-500" style="width: 82%"></div>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm text-on-surface-variant pt-0.5">
+<span>Hiệu lực: <strong>06 tháng</strong> (Đến 17/05/2027)</span>
+<span class="text-secondary font-bold font-label-sm text-label-sm">Đổi mới 30 ngày</span>
+</div>
+</div>
+<!-- Technician Responsible Card -->
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<img class="w-12 h-12 rounded-full object-cover border-2 border-primary-fixed" data-alt="Chân dung thợ điện chuyên nghiệp người Việt Nam trong trang phục bảo hộ xanh đậm FixNow, mỉm cười thân thiện và tin cậy, chụp chính diện với ánh sáng studio sắc nét, nền màu sáng ấm áp" src="https://lh3.googleusercontent.com/aida-public/AB6AXuARHEoVvckVP_pp0TXb3Kbc9UafjF7aZNfTGeUIkG4ecJst-CfibjnfJy8mgPZCMBArykzAPSClayRdoToX3PxVrkHD43dmmOJjDqnYnT3bgMaw3T5okYyN2oWOU9qmbnGUWE_m75-tz03nED2sdTFNbicdyKbCWMrQ7NUD469SZuGQ6ijGGKmb95ELHteSNhI59golTHDq8WyfKBP8X4PcvKxM0JuYtQMUR12pkRuIYWD-U5oZ1uTRgzTinEuZM_w9Sil-Akrl3LaD"/>
+<span class="absolute bottom-0 right-0 w-4 h-4 bg-tertiary text-on-tertiary rounded-full flex items-center justify-center text-[10px] ring-2 ring-surface-container-lowest">
+<span class="material-symbols-outlined text-[10px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Thợ Nguyễn Văn Hùng</h4>
+</div>
+<div class="flex items-center gap-1.5 text-body-sm font-body-sm text-on-surface-variant">
+<span>Điện Dân Dụng (7 năm)</span>
+<span>•</span>
+<span class="text-secondary font-bold flex items-center">
+                    4.9 <span class="material-symbols-outlined text-[14px] ml-0.5" style="font-variation-settings: 'FILL' 1;">star</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Direct Call Action Button -->
+<a class="flex items-center gap-1.5 px-3 py-2 bg-primary-fixed text-on-primary-fixed hover:bg-primary-fixed-dim rounded-xl font-label-sm text-label-sm font-bold active:scale-[0.98] transition-all" href="tel:0988000321">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">call</span>
+<span>0988 *** 321</span>
+</a>
+</div>
+</div>
+</section>
+<!-- 4. Hồ Sơ Nghiệm Thu (Before / After Inspection Proof) -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md border border-outline-variant/30 card-shadow-custom space-y-space-md">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">fact_check</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Hồ sơ nghiệm thu &amp; Hiện trạng</h3>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-tertiary-fixed/60 text-tertiary font-bold">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            Khách đã ký duyệt
+          </span>
+</div>
+<!-- Before & After Comparison Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Before Card -->
+<div class="flex flex-col space-y-1.5">
+<div class="relative rounded-xl overflow-hidden aspect-[4/3] bg-surface-container border border-error-container">
+<img class="w-full h-full object-cover" data-alt="Cận cảnh thực tế hộp cầu dao aptomat gia đình bị cháy sém, dây đồng chập cháy đen ám khói, vỏ nhựa tan chảy do quá tải điện, chụp với góc chụp chi tiết kỹ thuật rõ nét" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBT1Hqk9UV-mc6SyD6_KGOvrTx0MRjH5G-5KmANt7KFN9rKUv38jLu3KGPwMgh3bs3M2_YVqJAibY0sU_FN0EA78T3EYYO0MtDgwyxqW41OssMIKMgQTQ9m4kdEeSBKkHwzWMl7g3WZmHpztoG3R4Q-fYbP7I0e2DoouzZyhJrrPW1BCydlRb8fdAGEb9rWh0Y4IBjQyLaxZ9qiKZzAEJOcBRacJavKq3X4mrUWzNtyUkgp-UVskAVdU0q-GQRR9VP9VBZlesmZv2Z"/>
+<div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-[10px] font-bold shadow-md">
+                Trước khi sửa
+              </div>
+<div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-on-background/70 text-surface-bright font-label-sm text-[9px] backdrop-blur-sm">
+                Hiện trạng hỏng
+              </div>
+</div>
+<span class="font-body-sm text-body-sm text-error font-medium truncate">Aptomat cháy sém, chập tải</span>
+</div>
+<!-- After Card -->
+<div class="flex flex-col space-y-1.5">
+<div class="relative rounded-xl overflow-hidden aspect-[4/3] bg-surface-container border border-tertiary-fixed">
+<img class="w-full h-full object-cover" data-alt="Hộp điện kỹ thuật gia đình sau khi hoàn thiện sửa chữa, aptomat LiOA mới sáng bóng lắp ngay ngắn, các dây điện luồn ống gen gọn gàng sạch sẽ có dán tem bảo hành phản quang xanh lá FixNow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCATSpc8SYEqVSMUSwRG0GWNlMc1JbCkiIceI5GnXrXrrhvedIIZ4lTJdKpCXu96LFMmsq2G5BmeHkeUYnzKINRwk50fCMrVsMTwgiH3VxpqY_4CGJjN1LAeAPoxvcPe1-m34pRPT1efSMZZotWrC2rI_S3nUdycwkP67VZ8ql_-eFRwS74ACwhMNr84_KCIbrsiB9qEg343sqs8BvGIt1kyyL9DSrqL--pVGB9rnEiRurHdnZ48HYy9o43km8qSlCRS_FhA7kUomuf"/>
+<div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-tertiary text-on-tertiary font-label-sm text-[10px] font-bold shadow-md">
+                Sau khi sửa
+              </div>
+<div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-tertiary-container/80 text-surface-bright font-label-sm text-[9px] backdrop-blur-sm">
+                Đạt chuẩn 100%
+              </div>
+</div>
+<span class="font-body-sm text-body-sm text-tertiary font-medium truncate">Aptomat LiOA mới, dán tem</span>
+</div>
+</div>
+<!-- Technical Report Note from Artisan -->
+<div class="bg-surface-container-low p-space-sm rounded-xl border-l-4 border-primary space-y-1">
+<div class="flex items-center gap-1 text-primary font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[16px]">engineering</span>
+<span>Ghi chú kỹ thuật bàn giao:</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            "Đã thay mới Aptomat LiOA 32A chính hãng, bấm đầu cosse đồng chống phóng tia lửa, đo dòng tải hoạt động 14.8A an toàn và dán tem niêm phong điện tử số 8291."
+          </p>
+</div>
+</section>
+<!-- 5. Customer Review & Service Rating -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md border border-outline-variant/30 card-shadow-custom space-y-space-sm">
+<div class="flex justify-between items-center">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Đánh giá chất lượng dịch vụ</h3>
+<span class="font-body-sm text-body-sm text-outline">Hôm nay, 10:15</span>
+</div>
+<!-- Star Rating Display -->
+<div class="flex items-center gap-space-sm py-1">
+<div class="flex text-secondary-container">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Cực kỳ hài lòng (5/5)</span>
+</div>
+<!-- Selected Feedback Tags -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed font-semibold">
+            ✓ Đúng giờ (12 phút)
+          </span>
+<span class="px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed font-semibold">
+            ✓ Tay nghề giỏi
+          </span>
+<span class="px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed font-semibold">
+            ✓ Giá đúng cam kết
+          </span>
+<span class="px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed font-semibold">
+            ✓ Dọn dẹp sạch sẽ
+          </span>
+</div>
+<!-- Customer Testimonial Quote -->
+<div class="mt-space-sm bg-surface-bright p-space-sm rounded-xl border border-surface-container">
+<p class="font-body-md text-body-md text-on-surface italic leading-relaxed">
+            “Thợ đến rất nhanh sau 12 phút, sửa cẩn thận và giải thích rõ ràng nguyên nhân nhảy aptomat. Làm xong còn quét dọn sạch sẽ bụi khoan tường. 10/10!”
+          </p>
+<div class="mt-2 flex items-center justify-between text-body-sm font-body-sm text-outline">
+<span class="font-bold text-on-surface-variant">Chị Mai Anh (Chủ hộ)</span>
+<span class="flex items-center gap-0.5 text-tertiary font-semibold text-xs">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+              Đã xác thực đánh giá
+            </span>
+</div>
+</div>
+</section>
+<!-- 6. Secondary Action & Emergency Technical Support -->
+<section class="space-y-space-sm pt-space-xs pb-space-lg">
+<!-- Re-warranty Claim Button -->
+<button class="w-full py-3.5 px-4 rounded-xl border-1.5 border-secondary-container bg-surface-container-lowest hover:bg-secondary-fixed/30 text-secondary active:scale-[0.98] transition-all flex items-center justify-center gap-2 font-label-lg text-label-lg font-bold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px] text-secondary-container" style="font-variation-settings: 'FILL' 1;">replay</span>
+<span>Yêu cầu thợ bảo hành lại miễn phí</span>
+</button>
+<!-- 24/7 Technical Support Callout -->
+<div class="flex items-center justify-between px-space-md py-3 rounded-xl bg-surface-container border border-outline-variant/40">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">support_agent</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Hỗ trợ kỹ thuật khẩn cấp 24/7</span>
+<span class="font-headline-sm text-label-lg font-bold text-primary">Hotline 1900 6868</span>
+</div>
+</div>
+<a class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold border border-primary/20 hover:bg-primary-fixed transition-colors" href="tel:19006868">
+            Gọi miễn phí
+          </a>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Fixed bottom, exact JSON match with active 'Bảo hành' tab) -->
+<nav aria-label="Menu điều hướng chính" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter py-space-xs shadow-lg dark:shadow-none bg-surface-container-lowest dark:bg-inverse-surface border-none">
+<div class="w-full max-w-md mx-auto flex justify-around items-center">
+<!-- Tab 1: Trang chủ -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-highest hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#home">
+<span class="material-symbols-outlined text-[24px]">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Trang chủ</span>
+</a>
+<!-- Tab 2: Đơn của tôi -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-highest hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#orders">
+<span class="material-symbols-outlined text-[24px]">assignment</span>
+<span class="font-label-sm text-label-sm mt-0.5">Đơn của tôi</span>
+</a>
+<!-- Tab 3: Bảo hành (ACTIVE MAPPING FOR THIS SCREEN) -->
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed dark:bg-primary-container text-on-primary-fixed dark:text-on-primary-container rounded-full px-4 py-1.5 active:scale-[0.98] transition-all duration-200 font-bold" href="#warranty">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="font-label-sm text-label-sm mt-0.5 font-bold">Bảo hành</span>
+</a>
+<!-- Tab 4: Tài khoản -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-surface-container-highest hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#account">
+<span class="material-symbols-outlined text-[24px]">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Tài khoản</span>
+</a>
+</div>
+</nav>
+</div>
+</body></html>

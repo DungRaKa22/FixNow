@@ -3,23 +3,54 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- FixNow M3 Design System Tokens -->
+    <!-- FixNow M3 Expressive Tokens (Stitch Design System) -->
     <color name="primary">#00378D</color>
     <color name="primary_container">#0A4DBA</color>
+    <color name="primary_dark">#083582</color>
     <color name="on_primary">#FFFFFF</color>
 
     <color name="secondary">#9E4200</color>
-    <color name="secondary_container">#FF6F00</color>
+    <color name="secondary_container">#FB6D00</color>
+    <color name="secondary_orange">#FF6F00</color>
     <color name="on_secondary">#FFFFFF</color>
 
     <color name="tertiary">#00453E</color>
     <color name="tertiary_container">#00897B</color>
+    <color name="on_tertiary">#FFFFFF</color>
 
-    <color name="background">#F8F9FD</color>
+    <color name="background">#F9F9FF</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_variant">#F0F3FF</color>
-    <color name="outline">#C3C6D5</color>
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_low">#F0F3FF</color>
+    <color name="surface_container">#E7EEFF</color>
+    <color name="surface_container_high">#DEE8FF</color>
+    <color name="outline">#737785</color>
+    <color name="outline_variant">#C3C6D5</color>
+    <color name="text_primary">#111C2D</color>
+    <color name="text_secondary">#434653</color>
 
-    <color name="error">#D32F2F</color>
+    <!-- Alert / Risk Warning -->
+    <color name="error">#BA1A1A</color>
     <color name="error_container">#FFDAD6</color>
+    <color name="safety_banner_bg">#FFF3F0</color>
+    <color name="safety_banner_border">#FFCDD2</color>
+
+    <!-- Success & Verification Badges -->
+    <color name="badge_green_bg">#E8F5E9</color>
+    <color name="badge_green_fg">#2E7D32</color>
+    <color name="badge_blue_bg">#E3F2FD</color>
+    <color name="badge_blue_fg">#1565C0</color>
+
+    <!-- Service Category Pastel Badges (Stitch Screen 1) -->
+    <color name="cat_dien_bg">#FFF8E1</color>
+    <color name="cat_dien_fg">#E65100</color>
+    <color name="cat_nuoc_bg">#E0F7FA</color>
+    <color name="cat_nuoc_fg">#00838F</color>
+    <color name="cat_dieu_hoa_bg">#E8EAF6</color>
+    <color name="cat_dieu_hoa_fg">#283593</color>
+    <color name="cat_may_tinh_bg">#F3E5F5</color>
+    <color name="cat_may_tinh_fg">#6A1B9A</color>
+    <color name="cat_gia_dung_bg">#EFEBE9</color>
+    <color name="cat_gia_dung_fg">#4E342E</color>
 </resources>

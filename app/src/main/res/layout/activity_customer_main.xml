@@ -141,6 +141,64 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- AI Vision Hero Banner (Stitch Screen 1) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAiHeroBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/primary"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="3dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="#33FFFFFF"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="✨ FIXNOW VISION AI 2.4"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Chẩn đoán sự cố tức thì bằng AI"
+                        android:textColor="@color/white"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Chụp ảnh vị trí hỏng hóc, AI sẽ phân tích lỗi và đưa ra mức giá thị trường minh bạch."
+                        android:textColor="#E0E0E0"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnQuickAiScan"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="12dp"
+                        android:backgroundTint="@color/secondary_container"
+                        android:text="📸 Chụp ảnh chẩn đoán ngay"
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="20dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Categories Section Header -->
             <TextView
                 android:layout_width="wrap_content"
@@ -179,7 +237,9 @@
                         android:layout_marginEnd="10dp"
                         android:clickable="true"
                         android:focusable="true"
-                        app:cardBackgroundColor="@color/surface"
+                        app:cardBackgroundColor="@color/cat_dien_bg"
+                        app:strokeColor="#FFE082"
+                        app:strokeWidth="1dp"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -200,7 +260,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="Điện"
-                                android:textColor="#222222"
+                                android:textColor="@color/cat_dien_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -214,7 +274,9 @@
                         android:layout_marginEnd="10dp"
                         android:clickable="true"
                         android:focusable="true"
-                        app:cardBackgroundColor="@color/surface"
+                        app:cardBackgroundColor="@color/cat_nuoc_bg"
+                        app:strokeColor="#B2EBF2"
+                        app:strokeWidth="1dp"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -235,7 +297,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="Nước"
-                                android:textColor="#222222"
+                                android:textColor="@color/cat_nuoc_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -249,7 +311,9 @@
                         android:layout_marginEnd="10dp"
                         android:clickable="true"
                         android:focusable="true"
-                        app:cardBackgroundColor="@color/surface"
+                        app:cardBackgroundColor="@color/cat_dieu_hoa_bg"
+                        app:strokeColor="#C5CAE9"
+                        app:strokeWidth="1dp"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -270,7 +334,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="Điều hòa"
-                                android:textColor="#222222"
+                                android:textColor="@color/cat_dieu_hoa_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -284,7 +348,9 @@
                         android:layout_marginEnd="10dp"
                         android:clickable="true"
                         android:focusable="true"
-                        app:cardBackgroundColor="@color/surface"
+                        app:cardBackgroundColor="@color/cat_may_tinh_bg"
+                        app:strokeColor="#E1BEE7"
+                        app:strokeWidth="1dp"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -305,7 +371,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="Máy tính"
-                                android:textColor="#222222"
+                                android:textColor="@color/cat_may_tinh_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -318,7 +384,9 @@
                         android:layout_height="100dp"
                         android:clickable="true"
                         android:focusable="true"
-                        app:cardBackgroundColor="@color/surface"
+                        app:cardBackgroundColor="@color/cat_gia_dung_bg"
+                        app:strokeColor="#D7CCC8"
+                        app:strokeWidth="1dp"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -339,7 +407,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="Gia dụng"
-                                android:textColor="#222222"
+                                android:textColor="@color/cat_gia_dung_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>

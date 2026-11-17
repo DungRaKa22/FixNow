@@ -78,6 +78,23 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
 
     private void setupListeners() {
         binding.btnConfirmReview.setOnClickListener(v -> submitReview());
+
+        setupQuickReviewChip(binding.chipDungGio, "Đúng giờ");
+        setupQuickReviewChip(binding.chipTayNgheGioi, "Tay nghề giỏi");
+        setupQuickReviewChip(binding.chipGiaDungCamKet, "Giá đúng cam kết");
+        setupQuickReviewChip(binding.chipDonDepSachSe, "Dọn dẹp sạch sẽ");
+    }
+
+    private void setupQuickReviewChip(com.google.android.material.chip.Chip chip, String text) {
+        chip.setOnClickListener(v -> {
+            String current = binding.etReviewComment.getText() != null ?
+                    binding.etReviewComment.getText().toString().trim() : "";
+            if (current.isEmpty()) {
+                binding.etReviewComment.setText(text);
+            } else if (!current.contains(text)) {
+                binding.etReviewComment.setText(current + ", " + text);
+            }
+        });
     }
 
     private void submitReview() {
