@@ -52,17 +52,17 @@
 - Consumes: `google-services.json`
 - Produces: Môi trường build hoàn chỉnh cho package `com.fixnow.app` với đầy đủ dependencies: Firebase Auth/Firestore, GeoFire, osmdroid, Cloudinary, OkHttp, Gson, Room, Material 3.
 
-- [ ] **Step 1: Sao chép file `google-services.json` vào thư mục `app/`**
-- [ ] **Step 2: Cập nhật `build.gradle.kts` gốc**: Bổ sung classpath cho Google Services (`com.google.gms:google-services:4.4.2`).
-- [ ] **Step 3: Cập nhật `app/build.gradle.kts`**:
+- [x] **Step 1: Sao chép file `google-services.json` vào thư mục `app/`**
+- [x] **Step 2: Cập nhật `build.gradle.kts` gốc**: Bổ sung classpath cho Google Services (`com.google.gms:google-services:4.4.2`).
+- [x] **Step 3: Cập nhật `app/build.gradle.kts`**:
   - Đổi `namespace` và `applicationId` thành `com.fixnow.app`.
   - Cấu hình Java 17 cho `compileOptions`.
   - Thêm `buildFeatures { viewBinding = true; buildConfig = true }`.
   - Bổ sung `buildConfigField` cho `GEMINI_API_KEY`, `OPENAI_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`.
   - Khai báo đầy đủ các dependencies: Firebase BOM, Auth, Firestore, GeoFire, osmdroid, Glide, ExoPlayer, Cloudinary, OkHttp, Gson, Room.
-- [ ] **Step 4: Khai báo permissions trong `AndroidManifest.xml`**:
+- [x] **Step 4: Khai báo permissions trong `AndroidManifest.xml`**:
   `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`.
-- [ ] **Step 5: Chạy lệnh build kiểm tra cấu hình**:
+- [x] **Step 5: Chạy lệnh build kiểm tra cấu hình**:
   Run: `powershell -Command "./gradlew assembleDebug"`
   Expected: `BUILD SUCCESSFUL`
 
