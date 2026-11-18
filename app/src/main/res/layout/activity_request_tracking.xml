@@ -1,59 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
+    android:orientation="vertical"
     tools:context=".ui.customer.RequestTrackingActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarTracking"
+        style="@style/Widget.FixNow.Toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:elevation="2dp"
+        app:navigationContentDescription="@string/toolbar_back_desc"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:title="@string/toolbar_tracking_title">
+
+        <TextView
+            android:id="@+id/tvRequestId"
+            style="@style/Widget.FixNow.TonalBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="middle"
+            android:maxWidth="130dp"
+            android:maxLines="1"
+            android:text="#FN-8291" />
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="20dp">
+            android:padding="16dp">
 
-            <!-- Title & Status Header -->
-            <TextView
-                android:id="@+id/tvTrackingTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Theo Dõi Yêu Cầu"
-                android:textColor="@color/primary"
-                android:textSize="22sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:id="@+id/tvRequestId"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="#E8F0FE"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="3dp"
-                android:text="#FN-8291"
-                android:textColor="@color/primary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <!-- 4-Stage Stepper Progress Card -->
+            <!-- 4-Node Circular Stepper Progress Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardStepper"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
+                app:cardBackgroundColor="@color/surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvTrackingTitle">
+                app:layout_constraintTop_toTopOf="parent"
+                app:strokeColor="@color/outline_variant"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -63,7 +64,7 @@
 
                     <TextView
                         android:id="@+id/tvCurrentStageName"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Giai đoạn 1: Đang chờ báo giá từ thợ"
                         android:textColor="@color/primary"
@@ -74,78 +75,296 @@
                         android:id="@+id/progressStepper"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:max="100"
                         android:progress="25"
                         app:indicatorColor="@color/primary"
-                        app:trackColor="#E0E0E0"
+                        app:trackColor="@color/surface_container_high"
                         app:trackCornerRadius="4dp"
                         app:trackThickness="6dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/tvStep1"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="start"
-                            android:text="Chờ báo giá"
-                            android:textColor="@color/primary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvStep2"
+                        <!-- Step 1 -->
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:text="Đã chốt"
-                            android:textColor="#777777"
-                            android:textSize="11sp" />
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tvStep3"
+                            <TextView
+                                android:id="@+id/tvStepCircle1"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_stepper_circle_active"
+                                android:gravity="center"
+                                android:text="1"
+                                android:textColor="@color/on_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvStep1"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center"
+                                android:text="@string/status_cho_bao_gia"
+                                android:textColor="@color/primary"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Step 2 -->
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:text="Đang sửa"
-                            android:textColor="#777777"
-                            android:textSize="11sp" />
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tvStep4"
+                            <TextView
+                                android:id="@+id/tvStepCircle2"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_stepper_circle_inactive"
+                                android:gravity="center"
+                                android:text="2"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvStep2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center"
+                                android:text="@string/status_da_chot"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- Step 3 -->
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:gravity="end"
-                            android:text="Bảo hành"
-                            android:textColor="#777777"
-                            android:textSize="11sp" />
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvStepCircle3"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_stepper_circle_inactive"
+                                android:gravity="center"
+                                android:text="3"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvStep3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center"
+                                android:text="Đang sửa"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- Step 4 -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvStepCircle4"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_stepper_circle_inactive"
+                                android:gravity="center"
+                                android:text="4"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvStep4"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center"
+                                android:text="Bảo hành"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Accepted Technician Card (Visible when DA_CHOT or DANG_SUA) -->
+            <!-- Issue & AI Price Summary Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardIssueSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/surface"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/cardStepper"
+                app:strokeColor="@color/outline_variant"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSummaryCategory"
+                            style="@style/Widget.FixNow.TonalBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Điện" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/tvSummaryAiPill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_success"
+                            android:paddingStart="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="3dp"
+                            android:text="@string/badge_ai_vision"
+                            android:textColor="@color/pill_success_fg"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvSummaryIssue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Mô tả sự cố"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="15dp"
+                            android:layout_height="15dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_location_pin"
+                            app:tint="@color/secondary_container" />
+
+                        <TextView
+                            android:id="@+id/tvSummaryAddress"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="123 Xuân Thủy, Cầu Giấy"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutSummaryAiPrice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_mascot_bubble"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="10dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="26dp"
+                            android:contentDescription="@string/fixbot_name"
+                            android:src="@drawable/ic_mascot_fixbot_scan" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Khung giá tham chiếu AI:"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvSummaryAiPriceRange"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="180.000 ₫ – 300.000 ₫"
+                                android:textColor="@color/primary"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Accepted Technician & Live-Tracking Map Card (Visible when DA_CHOT / DANG_SUA / CHO_NGHIEM_THU / HOAN_THANH) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAcceptedTech"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
                 android:visibility="gone"
-                app:cardBackgroundColor="#E8F5E9"
-                app:cardCornerRadius="16dp"
-                app:strokeColor="#81C784"
-                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@color/surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/cardStepper">
+                app:layout_constraintTop_toBottomOf="@id/cardIssueSummary"
+                app:strokeColor="@color/tertiary_container"
+                app:strokeWidth="1.5dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -154,41 +373,135 @@
                     android:padding="16dp">
 
                     <TextView
+                        android:id="@+id/tvAcceptedTechHeader"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="THỢ ĐÃ ĐƯỢC CHỐT ĐANG DI CHUYỂN TỚI:"
-                        android:textColor="#2E7D32"
-                        android:textSize="12sp"
+                        android:text="THỢ PHỤ TRÁCH ĐƠN HÀNG"
+                        android:textColor="@color/pill_success_fg"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/tvAcceptedTechName"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Nguyễn Văn Hùng"
-                        android:textColor="#1B5E20"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tvAcceptedTechPhone"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Hotline thợ: 0908889999"
-                        android:textColor="#388E3C"
-                        android:textSize="14sp" />
+                        <TextView
+                            android:id="@+id/tvAcceptedTechInitial"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_stepper_circle_active"
+                            android:gravity="center"
+                            android:text="H"
+                            android:textColor="@color/on_primary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/tvAgreedPrice"
-                        android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvAcceptedTechName"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Nguyễn Văn Hùng"
+                                android:textColor="@color/on_surface"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvAcceptedTechPhone"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Hotline thợ: 0908889999"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tvAgreedPrice"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Giá đã thỏa thuận: 220.000 ₫"
+                                android:textColor="@color/pill_success_fg"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCallTech"
+                        style="@style/Widget.FixNow.SecondaryCtaButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="44dp"
+                        android:text="@string/cta_call_technician"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_phone_call"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/on_secondary" />
+
+                    <!-- Live-Tracking Map (Visible when DA_CHOT or DANG_SUA) -->
+                    <LinearLayout
+                        android:id="@+id/layoutLiveTrackingMap"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Giá đã thỏa thuận: 220.000 ₫"
-                        android:textColor="#1B5E20"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvLiveTrackingStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_primary_tonal"
+                            android:paddingStart="12dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="6dp"
+                            android:text="Đang theo dõi vị trí thợ theo thời gian thực..."
+                            android:textColor="@color/primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="210dp"
+                            android:layout_marginTop="8dp"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/outline_variant"
+                            app:strokeWidth="1dp">
+
+                            <org.osmdroid.views.MapView
+                                android:id="@+id/mapViewTracking"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent" />
+                        </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenReviewDialog"
+                        style="@style/Widget.FixNow.PrimaryButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="46dp"
+                        android:text="@string/cta_complete_warranty"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        app:backgroundTint="@color/tertiary_container" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -199,7 +512,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="Sàn Báo Giá Thời Gian Thực"
-                android:textColor="#222222"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
@@ -211,27 +524,53 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="So sánh giá, khoảng cách và đánh giá sao để chọn thợ phù hợp nhất"
-                android:textColor="#666666"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvQuotesHeader" />
 
-            <!-- Waiting / Empty State -->
-            <TextView
-                android:id="@+id/tvWaitingQuotes"
+            <!-- Waiting / Empty State with FixBot Radar -->
+            <LinearLayout
+                android:id="@+id/layoutWaitingQuotes"
                 android:layout_width="match_parent"
-                android:layout_height="120dp"
-                android:layout_marginTop="16dp"
-                android:background="#F0F4F8"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_mascot_bubble"
                 android:gravity="center"
-                android:padding="16dp"
-                android:text="Đang phát sóng tới các thợ trong bán kính 5km...\nBáo giá sẽ tự động hiển thị tại đây theo thời gian thực"
-                android:textColor="#555555"
-                android:textSize="14sp"
+                android:orientation="vertical"
+                android:padding="20dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvQuotesSubheader" />
+                app:layout_constraintTop_toBottomOf="@id/tvQuotesSubheader">
+
+                <ImageView
+                    android:id="@+id/ivMascotRadar"
+                    android:layout_width="96dp"
+                    android:layout_height="90dp"
+                    android:contentDescription="@string/fixbot_name"
+                    android:src="@drawable/ic_mascot_fixbot_radar" />
+
+                <TextView
+                    android:id="@+id/tvWaitingQuotes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="@string/fixbot_radar_searching"
+                    android:textColor="@color/primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="Báo giá từ các thợ trong bán kính 5km sẽ tự động hiển thị tại đây theo thời gian thực."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <!-- Incoming Quotations RecyclerView -->
             <androidx.recyclerview.widget.RecyclerView
@@ -245,25 +584,33 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvQuotesSubheader" />
 
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrierQuotesContent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="layoutWaitingQuotes,rvIncomingQuotes" />
+
             <!-- Cancel Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelRequest"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="32dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="24dp"
                 android:text="HỦY YÊU CẦU NÀY"
                 android:textColor="@color/error"
                 android:textSize="14sp"
-                app:cornerRadius="10dp"
-                app:strokeColor="@color/error"
+                android:textStyle="bold"
+                app:cornerRadius="24dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/rvIncomingQuotes" />
+                app:layout_constraintTop_toBottomOf="@id/barrierQuotesContent"
+                app:strokeColor="@color/error" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

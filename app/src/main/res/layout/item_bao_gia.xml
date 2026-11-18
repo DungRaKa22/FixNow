@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardBaoGia"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardCornerRadius="16dp"
+    app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="18dp"
     app:cardElevation="2dp"
-    app:strokeColor="@color/outline"
+    app:strokeColor="@color/outline_variant"
     app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -16,23 +16,74 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
+        <!-- Best Recommendation Badge -->
+        <LinearLayout
+            android:id="@+id/layoutBestBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_pill_primary_tonal"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_star_filled"
+                app:tint="@color/primary" />
+
+            <TextView
+                android:id="@+id/tvBestRecommendationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/badge_best_recommendation"
+                android:textColor="@color/primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Circular Tech Initial Avatar -->
+        <TextView
+            android:id="@+id/tvTechInitial"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_stepper_circle_active"
+            android:gravity="center"
+            android:text="H"
+            android:textColor="@color/on_primary"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/layoutBestBadge" />
+
         <!-- Technician Info Header -->
         <LinearLayout
             android:id="@+id/layoutTechHeader"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="10dp"
             android:orientation="vertical"
             app:layout_constraintEnd_toStartOf="@id/layoutPriceBlock"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintStart_toEndOf="@id/tvTechInitial"
+            app:layout_constraintTop_toTopOf="@id/tvTechInitial">
 
             <TextView
                 android:id="@+id/tvTechName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Nguyễn Văn Hùng"
-                android:textColor="#222222"
-                android:textSize="16sp"
+                android:textColor="@color/on_surface"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -42,12 +93,20 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_star_filled"
+                    app:tint="@color/secondary_container" />
+
                 <TextView
                     android:id="@+id/tvTechRating"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="4.9 ★"
-                    android:textColor="#F57C00"
+                    android:layout_marginStart="3dp"
+                    android:text="4.9"
+                    android:textColor="@color/secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -57,8 +116,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:text="• 142 đơn"
-                    android:textColor="#666666"
-                    android:textSize="13sp" />
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
@@ -68,7 +127,7 @@
                 android:layout_marginTop="4dp"
                 android:text="Cách 1.2 km • 15 phút tới"
                 android:textColor="@color/primary"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -80,13 +139,13 @@
             android:gravity="end"
             android:orientation="vertical"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="@id/tvTechInitial">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Báo giá trọn gói"
-                android:textColor="#777777"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
             <TextView
@@ -97,6 +156,38 @@
                 android:textColor="@color/primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/layoutAiStandardBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_pill_success"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_shield_check"
+                    app:tint="@color/pill_success_fg" />
+
+                <TextView
+                    android:id="@+id/tvAiStandardBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/badge_price_ai_standard"
+                    android:textColor="@color/pill_success_fg"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Cost Breakdown / Materials -->
@@ -104,43 +195,48 @@
             android:id="@+id/tvCostBreakdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/surface_container_low"
+            android:padding="10dp"
             android:text="Công thay 100k + Aptomat LiOA 32A chính hãng bảo hành 6 tháng"
-            android:textColor="#444444"
-            android:textSize="13sp"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/layoutTechHeader" />
 
-        <!-- Price Alert Banner (When proposed > 1.3x AI max price) -->
+        <!-- Price Alert Banner (When proposed > 1.3x AI max price, with FixBot Alert mascot) -->
         <LinearLayout
             android:id="@+id/layoutPriceAlert"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="#FFEBEE"
+            android:background="@drawable/bg_pill_danger"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="8dp"
+            android:paddingStart="10dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvCostBreakdown">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="⚠️"
-                android:textSize="14sp" />
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="26dp"
+                android:contentDescription="@string/fixbot_name"
+                android:src="@drawable/ic_mascot_fixbot_alert" />
 
             <TextView
                 android:id="@+id/tvPriceAlertMessage"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="Cao hơn 40% giá tham chiếu AI"
-                android:textColor="@color/error"
+                android:text="Cao hơn 40% giá AI"
+                android:textColor="@color/pill_danger_fg"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -148,14 +244,13 @@
         <!-- Action Button: Accept Quote -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAcceptQuote"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.FixNow.PrimaryButton"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="46dp"
             android:layout_marginTop="12dp"
-            android:text="CHỐT THỢ NÀY NGAY"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:cornerRadius="10dp"
+            android:minHeight="46dp"
+            android:text="@string/cta_accept_technician"
+            android:textSize="13sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
