@@ -1,148 +1,276 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardWarrantyCertificate"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
     app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="18dp"
     app:cardElevation="2dp"
-    app:strokeColor="@color/outline"
-    app:strokeWidth="0.5dp">
+    app:strokeColor="#00897B"
+    app:strokeWidth="1.5dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="vertical">
 
-        <!-- Top Row: Warranty Code & Expiration Badge -->
-        <RelativeLayout
+        <!-- Digital Certificate Teal Accent Strip -->
+        <LinearLayout
+            android:id="@+id/layoutCertificateHeader"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="#E0F2F1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp">
 
-            <TextView
-                android:id="@+id/tvWarrantyCode"
-                android:layout_width="wrap_content"
+            <ImageView
+                android:id="@+id/ivWarrantyBadgeMascot"
+                android:layout_width="42dp"
+                android:layout_height="39dp"
+                android:contentDescription="@string/fixbot_name"
+                android:src="@drawable/ic_mascot_fixbot_warranty" />
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:text="#BH-REQ-8291"
-                android:textColor="@color/primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <!-- Remaining Days Status Badge -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CHỨNG NHẬN BẢO HÀNH SỐ"
+                    android:textColor="#00695C"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvWarrantyCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="#BH-REQ-8291"
+                    android:textColor="#00453E"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Active / Expired Status Pill -->
             <TextView
                 android:id="@+id/tvWarrantyStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:background="#E8F5E9"
+                android:background="@drawable/bg_pill_success"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:text="Còn hạn 82 ngày"
-                android:textColor="#2E7D32"
+                android:textColor="@color/pill_success_fg"
                 android:textSize="11sp"
-                android:textStyle="bold" />
-        </RelativeLayout>
-
-        <!-- Problem Summary -->
-        <TextView
-            android:id="@+id/tvProblemSummary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Sửa chập aptomat tổng phòng trọ"
-            android:textColor="#222222"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <!-- Tech Info & Rating -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvTechName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Thợ: Nguyễn Văn Hùng"
-                android:textColor="#555555"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tvTechSpecialty"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:background="#E0E0E0"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="2dp"
-                android:text="Điện"
-                android:textColor="#333333"
-                android:textSize="10sp" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/tvRatingStars"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="5.0 ★"
-                android:textColor="#E65100"
-                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Cost & Completion Date -->
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp">
+            android:orientation="vertical"
+            android:padding="16dp">
 
+            <!-- Problem Summary -->
             <TextView
-                android:id="@+id/tvCompletionDate"
-                android:layout_width="wrap_content"
+                android:id="@+id/tvProblemSummary"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:text="Hoàn thành: 17/11/2026"
-                android:textColor="#777777"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tvFinalCost"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:text="250.000 ₫"
-                android:textColor="@color/primary"
-                android:textSize="15sp"
+                android:text="Sửa chập aptomat tổng phòng trọ"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
                 android:textStyle="bold" />
-        </RelativeLayout>
 
-        <!-- Terms Preview -->
-        <TextView
-            android:id="@+id/tvTermsPreview"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="#F8F9FA"
-            android:padding="8dp"
-            android:text="Bảo hành miễn phí linh kiện thay thế trong 3 tháng."
-            android:textColor="#666666"
-            android:textSize="11sp" />
+            <!-- Tech Info, Category Pastel Pill & Star Rating -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardCategoryBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/cat_dien_bg"
+                    app:cardCornerRadius="999dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp">
+
+                        <ImageView
+                            android:id="@+id/ivCategoryIcon"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_cat_dien"
+                            app:tint="@color/cat_dien_fg" />
+
+                        <TextView
+                            android:id="@+id/tvTechSpecialty"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="Điện"
+                            android:textColor="@color/cat_dien_fg"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/tvTechName"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Thợ: Nguyễn Văn Hùng"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_star_filled"
+                    app:tint="@color/secondary_container" />
+
+                <TextView
+                    android:id="@+id/tvRatingStars"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="3dp"
+                    android:text="5.0"
+                    android:textColor="@color/pill_warning_fg"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Remaining Warranty Progress Indicator -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvWarrantyExpiryInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Hiệu lực đến 17/05/2027 • 6 tháng"
+                        android:textColor="#00695C"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvWarrantyPercent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="95%"
+                        android:textColor="#00897B"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progressWarrantyRemaining"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progress="85"
+                    app:indicatorColor="#00897B"
+                    app:trackColor="#E0F2F1"
+                    app:trackCornerRadius="6dp"
+                    app:trackThickness="8dp" />
+            </LinearLayout>
+
+            <!-- Optional Post-Repair Photo -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAfterRepairPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/outline_variant"
+                app:strokeWidth="1dp">
+
+                <ImageView
+                    android:id="@+id/ivAfterRepairPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Ảnh nghiệm thu sau sửa"
+                    android:scaleType="centerCrop" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Cost & Completion Date -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    android:id="@+id/tvCompletionDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:text="Hoàn thành: 17/11/2026"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvFinalCost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:text="250.000 ₫"
+                    android:textColor="@color/primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </RelativeLayout>
+
+            <!-- Terms Preview -->
+            <TextView
+                android:id="@+id/tvTermsPreview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@color/surface_container_low"
+                android:padding="10dp"
+                android:text="Bảo hành miễn phí linh kiện thay thế trong 3 tháng."
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

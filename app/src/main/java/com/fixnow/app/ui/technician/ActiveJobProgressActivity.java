@@ -1,6 +1,8 @@
 package com.fixnow.app.ui.technician;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -9,6 +11,8 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.YeuCauSuaChua;
@@ -19,6 +23,7 @@ import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityActiveJobProgressBinding;
 import com.fixnow.app.service.TrackingForegroundService;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.LocationHelper;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.io.File;
@@ -37,14 +42,28 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private Uri afterPhotoUri;
+    private Uri pendingCameraUri;
 
-    private final ActivityResultLauncher<String> photoLauncher =
+    private final ActivityResultLauncher<String> galleryLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
-                    afterPhotoUri = uri;
-                    binding.ivAfterPhoto.setImageURI(uri);
-                    binding.ivAfterPhoto.setVisibility(View.VISIBLE);
-                    binding.layoutPhotoPlaceholder.setVisibility(View.GONE);
+                    applyAfterRepairPhoto(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> takePictureLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (Boolean.TRUE.equals(success) && pendingCameraUri != null) {
+                    applyAfterRepairPhoto(pendingCameraUri);
+                }
+            });
+
+    private final ActivityResultLauncher<String> cameraPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (Boolean.TRUE.equals(isGranted)) {
+                    launchCameraCapture();
+                } else {
+                    Toast.makeText(this, R.string.perm_camera_denied, Toast.LENGTH_LONG).show();
                 }
             });
 
@@ -68,6 +87,8 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
     }
 
     private void initViews() {
+        binding.toolbarActiveJob.setNavigationOnClickListener(v -> finish());
+
         binding.tvJobId.setText("Mã đơn: #" + currentJob.getMaYeuCau());
         binding.tvCustomerName.setText("Khách hàng: " + (currentJob.getTenKhachHang() != null ? currentJob.getTenKhachHang() : "Khách hàng"));
         binding.tvCustomerAddress.setText("Địa chỉ: " + (currentJob.getDiaChiText() != null ? currentJob.getDiaChiText() : "---"));
@@ -77,9 +98,51 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
             binding.etFinalPrice.setText(String.valueOf(currentJob.getGiaThoaThuan()));
         }
 
-        binding.btnCaptureAfterPhoto.setOnClickListener(v -> photoLauncher.launch("image/*"));
+        binding.btnCallCustomer.setOnClickListener(v -> dialCustomer());
+        binding.btnCaptureAfterPhoto.setOnClickListener(v -> requestCameraOrCapture());
+        binding.btnPickAfterGallery.setOnClickListener(v -> galleryLauncher.launch("image/*"));
         binding.btnStartRepair.setOnClickListener(v -> startRepair());
         binding.btnCompleteRepair.setOnClickListener(v -> submitCompletion());
+    }
+
+    private void dialCustomer() {
+        String phone = currentJob.getSoDienThoaiKhach();
+        if (phone == null || phone.trim().isEmpty()) {
+            Toast.makeText(this, "Chưa có số điện thoại khách hàng", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.trim()));
+        startActivity(dialIntent);
+    }
+
+    private void requestCameraOrCapture() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            launchCameraCapture();
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchCameraCapture() {
+        try {
+            File photoFile = File.createTempFile("after_repair_cam_", ".jpg", getCacheDir());
+            pendingCameraUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    photoFile
+            );
+            takePictureLauncher.launch(pendingCameraUri);
+        } catch (IOException | IllegalArgumentException e) {
+            Toast.makeText(this, "Không thể mở Camera, bạn có thể chọn ảnh từ Thư viện", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void applyAfterRepairPhoto(Uri uri) {
+        afterPhotoUri = uri;
+        binding.ivAfterPhoto.setImageURI(uri);
+        binding.ivAfterPhoto.setVisibility(View.VISIBLE);
+        binding.layoutPhotoPlaceholder.setVisibility(View.GONE);
     }
 
     private void handleInitialStatus() {
@@ -87,8 +150,12 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
         String techId = AuthRepository.getInstance().getCurrentUserId();
 
         if (Constants.STATUS_DA_CHOT.equals(status)) {
-            // Thợ đang trên đường tới -> Bật tracking GPS ngầm
-            TrackingForegroundService.startTracking(this, currentJob.getMaYeuCau(), techId);
+            if (LocationHelper.hasLocationPermission(this)) {
+                try {
+                    TrackingForegroundService.startTracking(this, currentJob.getMaYeuCau(), techId);
+                } catch (Exception ignored) {
+                }
+            }
             binding.btnStartRepair.setVisibility(View.VISIBLE);
             binding.btnStartRepair.setEnabled(true);
         } else if (Constants.STATUS_DANG_SUA.equals(status)) {
@@ -105,30 +172,39 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
                         "ngayCapNhat", System.currentTimeMillis()
                 )
                 .addOnSuccessListener(aVoid -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    currentJob.setTrangThai(Constants.STATUS_DANG_SUA);
                     Toast.makeText(ActiveJobProgressActivity.this, "Đã cập nhật: Đang tiến hành sửa chữa", Toast.LENGTH_SHORT).show();
                     binding.btnStartRepair.setVisibility(View.GONE);
                 })
                 .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
                     binding.btnStartRepair.setEnabled(true);
                     Toast.makeText(ActiveJobProgressActivity.this, "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void submitCompletion() {
-        String priceStr = binding.etFinalPrice.getText() != null ? binding.etFinalPrice.getText().toString().trim() : "";
+        String priceStr = binding.etFinalPrice.getText() != null
+                ? binding.etFinalPrice.getText().toString().trim()
+                : "";
         if (priceStr.isEmpty()) {
             binding.tilFinalPrice.setError("Vui lòng nhập chi phí cuối cùng");
             return;
         }
-        binding.tilFinalPrice.setError(null);
 
         long finalPrice;
         try {
-            finalPrice = Long.parseLong(priceStr);
+            finalPrice = Long.parseLong(priceStr.replace(".", "").replace(",", ""));
+            if (finalPrice <= 0) {
+                binding.tilFinalPrice.setError("Chi phí phải lớn hơn 0");
+                return;
+            }
         } catch (NumberFormatException e) {
             binding.tilFinalPrice.setError("Chi phí không hợp lệ");
             return;
         }
+        binding.tilFinalPrice.setError(null);
 
         int months = 3;
         int checkedRadioId = binding.rgWarrantyMonths.getCheckedRadioButtonId();
@@ -142,45 +218,63 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
             months = 12;
         }
 
-        String terms = binding.etWarrantyTerms.getText() != null ? binding.etWarrantyTerms.getText().toString().trim() : "";
+        String terms = binding.etWarrantyTerms.getText() != null
+                ? binding.etWarrantyTerms.getText().toString().trim()
+                : "";
 
-        // Dừng tracking GPS ngầm khi đã hoàn tất
-        TrackingForegroundService.stopTracking(this);
+        try {
+            TrackingForegroundService.stopTracking(this);
+        } catch (Exception ignored) {
+        }
 
         setLoading(true);
 
         final int selectedMonths = months;
         final long selectedPrice = finalPrice;
         final String selectedTerms = terms;
+        final Uri photoToUpload = afterPhotoUri;
 
-        if (afterPhotoUri != null) {
-            try {
-                File tempFile = new File(getCacheDir(), "after_repair_" + System.currentTimeMillis() + ".jpg");
-                MediaCompressor.compressImageToFile(this, afterPhotoUri, tempFile, 1280, 720, 80);
-                CloudinaryUploader.uploadFile(tempFile, new CloudinaryUploader.Callback() {
-                    @Override
-                    public void onSuccess(String secureUrl, String publicId) {
-                        saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, secureUrl);
-                    }
+        if (photoToUpload != null) {
+            executor.execute(() -> {
+                try {
+                    File tempFile = File.createTempFile("after_repair_", ".jpg", getCacheDir());
+                    MediaCompressor.compressImageToFile(
+                            ActiveJobProgressActivity.this,
+                            photoToUpload,
+                            tempFile,
+                            1280,
+                            720,
+                            80
+                    );
+                    CloudinaryUploader.uploadFile(tempFile, new CloudinaryUploader.Callback() {
+                        @Override
+                        public void onSuccess(String secureUrl, String publicId) {
+                            runOnUiThread(() -> saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, secureUrl));
+                        }
 
-                    @Override
-                    public void onProgress(long bytes, long totalBytes) {
-                    }
+                        @Override
+                        public void onProgress(long bytes, long totalBytes) {
+                        }
 
-                    @Override
-                    public void onError(String error) {
-                        saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, "");
-                    }
-                });
-            } catch (Exception e) {
-                saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, "");
-            }
+                        @Override
+                        public void onError(String error) {
+                            runOnUiThread(() -> saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, ""));
+                        }
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, ""));
+                }
+            });
         } else {
             saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, "");
         }
     }
 
     private void saveCompletionToFirestore(long finalPrice, int months, String terms, String photoUrl) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        String safePhotoUrl = photoUrl != null ? photoUrl : "";
         firestore.collection(Constants.COLLECTION_YEU_CAU)
                 .document(currentJob.getMaYeuCau())
                 .update(
@@ -188,15 +282,17 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
                         "giaCuoiCung", finalPrice,
                         "soThangBaoHanh", months,
                         "dieuKhoanBaoHanh", terms,
-                        "danhSachAnhSauSua", photoUrl.isEmpty() ? Collections.emptyList() : Collections.singletonList(photoUrl),
+                        "danhSachAnhSauSua", safePhotoUrl.isEmpty() ? Collections.emptyList() : Collections.singletonList(safePhotoUrl),
                         "ngayCapNhat", System.currentTimeMillis()
                 )
                 .addOnSuccessListener(aVoid -> {
+                    if (isFinishing() || isDestroyed()) return;
                     setLoading(false);
                     Toast.makeText(ActiveJobProgressActivity.this, "Đã gửi nghiệm thu tới khách hàng!", Toast.LENGTH_LONG).show();
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
                     setLoading(false);
                     Toast.makeText(ActiveJobProgressActivity.this, "Gửi nghiệm thu thất bại: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });

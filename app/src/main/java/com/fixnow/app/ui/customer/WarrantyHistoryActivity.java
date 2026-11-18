@@ -34,6 +34,8 @@ public class WarrantyHistoryActivity extends AppCompatActivity {
     }
 
     private void initViews() {
+        binding.toolbarWarranty.setNavigationOnClickListener(v -> finish());
+
         adapter = new WarrantyHistoryAdapter();
         binding.rvWarrantyHistory.setLayoutManager(new LinearLayoutManager(this));
         binding.rvWarrantyHistory.setAdapter(adapter);
@@ -42,7 +44,9 @@ public class WarrantyHistoryActivity extends AppCompatActivity {
     private void loadWarrantyHistory() {
         String uid = AuthRepository.getInstance().getCurrentUserId();
         if (uid == null) {
-            binding.tvEmptyWarranties.setVisibility(View.VISIBLE);
+            binding.progressWarranty.setVisibility(View.GONE);
+            binding.layoutEmptyWarranties.setVisibility(View.VISIBLE);
+            binding.rvWarrantyHistory.setVisibility(View.GONE);
             return;
         }
 
@@ -52,12 +56,13 @@ public class WarrantyHistoryActivity extends AppCompatActivity {
         warrantyRepo.syncWarrantyRecords(this, uid, new ReviewWarrantyRepository.Callback<List<BaoHanhDanhGia>>() {
             @Override
             public void onSuccess(List<BaoHanhDanhGia> result) {
+                if (isFinishing() || isDestroyed()) return;
                 binding.progressWarranty.setVisibility(View.GONE);
                 if (result == null || result.isEmpty()) {
-                    binding.tvEmptyWarranties.setVisibility(View.VISIBLE);
+                    binding.layoutEmptyWarranties.setVisibility(View.VISIBLE);
                     binding.rvWarrantyHistory.setVisibility(View.GONE);
                 } else {
-                    binding.tvEmptyWarranties.setVisibility(View.GONE);
+                    binding.layoutEmptyWarranties.setVisibility(View.GONE);
                     binding.rvWarrantyHistory.setVisibility(View.VISIBLE);
                     adapter.submitList(result);
                 }
@@ -65,7 +70,12 @@ public class WarrantyHistoryActivity extends AppCompatActivity {
 
             @Override
             public void onError(Exception exception) {
+                if (isFinishing() || isDestroyed()) return;
                 binding.progressWarranty.setVisibility(View.GONE);
+                if (adapter.getItemCount() == 0) {
+                    binding.layoutEmptyWarranties.setVisibility(View.VISIBLE);
+                    binding.rvWarrantyHistory.setVisibility(View.GONE);
+                }
                 Toast.makeText(WarrantyHistoryActivity.this, "Đang hiển thị bản lưu ngoại tuyến", Toast.LENGTH_SHORT).show();
             }
         });
