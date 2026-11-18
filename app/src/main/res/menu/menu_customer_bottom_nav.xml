@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_apartment"
+        android:title="@string/nav_home" />
+    <item
+        android:id="@+id/nav_active_order"
+        android:icon="@drawable/ic_bolt"
+        android:title="@string/nav_active_order" />
+    <item
+        android:id="@+id/nav_warranty"
+        android:icon="@drawable/ic_shield_check"
+        android:title="@string/nav_warranty" />
+    <item
+        android:id="@+id/nav_logout"
+        android:icon="@drawable/ic_logout"
+        android:title="@string/nav_logout" />
+</menu>

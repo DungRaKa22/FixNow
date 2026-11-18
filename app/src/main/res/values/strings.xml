@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FixNow</string>
     <string name="app_tagline">Kết nối thợ nhanh - Minh bạch chi phí với AI</string>
@@ -41,4 +42,97 @@
     <string name="btn_register">HOÀN TẤT ĐĂNG KÝ</string>
     <string name="already_have_account">Đã có tài khoản? </string>
     <string name="btn_login_prompt">Đăng nhập</string>
+
+    <!-- Auth Segmented & Role Cards -->
+    <string name="brand_fixnow_vn">FixNow VN</string>
+    <string name="brand_slogan_expressive">Sửa chữa nhanh chóng • Báo giá minh bạch</string>
+    <string name="auth_tab_login">Đăng nhập</string>
+    <string name="auth_tab_register">Đăng ký mới</string>
+    <string name="auth_security_footer">Bảo mật SafePay &amp; xác thực hồ sơ thợ</string>
+    <string name="role_badge_personal">Cá nhân &amp; Hộ GĐ</string>
+    <string name="role_desc_personal">Tìm thợ tức thì quanh 5km với giá tham chiếu AI minh bạch.</string>
+    <string name="role_badge_landlord">Căn hộ &amp; Trọ</string>
+    <string name="role_desc_landlord">Quản lý nhiều khu trọ, gọi sửa nhanh từng phòng chỉ 1 chạm.</string>
+    <string name="role_badge_pro">Đối tác Pro</string>
+    <string name="role_desc_pro">Bật radar nhận đơn gần bạn, báo giá trực tiếp không chiết khấu ẩn.</string>
+
+    <!-- FixBot Mascot Hints & Speech -->
+    <string name="fixbot_name">Trợ lý FixBot</string>
+    <string name="fixbot_welcome_login">FixBot sẵn sàng hỗ trợ! Đăng nhập để gọi thợ uy tín trong 15 phút.</string>
+    <string name="fixbot_role_khach_hang">FixBot giúp bạn tìm thợ uy tín trong 15 phút!</string>
+    <string name="fixbot_role_chu_tro">FixBot hỗ trợ quản lý bảo trì mọi phòng trọ của bạn!</string>
+    <string name="fixbot_role_tho">Bật radar nhận việc quanh 5km không chiết khấu ẩn!</string>
+    <string name="fixbot_scanning_ai">FixBot đang phân tích lỗi &amp; đối chiếu bảng giá thị trường…</string>
+    <string name="fixbot_ai_price_ok">FixBot: Mức giá tham chiếu minh bạch giúp bạn không lo bị đội giá.</string>
+    <string name="fixbot_radar_searching">FixBot đang phát sóng radar tìm thợ chuyên môn gần bạn…</string>
+    <string name="fixbot_radar_tech_empty">FixBot đang quét bán kính 5km quanh bạn…</string>
+    <string name="fixbot_quote_in_range">FixBot: Giá chuẩn khung AI - Tỷ lệ chốt cao!</string>
+    <string name="fixbot_quote_slightly_high">FixBot: Giá hơi nhỉnh hơn trần AI, hãy ghi rõ vật tư chính hãng.</string>
+    <string name="fixbot_quote_over_price">FixBot: Cảnh báo vượt quá 30% trần giá AI, khách có thể bỏ qua.</string>
+    <string name="fixbot_warranty_shield">FixBot bảo chứng: Phiếu bảo hành điện tử lưu an toàn trên máy.</string>
+
+    <!-- Toolbars & Navigation -->
+    <string name="toolbar_back_desc">Quay lại</string>
+    <string name="toolbar_register_title">Đăng Ký Tài Khoản</string>
+    <string name="toolbar_create_request_title">Chẩn Đoán AI &amp; Tạo Đơn</string>
+    <string name="toolbar_tracking_title">Theo Dõi &amp; Sàn Báo Giá</string>
+    <string name="toolbar_job_quote_title">Chi Tiết Đơn &amp; Báo Giá</string>
+    <string name="toolbar_active_job_title">Tiến Độ Sửa Chữa</string>
+    <string name="toolbar_warranty_title">Sổ Bảo Hành Điện Tử</string>
+
+    <!-- Customer Bottom Navigation & Logout -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_active_order">Đơn hiện tại</string>
+    <string name="nav_warranty">Bảo hành</string>
+    <string name="nav_logout">Đăng xuất</string>
+    <string name="logout_confirm_title">Đăng xuất tài khoản?</string>
+    <string name="logout_confirm_message">Bạn có chắc chắn muốn đăng xuất khỏi FixNow không?</string>
+    <string name="action_logout">Đăng xuất</string>
+    <string name="action_cancel">Ở lại</string>
+    <string name="no_active_order_hint">Bạn chưa có đơn đang xử lý. Hãy chụp ảnh sự cố để tìm thợ ngay!</string>
+
+    <!-- Landlord Management (CHU_TRO) -->
+    <string name="landlord_card_title">Quản lý Khu Trọ</string>
+    <string name="landlord_card_subtitle">Chọn cơ sở đang gặp sự cố để điền nhanh địa chỉ</string>
+    <string name="landlord_add_property">+ Thêm khu trọ</string>
+    <string name="landlord_dialog_title">Thêm khu trọ / cơ sở mới</string>
+    <string name="landlord_empty_properties">Chưa có khu trọ nào. Nhấn "+ Thêm khu trọ" để lưu địa chỉ nhanh.</string>
+    <string name="landlord_property_added">Đã thêm khu trọ vào danh sách quản lý</string>
+
+    <!-- Runtime Permissions -->
+    <string name="perm_camera_rationale">FixNow cần quyền Camera để chụp ảnh sự cố trực tiếp cho AI chẩn đoán.</string>
+    <string name="perm_camera_denied">Chưa có quyền Camera. Bạn vẫn có thể chọn ảnh sự cố từ Thư viện.</string>
+    <string name="perm_location_denied">Chưa có quyền Vị trí GPS. Đang dùng tọa độ mặc định, bạn có thể nhập tay địa chỉ.</string>
+    <string name="perm_notification_rationale">Bật thông báo để nhận cập nhật báo giá và vị trí thợ theo thời gian thực.</string>
+
+    <!-- CTAs & Badges -->
+    <string name="cta_ai_scan_now">Chụp ảnh chẩn đoán ngay</string>
+    <string name="cta_find_technician_5km">Phát sóng tìm thợ (5km)</string>
+    <string name="cta_call_technician">Gọi cho thợ</string>
+    <string name="cta_call_customer">Gọi cho khách</string>
+    <string name="cta_send_quote">GỬI BÁO GIÁ CHO KHÁCH</string>
+    <string name="cta_accept_technician">Chốt thợ này ngay</string>
+    <string name="cta_complete_warranty">NGHIỆM THU &amp; NHẬN BẢO HÀNH</string>
+    <string name="cta_capture_photo">Chụp ảnh</string>
+    <string name="cta_pick_gallery">Thư viện</string>
+    <string name="cta_re_warranty">Yêu cầu bảo hành lại</string>
+    <string name="badge_ai_vision">FIXNOW VISION AI</string>
+    <string name="badge_best_recommendation">Đề xuất tốt nhất</string>
+    <string name="badge_price_ai_standard">Chuẩn khung AI</string>
+    <string name="badge_price_over_alert">Cao hơn %1$d%% giá AI</string>
+    <string name="badge_verified_partner">Đối tác xác thực</string>
+    <string name="badge_offline_warranty">Đã lưu offline trong máy • Tra cứu không cần mạng</string>
+    <string name="warranty_status_active">Còn hạn %1$d ngày</string>
+    <string name="warranty_status_expired">Đã hết hạn bảo hành</string>
+
+    <!-- Status & Review Labels -->
+    <string name="status_cho_bao_gia">Chờ báo giá</string>
+    <string name="status_da_chot">Đã chốt thợ</string>
+    <string name="status_dang_sua">Đang sửa chữa</string>
+    <string name="status_cho_nghiem_thu">Chờ nghiệm thu</string>
+    <string name="status_hoan_thanh">Hoàn thành &amp; Bảo hành</string>
+    <string name="review_chip_on_time">Đúng giờ</string>
+    <string name="review_chip_skilled">Tay nghề giỏi</string>
+    <string name="review_chip_fair_price">Giá đúng cam kết</string>
+    <string name="review_chip_clean">Dọn dẹp sạch sẽ</string>
 </resources>
