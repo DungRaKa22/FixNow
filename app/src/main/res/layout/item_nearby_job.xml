@@ -3,81 +3,151 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardCornerRadius="12dp"
+    android:layout_marginBottom="10dp"
+    app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="16dp"
     app:cardElevation="1dp"
-    app:strokeColor="@color/outline"
+    app:strokeColor="@color/outline_variant"
     app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:padding="14dp">
 
-        <TextView
-            android:id="@+id/tvCategoryBadge"
+        <!-- Pastel Category Badge -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardCategoryBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="#E8F0FE"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
-            android:text="ĐIỆN"
-            android:textColor="@color/primary"
-            android:textSize="11sp"
-            android:textStyle="bold"
+            app:cardBackgroundColor="@color/cat_dien_bg"
+            app:cardCornerRadius="999dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/tvDistance"
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp">
+
+                <ImageView
+                    android:id="@+id/ivCategoryIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_cat_dien"
+                    app:tint="@color/cat_dien_fg" />
+
+                <TextView
+                    android:id="@+id/tvCategoryBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="Điện"
+                    android:textColor="@color/cat_dien_fg"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Distance Pill -->
+        <LinearLayout
+            android:id="@+id/layoutDistance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="1.2 km"
-            android:textColor="#555555"
-            android:textSize="12sp"
-            android:textStyle="bold"
+            android:background="@drawable/bg_pill_primary_tonal"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
 
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_location_pin"
+                app:tint="@color/primary" />
+
+            <TextView
+                android:id="@+id/tvDistance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:text="1.2 km"
+                android:textColor="@color/primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Job Description -->
         <TextView
             android:id="@+id/tvJobDescription"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:maxLines="2"
             android:text="Chập aptomat tổng, nhảy liên tục khi bật bình nóng lạnh"
-            android:textColor="#222222"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvCategoryBadge" />
+            app:layout_constraintTop_toBottomOf="@id/cardCategoryBadge" />
 
+        <!-- Address Snippet -->
+        <TextView
+            android:id="@+id/tvJobAddress"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="123 Xuân Thủy, Cầu Giấy, Hà Nội"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvJobDescription" />
+
+        <!-- AI Price Estimate -->
         <TextView
             android:id="@+id/tvPriceEstimate"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="10dp"
             android:text="AI tham chiếu: 180.000 ₫ – 300.000 ₫"
-            android:textColor="#2E7D32"
+            android:textColor="@color/pill_success_fg"
             android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@id/btnQuoteNow"
             app:layout_constraintEnd_toStartOf="@id/btnQuoteNow"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvJobDescription" />
+            app:layout_constraintTop_toTopOf="@id/btnQuoteNow" />
 
+        <!-- Quote CTA Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnQuoteNow"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.FixNow.SecondaryCtaButton"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:paddingHorizontal="12dp"
+            android:layout_height="38dp"
+            android:layout_marginTop="8dp"
+            android:minHeight="38dp"
+            android:paddingHorizontal="16dp"
             android:text="Báo giá"
             android:textSize="12sp"
+            app:cornerRadius="999dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvJobDescription" />
+            app:layout_constraintTop_toBottomOf="@id/tvJobAddress" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

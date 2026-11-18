@@ -1,5 +1,7 @@
 package com.fixnow.app.ui.customer;
 
+import android.content.Context;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,12 +12,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.bumptech.glide.Glide;
+import com.fixnow.app.R;
 import com.fixnow.app.data.model.BaoHanhDanhGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.data.repository.ReviewWarrantyRepository;
 import com.fixnow.app.databinding.DialogCompleteAndReviewBinding;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.chip.Chip;
 
 public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
 
@@ -23,15 +27,58 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
         void onCompleted(BaoHanhDanhGia baoHanh);
     }
 
+    private static final String ARG_REQUEST = "arg_request";
+
     private DialogCompleteAndReviewBinding binding;
     private YeuCauSuaChua currentRequest;
     private OnReviewCompletedListener listener;
 
     public static CompleteAndReviewDialog newInstance(YeuCauSuaChua request, OnReviewCompletedListener listener) {
         CompleteAndReviewDialog dialog = new CompleteAndReviewDialog();
-        dialog.currentRequest = request;
+        Bundle args = new Bundle();
+        if (request != null) {
+            args.putSerializable(ARG_REQUEST, request);
+        }
+        dialog.setArguments(args);
         dialog.listener = listener;
         return dialog;
+    }
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        if (listener == null && context instanceof OnReviewCompletedListener) {
+            listener = (OnReviewCompletedListener) context;
+        }
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        currentRequest = readRequestFromBundle(getArguments());
+        if (currentRequest == null && savedInstanceState != null) {
+            currentRequest = readRequestFromBundle(savedInstanceState);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (currentRequest != null) {
+            outState.putSerializable(ARG_REQUEST, currentRequest);
+        }
+    }
+
+    @Nullable
+    private YeuCauSuaChua readRequestFromBundle(@Nullable Bundle bundle) {
+        if (bundle == null || !bundle.containsKey(ARG_REQUEST)) {
+            return null;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return bundle.getSerializable(ARG_REQUEST, YeuCauSuaChua.class);
+        }
+        Object value = bundle.getSerializable(ARG_REQUEST);
+        return value instanceof YeuCauSuaChua ? (YeuCauSuaChua) value : null;
     }
 
     @Nullable
@@ -45,7 +92,7 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         if (currentRequest == null) {
-            dismiss();
+            dismissAllowingStateLoss();
             return;
         }
 
@@ -58,37 +105,41 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
         binding.tvWarrantyPeriod.setText("Thời hạn bảo hành: " + currentRequest.getSoThangBaoHanh() + " tháng");
 
         String terms = currentRequest.getDieuKhoanBaoHanh();
-        if (terms != null && !terms.isEmpty()) {
-            binding.tvWarrantyTerms.setText("Điều khoản: " + terms);
+        if (terms != null && !terms.trim().isEmpty()) {
+            binding.tvWarrantyTerms.setText("Điều khoản: " + terms.trim());
         } else {
             binding.tvWarrantyTerms.setText("Điều khoản: Bảo hành theo cam kết tiêu chuẩn FixNow");
         }
 
-        if (currentRequest.getDanhSachAnhSauSua() != null && !currentRequest.getDanhSachAnhSauSua().isEmpty()) {
-            String imgUrl = currentRequest.getDanhSachAnhSauSua().get(0);
-            binding.ivAfterRepairPreview.setVisibility(View.VISIBLE);
+        if (currentRequest.getDanhSachAnhSauSua() != null
+                && !currentRequest.getDanhSachAnhSauSua().isEmpty()
+                && currentRequest.getDanhSachAnhSauSua().get(0) != null
+                && !currentRequest.getDanhSachAnhSauSua().get(0).trim().isEmpty()) {
+            String imgUrl = currentRequest.getDanhSachAnhSauSua().get(0).trim();
+            binding.cardAfterRepairPreview.setVisibility(View.VISIBLE);
             Glide.with(this)
                     .load(imgUrl)
                     .centerCrop()
                     .into(binding.ivAfterRepairPreview);
         } else {
-            binding.ivAfterRepairPreview.setVisibility(View.GONE);
+            binding.cardAfterRepairPreview.setVisibility(View.GONE);
         }
     }
 
     private void setupListeners() {
         binding.btnConfirmReview.setOnClickListener(v -> submitReview());
 
-        setupQuickReviewChip(binding.chipDungGio, "Đúng giờ");
-        setupQuickReviewChip(binding.chipTayNgheGioi, "Tay nghề giỏi");
-        setupQuickReviewChip(binding.chipGiaDungCamKet, "Giá đúng cam kết");
-        setupQuickReviewChip(binding.chipDonDepSachSe, "Dọn dẹp sạch sẽ");
+        setupQuickReviewChip(binding.chipDungGio, getString(R.string.review_chip_on_time));
+        setupQuickReviewChip(binding.chipTayNgheGioi, getString(R.string.review_chip_skilled));
+        setupQuickReviewChip(binding.chipGiaDungCamKet, getString(R.string.review_chip_fair_price));
+        setupQuickReviewChip(binding.chipDonDepSachSe, getString(R.string.review_chip_clean));
     }
 
-    private void setupQuickReviewChip(com.google.android.material.chip.Chip chip, String text) {
+    private void setupQuickReviewChip(Chip chip, String text) {
         chip.setOnClickListener(v -> {
-            String current = binding.etReviewComment.getText() != null ?
-                    binding.etReviewComment.getText().toString().trim() : "";
+            String current = binding.etReviewComment.getText() != null
+                    ? binding.etReviewComment.getText().toString().trim()
+                    : "";
             if (current.isEmpty()) {
                 binding.etReviewComment.setText(text);
             } else if (!current.contains(text)) {
@@ -98,40 +149,49 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
     }
 
     private void submitReview() {
+        if (currentRequest == null || !isAdded()) {
+            return;
+        }
         float rating = binding.ratingBar.getRating();
-        if (rating < 1.0f) rating = 1.0f;
+        if (rating < 1.0f) {
+            rating = 1.0f;
+        }
 
-        String comment = binding.etReviewComment.getText() != null ?
-                binding.etReviewComment.getText().toString().trim() : "";
+        String comment = binding.etReviewComment.getText() != null
+                ? binding.etReviewComment.getText().toString().trim()
+                : "";
 
         setLoading(true);
 
         ReviewWarrantyRepository.getInstance().completeJobAndReviewTransaction(
-                requireContext(),
+                requireContext().getApplicationContext(),
                 currentRequest,
                 rating,
                 comment,
                 new ReviewWarrantyRepository.Callback<BaoHanhDanhGia>() {
                     @Override
                     public void onSuccess(BaoHanhDanhGia result) {
+                        if (!isAdded() || binding == null) return;
                         setLoading(false);
-                        Toast.makeText(getContext(), "Đã nghiệm thu và kích hoạt bảo hành điện tử thành công!", Toast.LENGTH_LONG).show();
+                        Toast.makeText(requireContext(), "Đã nghiệm thu và kích hoạt bảo hành điện tử thành công!", Toast.LENGTH_LONG).show();
                         if (listener != null) {
                             listener.onCompleted(result);
                         }
-                        dismiss();
+                        dismissAllowingStateLoss();
                     }
 
                     @Override
                     public void onError(Exception exception) {
+                        if (!isAdded() || binding == null) return;
                         setLoading(false);
-                        Toast.makeText(getContext(), "Nghiệm thu thất bại: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), "Nghiệm thu thất bại: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 }
         );
     }
 
     private void setLoading(boolean isLoading) {
+        if (binding == null) return;
         binding.progressReview.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnConfirmReview.setEnabled(!isLoading);
         binding.btnConfirmReview.setText(isLoading ? "" : "XÁC NHẬN & KÍCH HOẠT BẢO HÀNH");

@@ -7,10 +7,27 @@
     android:background="@color/background"
     tools:context=".ui.technician.ActiveJobProgressActivity">
 
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        app:elevation="2dp">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbarActiveJob"
+            style="@style/Widget.FixNow.Toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationContentDescription="@string/toolbar_back_desc"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="@string/toolbar_active_job_title" />
+    </com.google.android.material.appbar.AppBarLayout>
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -18,31 +35,25 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Header -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Tiến Độ Sửa Chữa"
-                android:textColor="@color/primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
+            <!-- Order Code Pill -->
             <TextView
                 android:id="@+id/tvJobId"
+                style="@style/Widget.FixNow.TonalBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
                 android:text="Mã đơn: #FN-8291"
-                android:textColor="#666666"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
 
-            <!-- Customer Details Card -->
+            <!-- Customer Details Card + Call Customer Button -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp">
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/surface"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/outline_variant"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -55,7 +66,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Khách hàng: Nguyễn Văn A"
-                        android:textColor="#222222"
+                        android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -65,62 +76,119 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Địa chỉ: 123 Xuân Thủy, Cầu Giấy, Hà Nội"
-                        android:textColor="#555555"
+                        android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvAgreedPrice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
                         android:text="Giá đã thỏa thuận: 200.000 ₫"
                         android:textColor="@color/primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCallCustomer"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/cta_call_customer"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/surface_container"
+                        app:cornerRadius="999dp"
+                        app:icon="@drawable/ic_phone_call"
+                        app:iconGravity="textStart"
+                        app:iconTint="@color/primary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Status Action 1: Bắt đầu sửa -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStartRepair"
+                style="@style/Widget.FixNow.PrimaryButton"
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="20dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="18dp"
                 android:text="ĐÃ ĐẾN NƠI - BẮT ĐẦU SỬA CHỮA"
-                android:textColor="@color/white"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:cornerRadius="10dp" />
+                android:textSize="14sp" />
 
-            <!-- Completion & Warranty Form (Enabled when DANG_SUA) -->
-            <TextView
-                android:id="@+id/tvCompleteFormHeader"
-                android:layout_width="wrap_content"
+            <!-- Electronic Warranty Section Header with FixBot Warranty Badge -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Biên Bản Nghiệm Thu &amp; Bảo Hành"
-                android:textColor="#222222"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                app:cardBackgroundColor="@color/pill_success_bg"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#A5D6A7"
+                app:strokeWidth="1dp">
 
-            <!-- Post-repair Photo Capture -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:id="@+id/ivWarrantyMascot"
+                        android:layout_width="48dp"
+                        android:layout_height="45dp"
+                        android:contentDescription="@string/fixbot_name"
+                        android:src="@drawable/ic_mascot_fixbot_warranty" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvCompleteFormHeader"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Biên Bản Nghiệm Thu &amp; Bảo Hành Điện Tử"
+                            android:textColor="@color/tertiary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/fixbot_warranty_shield"
+                            android:textColor="@color/pill_success_fg"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Post-repair Photo Capture / Preview -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAfterPhoto"
                 android:layout_width="match_parent"
                 android:layout_height="180dp"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="@color/outline"
-                app:strokeWidth="1dp">
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="@color/surface_container_low"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_dashed_upload">
 
                     <ImageView
                         android:id="@+id/ivAfterPhoto"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:contentDescription="Ảnh kết quả sau sửa"
                         android:scaleType="centerCrop"
                         android:visibility="gone" />
 
@@ -129,52 +197,90 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
                         <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:src="@android:drawable/ic_menu_camera"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_camera_scan"
                             app:tint="@color/primary" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Chụp ảnh kết quả thiết bị sau khi sửa"
-                            android:textColor="#666666"
-                            android:textSize="13sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnCaptureAfterPhoto"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginTop="8dp"
-                            android:text="Chụp ảnh nghiệm thu"
-                            android:textSize="12sp"
-                            app:cornerRadius="8dp" />
+                            android:gravity="center"
+                            android:text="Chụp hoặc tải ảnh kết quả thiết bị sau khi sửa"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Camera & Gallery Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCaptureAfterPhoto"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/cta_capture_photo"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/surface_container"
+                    app:cornerRadius="999dp"
+                    app:icon="@drawable/ic_camera_scan"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/primary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPickAfterGallery"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/cta_pick_gallery"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="999dp"
+                    app:icon="@drawable/ic_gallery"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/primary"
+                    app:strokeColor="@color/outline_variant" />
+            </LinearLayout>
+
             <!-- Final Price Input -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilFinalPrice"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Tổng chi phí cuối cùng (VNĐ)"
-                app:boxCornerRadiusBottomEnd="8dp"
-                app:boxCornerRadiusBottomStart="8dp"
-                app:boxCornerRadiusTopEnd="8dp"
-                app:boxCornerRadiusTopStart="8dp">
+                app:boxCornerRadiusBottomEnd="14dp"
+                app:boxCornerRadiusBottomStart="14dp"
+                app:boxCornerRadiusTopEnd="14dp"
+                app:boxCornerRadiusTopStart="14dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFinalPrice"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
+                    android:maxLength="12"
                     android:textSize="15sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -184,7 +290,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="Thời Hạn Bảo Hành Điện Tử"
-                android:textColor="#333333"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -232,14 +338,15 @@
             <!-- Warranty Terms -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilWarrantyTerms"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="Điều khoản và cam kết bảo hành"
-                app:boxCornerRadiusBottomEnd="8dp"
-                app:boxCornerRadiusBottomStart="8dp"
-                app:boxCornerRadiusTopEnd="8dp"
-                app:boxCornerRadiusTopStart="8dp">
+                app:boxCornerRadiusBottomEnd="14dp"
+                app:boxCornerRadiusBottomStart="14dp"
+                app:boxCornerRadiusTopEnd="14dp"
+                app:boxCornerRadiusTopStart="14dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etWarrantyTerms"
@@ -259,14 +366,11 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCompleteRepair"
+                    style="@style/Widget.FixNow.SecondaryCtaButton"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:backgroundTint="@color/secondary"
+                    android:layout_height="54dp"
                     android:text="HOÀN TẤT &amp; GỬI NGHIỆM THU"
-                    android:textColor="@color/white"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="10dp" />
+                    android:textSize="14sp" />
 
                 <ProgressBar
                     android:id="@+id/progressComplete"
