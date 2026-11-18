@@ -8,6 +8,7 @@ import com.fixnow.app.data.model.BaoGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.utils.Constants;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
@@ -151,31 +152,61 @@ public class RepairRepository {
                 .addOnFailureListener(callback::onError);
     }
 
+    public static boolean canAcceptQuotation(@Nullable String currentRequestStatus) {
+        return Constants.STATUS_CHO_BAO_GIA.equals(currentRequestStatus);
+    }
+
     public void acceptQuotation(String maYeuCau, BaoGia quote, Callback<Void> callback) {
-        if (maYeuCau == null || quote == null || quote.getMaBaoGia() == null) {
-            callback.onError(new IllegalArgumentException("Dữ liệu chốt báo giá không hợp lệ"));
+        if (maYeuCau == null || maYeuCau.trim().isEmpty()
+                || quote == null || quote.getMaBaoGia() == null || quote.getMaBaoGia().trim().isEmpty()) {
+            if (callback != null) {
+                callback.onError(new IllegalArgumentException("Dữ liệu chốt báo giá không hợp lệ"));
+            }
             return;
         }
-        com.google.firebase.firestore.WriteBatch batch = firestore.batch();
-        com.google.firebase.firestore.DocumentReference reqRef = firestore.collection(Constants.COLLECTION_YEU_CAU).document(maYeuCau);
-        com.google.firebase.firestore.DocumentReference quoteRef = reqRef.collection(Constants.SUB_COLLECTION_BAO_GIA).document(quote.getMaBaoGia());
+        DocumentReference reqRef = firestore.collection(Constants.COLLECTION_YEU_CAU).document(maYeuCau);
+        DocumentReference quoteRef = reqRef.collection(Constants.SUB_COLLECTION_BAO_GIA).document(quote.getMaBaoGia());
 
-        batch.update(reqRef,
-                "trangThai", Constants.STATUS_DA_CHOT,
-                "maBaoGiaDuocChon", quote.getMaBaoGia(),
-                "maThoDuocChon", quote.getMaTho(),
-                "tenThoDuocChon", quote.getTenTho(),
-                "soDienThoaiTho", quote.getSoDienThoaiTho(),
-                "giaThoaThuan", quote.getGiaDeXuat(),
-                "ngayCapNhat", System.currentTimeMillis()
-        );
-        batch.update(quoteRef,
-                "trangThai", Constants.QUOTE_CHAP_NHAN
-        );
+        firestore.runTransaction(transaction -> {
+            DocumentSnapshot reqSnap = transaction.get(reqRef);
+            if (!reqSnap.exists()) {
+                throw new IllegalStateException("Yêu cầu sửa chữa không tồn tại");
+            }
+            String currentStatus = reqSnap.getString("trangThai");
+            if (!canAcceptQuotation(currentStatus)) {
+                throw new IllegalStateException("Yêu cầu không còn ở trạng thái chờ báo giá");
+            }
 
-        batch.commit()
-                .addOnSuccessListener(aVoid -> callback.onSuccess(null))
-                .addOnFailureListener(callback::onError);
+            DocumentSnapshot quoteSnap = transaction.get(quoteRef);
+            if (!quoteSnap.exists()) {
+                throw new IllegalStateException("Báo giá không còn tồn tại");
+            }
+            if (Constants.QUOTE_TU_CHOI.equals(quoteSnap.getString("trangThai"))) {
+                throw new IllegalStateException("Báo giá này đã bị từ chối");
+            }
+
+            transaction.update(reqRef,
+                    "trangThai", Constants.STATUS_DA_CHOT,
+                    "maBaoGiaDuocChon", quote.getMaBaoGia(),
+                    "maThoDuocChon", quote.getMaTho(),
+                    "tenThoDuocChon", quote.getTenTho(),
+                    "soDienThoaiTho", quote.getSoDienThoaiTho(),
+                    "giaThoaThuan", quote.getGiaDeXuat(),
+                    "ngayCapNhat", System.currentTimeMillis()
+            );
+            transaction.update(quoteRef,
+                    "trangThai", Constants.QUOTE_CHAP_NHAN
+            );
+            return null;
+        }).addOnSuccessListener(aVoid -> {
+            if (callback != null) {
+                callback.onSuccess(null);
+            }
+        }).addOnFailureListener(e -> {
+            if (callback != null) {
+                callback.onError(e);
+            }
+        });
     }
 
     // Sinh GeoHash 

@@ -5,12 +5,17 @@ import android.util.Patterns;
 
 import androidx.annotation.NonNull;
 
-import com.fixnow.app.MainActivity;
 import com.fixnow.app.data.model.NguoiDung;
+import com.fixnow.app.data.model.NhaTro;
 import com.fixnow.app.utils.Constants;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class AuthRepository {
 
@@ -145,6 +150,71 @@ public class AuthRepository {
                 .addOnFailureListener(callback::onError);
     }
 
+    /**
+     * Thêm cơ sở/nhà trọ mới vào danhSachNhaTro của chủ trọ trên Firestore một cách an toàn.
+     */
+    public void addLandlordProperty(String uid, NhaTro nhaTro, Callback<List<NhaTro>> callback) {
+        if (callback == null) {
+            return;
+        }
+        if (uid == null || uid.trim().isEmpty()) {
+            callback.onError(new IllegalArgumentException("Uid người dùng không hợp lệ"));
+            return;
+        }
+        NhaTro normalized = normalizeLandlordProperty(nhaTro);
+        if (normalized == null) {
+            callback.onError(new IllegalArgumentException("Tên nhà trọ không được để trống"));
+            return;
+        }
+
+        DocumentReference userRef = firestore.collection(Constants.COLLECTION_NGUOI_DUNG).document(uid);
+        firestore.runTransaction(transaction -> {
+            DocumentSnapshot snapshot = transaction.get(userRef);
+            if (!snapshot.exists()) {
+                throw new IllegalStateException("Không tìm thấy hồ sơ người dùng trong hệ thống");
+            }
+            NguoiDung user = snapshot.toObject(NguoiDung.class);
+            List<NhaTro> updatedList = mergeLandlordProperty(
+                    user != null ? user.getDanhSachNhaTro() : null,
+                    normalized
+            );
+            transaction.update(userRef, "danhSachNhaTro", updatedList);
+            return updatedList;
+        }).addOnSuccessListener(callback::onSuccess)
+          .addOnFailureListener(callback::onError);
+    }
+
+    public static NhaTro normalizeLandlordProperty(NhaTro nhaTro) {
+        if (nhaTro == null || nhaTro.getTenNhaTro() == null || nhaTro.getTenNhaTro().trim().isEmpty()) {
+            return null;
+        }
+        String name = nhaTro.getTenNhaTro().trim();
+        String address = nhaTro.getDiaChi() != null ? nhaTro.getDiaChi().trim() : "";
+        double lat = nhaTro.getViDo();
+        double lng = nhaTro.getKinhDo();
+        String geohash = nhaTro.getGeohash() != null ? nhaTro.getGeohash().trim() : "";
+        if (lat != 0.0 && lng != 0.0 && geohash.isEmpty()) {
+            geohash = RepairRepository.computeGeoHash(lat, lng);
+        }
+        return new NhaTro(name, address, lat, lng, geohash);
+    }
+
+    public static List<NhaTro> mergeLandlordProperty(List<NhaTro> existing, NhaTro newProperty) {
+        List<NhaTro> merged = new ArrayList<>();
+        if (existing != null) {
+            for (NhaTro item : existing) {
+                if (item != null) {
+                    merged.add(item);
+                }
+            }
+        }
+        NhaTro normalized = normalizeLandlordProperty(newProperty);
+        if (normalized != null) {
+            merged.add(normalized);
+        }
+        return merged;
+    }
+
     // Helper kiểm tra email hợp lệ
     public static boolean isValidEmail(String email) {
         if (email == null || email.trim().isEmpty()) {
@@ -182,7 +252,7 @@ public class AuthRepository {
             return com.fixnow.app.ui.technician.TechnicianMainActivity.class;
         }
         if (Constants.ROLE_CHU_TRO.equals(vaiTro)) {
-            return MainActivity.class;
+            return com.fixnow.app.ui.customer.CustomerMainActivity.class;
         }
         return com.fixnow.app.ui.customer.CustomerMainActivity.class; // Mặc định khách hàng
     }

@@ -12,6 +12,7 @@ import org.junit.Test;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -66,5 +67,14 @@ public class RepairRepositoryTest {
 
         // Gọi safeRemoveListener với null không ném ngoại lệ
         RepairRepository.safeRemoveListener(null);
+    }
+
+    @Test
+    public void testCanAcceptQuotationStatusCheck() {
+        assertTrue(RepairRepository.canAcceptQuotation(Constants.STATUS_CHO_BAO_GIA));
+        assertFalse(RepairRepository.canAcceptQuotation(Constants.STATUS_DA_CHOT));
+        assertFalse(RepairRepository.canAcceptQuotation(Constants.STATUS_DANG_SUA));
+        assertFalse(RepairRepository.canAcceptQuotation(Constants.STATUS_DA_HUY));
+        assertFalse(RepairRepository.canAcceptQuotation(null));
     }
 }

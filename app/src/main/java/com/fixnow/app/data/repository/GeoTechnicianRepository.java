@@ -2,17 +2,24 @@ package com.fixnow.app.data.repository;
 
 import com.firebase.geofire.GeoFireUtils;
 import com.firebase.geofire.GeoLocation;
+import com.firebase.geofire.GeoQueryBounds;
 import com.fixnow.app.data.model.BaoGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.utils.Constants;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class GeoTechnicianRepository {
 
@@ -56,33 +63,142 @@ public class GeoTechnicianRepository {
         return distScore + ratingScore + jobsScore;
     }
 
-    // Quét các đơn hàng chờ thợ trong bán kính 5km phù hợp với chuyên môn của thợ
-    public void getNearbyRequests(double techLat, double techLng, List<String> techSkills, Callback<List<YeuCauSuaChua>> callback) {
+    private static final class RequestDistanceEntry {
+        final YeuCauSuaChua request;
+        final double distanceMeters;
+
+        RequestDistanceEntry(YeuCauSuaChua request, double distanceMeters) {
+            this.request = request;
+            this.distanceMeters = distanceMeters;
+        }
+    }
+
+    /**
+     * Khử trùng lặp theo maYeuCau khi gộp kết quả từ nhiều GeoQueryBounds,
+     * lọc trạng thái CHO_BAO_GIA, bán kính, chuyên môn và sắp xếp gần nhất trước.
+     */
+    public static List<YeuCauSuaChua> filterAndDeduplicateNearbyRequests(
+            List<YeuCauSuaChua> rawRequests,
+            double techLat,
+            double techLng,
+            double radiusKm,
+            List<String> techSkills) {
+        List<YeuCauSuaChua> result = new ArrayList<>();
+        if (rawRequests == null || rawRequests.isEmpty() || radiusKm <= 0.0) {
+            return result;
+        }
+
         GeoLocation techLoc = new GeoLocation(techLat, techLng);
+        double maxDistanceMeters = radiusKm * 1000.0;
+        boolean filterBySkills = techSkills != null && !techSkills.isEmpty();
 
-        firestore.collection(Constants.COLLECTION_YEU_CAU)
-                .whereEqualTo("trangThai", Constants.STATUS_CHO_BAO_GIA)
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    List<YeuCauSuaChua> matchingRequests = new ArrayList<>();
-                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                        YeuCauSuaChua req = doc.toObject(YeuCauSuaChua.class);
-                        if (req != null) {
-                            // Kiểm tra khoảng cách trong bán kính 5000m
-                            GeoLocation reqLoc = new GeoLocation(req.getViDo(), req.getKinhDo());
-                            double distanceMeters = GeoFireUtils.getDistanceBetween(techLoc, reqLoc);
+        Set<String> seenIds = new HashSet<>();
+        List<RequestDistanceEntry> matchedEntries = new ArrayList<>();
 
-                            if (distanceMeters <= Constants.DEFAULT_SEARCH_RADIUS_KM * 1000.0) {
-                                // Kiểm tra chuyên môn có khớp không
-                                if (techSkills == null || techSkills.isEmpty() || techSkills.contains(req.getChuyenMon())) {
-                                    matchingRequests.add(req);
+        for (YeuCauSuaChua req : rawRequests) {
+            if (req == null) {
+                continue;
+            }
+            String reqId = req.getMaYeuCau();
+            if (reqId != null && !reqId.trim().isEmpty()) {
+                if (!seenIds.add(reqId)) {
+                    continue;
+                }
+            }
+
+            if (!Constants.STATUS_CHO_BAO_GIA.equals(req.getTrangThai())) {
+                continue;
+            }
+
+            if (filterBySkills) {
+                String category = req.getChuyenMon();
+                if (category == null || !techSkills.contains(category)) {
+                    continue;
+                }
+            }
+
+            GeoLocation reqLoc = new GeoLocation(req.getViDo(), req.getKinhDo());
+            double distanceMeters = GeoFireUtils.getDistanceBetween(techLoc, reqLoc);
+            if (distanceMeters <= maxDistanceMeters) {
+                matchedEntries.add(new RequestDistanceEntry(req, distanceMeters));
+            }
+        }
+
+        matchedEntries.sort(Comparator.comparingDouble(entry -> entry.distanceMeters));
+        for (RequestDistanceEntry entry : matchedEntries) {
+            result.add(entry.request);
+        }
+        return result;
+    }
+
+    // Quét các đơn hàng chờ thợ trong bán kính mặc định 5km phù hợp với chuyên môn của thợ
+    public void getNearbyRequests(double techLat, double techLng, List<String> techSkills, Callback<List<YeuCauSuaChua>> callback) {
+        getNearbyRequests(techLat, techLng, Constants.DEFAULT_SEARCH_RADIUS_KM, techSkills, callback);
+    }
+
+    /**
+     * Truy vấn các ô GeoHash theo bán kính (chỉ dùng orderBy("geohash") nên không cần composite index),
+     * sau đó khử trùng và lọc phía client qua filterAndDeduplicateNearbyRequests.
+     */
+    public void getNearbyRequests(double techLat, double techLng, double radiusKm, List<String> techSkills, Callback<List<YeuCauSuaChua>> callback) {
+        if (callback == null) {
+            return;
+        }
+        if (radiusKm <= 0.0) {
+            callback.onSuccess(new ArrayList<>());
+            return;
+        }
+
+        GeoLocation techLoc = new GeoLocation(techLat, techLng);
+        List<GeoQueryBounds> bounds = GeoFireUtils.getGeoHashQueryBounds(techLoc, radiusKm * 1000.0);
+        if (bounds.isEmpty()) {
+            callback.onSuccess(new ArrayList<>());
+            return;
+        }
+
+        List<Task<QuerySnapshot>> tasks = new ArrayList<>(bounds.size());
+        for (GeoQueryBounds b : bounds) {
+            Task<QuerySnapshot> queryTask = firestore.collection(Constants.COLLECTION_YEU_CAU)
+                    .orderBy("geohash")
+                    .startAt(b.startHash)
+                    .endAt(b.endHash)
+                    .get();
+            tasks.add(queryTask);
+        }
+
+        Tasks.whenAllComplete(tasks)
+                .addOnCompleteListener(allTasks -> {
+                    List<YeuCauSuaChua> rawRequests = new ArrayList<>();
+                    Exception firstError = null;
+                    int successCount = 0;
+
+                    for (Task<QuerySnapshot> task : tasks) {
+                        if (task.isSuccessful() && task.getResult() != null) {
+                            successCount++;
+                            for (QueryDocumentSnapshot doc : task.getResult()) {
+                                YeuCauSuaChua req = doc.toObject(YeuCauSuaChua.class);
+                                if (req != null) {
+                                    if (req.getMaYeuCau() == null || req.getMaYeuCau().trim().isEmpty()) {
+                                        req.setMaYeuCau(doc.getId());
+                                    }
+                                    rawRequests.add(req);
                                 }
                             }
+                        } else if (firstError == null) {
+                            firstError = task.getException();
                         }
                     }
-                    callback.onSuccess(matchingRequests);
-                })
-                .addOnFailureListener(callback::onError);
+
+                    if (successCount == 0 && firstError != null) {
+                        callback.onError(firstError);
+                        return;
+                    }
+
+                    List<YeuCauSuaChua> filtered = filterAndDeduplicateNearbyRequests(
+                            rawRequests, techLat, techLng, radiusKm, techSkills
+                    );
+                    callback.onSuccess(filtered);
+                });
     }
 
     // Thợ gửi báo giá vào subcollection yeu_cau_sua_chua/{maYeuCau}/bao_gia

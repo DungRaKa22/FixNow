@@ -1,16 +1,19 @@
 package com.fixnow.app.data.repository;
 
-import com.fixnow.app.MainActivity;
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
+import com.fixnow.app.ui.customer.CustomerMainActivity;
+import com.fixnow.app.ui.technician.TechnicianMainActivity;
 import com.fixnow.app.utils.Constants;
 
 import org.junit.Test;
 
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 public class AuthRepositoryTest {
@@ -18,10 +21,24 @@ public class AuthRepositoryTest {
     @Test
     public void testRoleRoutingDestination() {
         // Kiểm tra phân luồng màn hình chính theo vai trò người dùng
-        assertEquals(com.fixnow.app.ui.customer.CustomerMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_KHACH_HANG));
-        assertEquals(MainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_CHU_TRO));
-        assertEquals(com.fixnow.app.ui.technician.TechnicianMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_THO));
-        assertEquals(com.fixnow.app.ui.customer.CustomerMainActivity.class, AuthRepository.resolveDestinationClass(null));
+        assertEquals(CustomerMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_KHACH_HANG));
+        assertEquals(CustomerMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_CHU_TRO));
+        assertEquals(TechnicianMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_THO));
+        assertEquals(CustomerMainActivity.class, AuthRepository.resolveDestinationClass(null));
+    }
+
+    @Test
+    public void testLandlordRoutesToCustomerHome() {
+        assertEquals(CustomerMainActivity.class, AuthRepository.resolveDestinationClass(Constants.ROLE_CHU_TRO));
+
+        List<NhaTro> merged = AuthRepository.mergeLandlordProperty(
+                Collections.emptyList(),
+                new NhaTro("Nhà trọ Sinh Viên", "Ngõ 68 Cầu Giấy", 0.0, 0.0, "")
+        );
+        assertNotNull(merged);
+        assertEquals(1, merged.size());
+        assertEquals("Nhà trọ Sinh Viên", merged.get(0).getTenNhaTro());
+        assertEquals(0.0, merged.get(0).getViDo(), 0.0001);
     }
 
     @Test
