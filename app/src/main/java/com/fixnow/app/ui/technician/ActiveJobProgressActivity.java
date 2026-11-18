@@ -1,6 +1,7 @@
 package com.fixnow.app.ui.technician;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -10,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
@@ -35,6 +37,8 @@ import java.util.concurrent.Executors;
 public class ActiveJobProgressActivity extends AppCompatActivity {
 
     public static final String EXTRA_JOB = "job";
+    private static final String KEY_PENDING_CAMERA_URI = "key_pending_camera_uri";
+    private static final String KEY_AFTER_PHOTO_URI = "key_after_photo_uri";
 
     private ActivityActiveJobProgressBinding binding;
     private YeuCauSuaChua currentJob;
@@ -82,8 +86,33 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
             return;
         }
 
+        if (savedInstanceState != null) {
+            String savedPendingUri = savedInstanceState.getString(KEY_PENDING_CAMERA_URI);
+            if (savedPendingUri != null && !savedPendingUri.isEmpty()) {
+                pendingCameraUri = Uri.parse(savedPendingUri);
+            }
+            String savedAfterUri = savedInstanceState.getString(KEY_AFTER_PHOTO_URI);
+            if (savedAfterUri != null && !savedAfterUri.isEmpty()) {
+                afterPhotoUri = Uri.parse(savedAfterUri);
+            }
+        }
+
         initViews();
+        if (afterPhotoUri != null) {
+            applyAfterRepairPhoto(afterPhotoUri);
+        }
         handleInitialStatus();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pendingCameraUri != null) {
+            outState.putString(KEY_PENDING_CAMERA_URI, pendingCameraUri.toString());
+        }
+        if (afterPhotoUri != null) {
+            outState.putString(KEY_AFTER_PHOTO_URI, afterPhotoUri.toString());
+        }
     }
 
     private void initViews() {
@@ -112,7 +141,11 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
             return;
         }
         Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.trim()));
-        startActivity(dialIntent);
+        try {
+            startActivity(dialIntent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "Thiết bị không hỗ trợ ứng dụng gọi điện", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void requestCameraOrCapture() {
