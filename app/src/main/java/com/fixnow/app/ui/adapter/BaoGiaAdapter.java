@@ -1,12 +1,15 @@
 package com.fixnow.app.ui.adapter;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fixnow.app.R;
 import com.fixnow.app.data.model.BaoGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
@@ -15,6 +18,7 @@ import com.fixnow.app.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class BaoGiaAdapter extends RecyclerView.Adapter<BaoGiaAdapter.BaoGiaViewHolder> {
 
@@ -24,6 +28,7 @@ public class BaoGiaAdapter extends RecyclerView.Adapter<BaoGiaAdapter.BaoGiaView
 
     private final List<BaoGia> quoteList = new ArrayList<>();
     private long aiMaxPrice;
+    private int bestQuoteIndex = -1;
     private final OnAcceptQuoteClickListener listener;
 
     public BaoGiaAdapter(long aiMaxPrice, OnAcceptQuoteClickListener listener) {
@@ -37,7 +42,37 @@ public class BaoGiaAdapter extends RecyclerView.Adapter<BaoGiaAdapter.BaoGiaView
             this.quoteList.addAll(quotes);
         }
         this.aiMaxPrice = aiMaxPrice;
+        recomputeBestQuoteIndex();
         notifyDataSetChanged();
+    }
+
+    public void updateAiMaxPrice(long aiMaxPrice) {
+        if (this.aiMaxPrice == aiMaxPrice) {
+            return;
+        }
+        this.aiMaxPrice = aiMaxPrice;
+        recomputeBestQuoteIndex();
+        notifyDataSetChanged();
+    }
+
+    private void recomputeBestQuoteIndex() {
+        if (quoteList.isEmpty()) {
+            bestQuoteIndex = -1;
+            return;
+        }
+        if (aiMaxPrice > 0) {
+            for (int i = 0; i < quoteList.size(); i++) {
+                BaoGia q = quoteList.get(i);
+                if (q != null && q.getGiaDeXuat() > 0 && q.getGiaDeXuat() <= aiMaxPrice) {
+                    bestQuoteIndex = i;
+                    return;
+                }
+            }
+            BaoGia first = quoteList.get(0);
+            bestQuoteIndex = (first != null && !isPriceHighAlert(first.getGiaDeXuat(), aiMaxPrice)) ? 0 : -1;
+        } else {
+            bestQuoteIndex = 0;
+        }
     }
 
     @NonNull
@@ -52,7 +87,7 @@ public class BaoGiaAdapter extends RecyclerView.Adapter<BaoGiaAdapter.BaoGiaView
     @Override
     public void onBindViewHolder(@NonNull BaoGiaViewHolder holder, int position) {
         BaoGia quote = quoteList.get(position);
-        holder.bind(quote);
+        holder.bind(quote, position == bestQuoteIndex);
     }
 
     @Override
@@ -92,31 +127,60 @@ public class BaoGiaAdapter extends RecyclerView.Adapter<BaoGiaAdapter.BaoGiaView
             this.binding = binding;
         }
 
-        public void bind(BaoGia quote) {
-            binding.tvTechName.setText(quote.getTenTho() != null ? quote.getTenTho() : "Thợ Sửa Chữa");
-            binding.tvTechRating.setText((quote.getDiemDanhGiaTho() > 0 ? quote.getDiemDanhGiaTho() : 5.0) + " ★");
+        public void bind(BaoGia quote, boolean isBestRecommendation) {
+            Context context = binding.getRoot().getContext();
+
+            String techName = quote.getTenTho() != null && !quote.getTenTho().trim().isEmpty()
+                    ? quote.getTenTho().trim()
+                    : "Thợ Sửa Chữa";
+            binding.tvTechName.setText(techName);
+            binding.tvTechInitial.setText(techName.substring(0, 1).toUpperCase(Locale.getDefault()));
+
+            double rating = quote.getDiemDanhGiaTho() > 0 ? quote.getDiemDanhGiaTho() : 5.0;
+            binding.tvTechRating.setText(String.format(Locale.getDefault(), "%.1f", rating));
             binding.tvTechJobs.setText("• " + quote.getSoDonThoHoanThanh() + " đơn");
 
-            String distEta = "Cách " + quote.getKhoangCachKm() + " km • " +
-                    (quote.getThoiGianDuKienPhut() > 0 ? quote.getThoiGianDuKienPhut() : 15) + " phút tới";
+            String distEta = String.format(
+                    Locale.getDefault(),
+                    "Cách %.1f km • %d phút tới",
+                    quote.getKhoangCachKm(),
+                    quote.getThoiGianDuKienPhut() > 0 ? quote.getThoiGianDuKienPhut() : 15
+            );
             binding.tvDistanceEta.setText(distEta);
 
             binding.tvProposedPrice.setText(RepairRepository.formatVnd(quote.getGiaDeXuat()));
 
-            if (quote.getChiTietChiPhi() != null && !quote.getChiTietChiPhi().isEmpty()) {
-                binding.tvCostBreakdown.setText(quote.getChiTietChiPhi());
+            if (quote.getChiTietChiPhi() != null && !quote.getChiTietChiPhi().trim().isEmpty()) {
+                binding.tvCostBreakdown.setText(quote.getChiTietChiPhi().trim());
                 binding.tvCostBreakdown.setVisibility(View.VISIBLE);
             } else {
                 binding.tvCostBreakdown.setVisibility(View.GONE);
             }
 
-            // Kiểm tra và hiển thị cảnh báo giá cao
-            if (isPriceHighAlert(quote.getGiaDeXuat(), aiMaxPrice)) {
+            binding.layoutBestBadge.setVisibility(isBestRecommendation ? View.VISIBLE : View.GONE);
+
+            boolean isWithinAiRange = aiMaxPrice > 0 && quote.getGiaDeXuat() > 0 && quote.getGiaDeXuat() <= aiMaxPrice;
+            binding.layoutAiStandardBadge.setVisibility(isWithinAiRange ? View.VISIBLE : View.GONE);
+
+            boolean highAlert = isPriceHighAlert(quote.getGiaDeXuat(), aiMaxPrice);
+            if (highAlert) {
                 int overPercent = calculateOverPricePercent(quote.getGiaDeXuat(), aiMaxPrice);
-                binding.tvPriceAlertMessage.setText("Cao hơn " + overPercent + "% giá tham chiếu AI");
+                binding.tvPriceAlertMessage.setText(context.getString(R.string.badge_price_over_alert, overPercent));
                 binding.layoutPriceAlert.setVisibility(View.VISIBLE);
             } else {
                 binding.layoutPriceAlert.setVisibility(View.GONE);
+            }
+
+            float density = context.getResources().getDisplayMetrics().density;
+            if (isBestRecommendation) {
+                binding.cardBaoGia.setStrokeColor(ContextCompat.getColor(context, R.color.primary));
+                binding.cardBaoGia.setStrokeWidth(Math.round(2 * density));
+            } else if (highAlert) {
+                binding.cardBaoGia.setStrokeColor(ContextCompat.getColor(context, R.color.error));
+                binding.cardBaoGia.setStrokeWidth(Math.round(1 * density));
+            } else {
+                binding.cardBaoGia.setStrokeColor(ContextCompat.getColor(context, R.color.outline_variant));
+                binding.cardBaoGia.setStrokeWidth(Math.round(1 * density));
             }
 
             binding.btnAcceptQuote.setOnClickListener(v -> {
