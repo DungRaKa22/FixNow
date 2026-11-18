@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="112dp"
+    android:viewportWidth="120"
+    android:viewportHeight="112">
+
+    <!-- Ground shadow -->
+    <path
+        android:fillColor="#220B192C"
+        android:pathData="M36,104C36,101.8 46.7,100 60,100C73.3,100 84,101.8 84,104C84,106.2 73.3,108 60,108C46.7,108 36,106.2 36,104Z" />
+
+    <!-- Top concentric radar waves -->
+    <path
+        android:pathData="M46,12Q60,4 74,12"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FB6D00"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M38,8.5Q60,0.5 82,8.5"
+        android:strokeWidth="2"
+        android:strokeColor="#FF9E40"
+        android:strokeLineCap="round" />
+
+    <!-- Side 5km radar arcs -->
+    <path
+        android:pathData="M23,40Q16,49 23,58"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FB6D00"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M16,35Q7,49 16,63"
+        android:strokeWidth="2"
+        android:strokeColor="#FF9E40"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M97,40Q104,49 97,58"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FB6D00"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M104,35Q113,49 104,63"
+        android:strokeWidth="2"
+        android:strokeColor="#FF9E40"
+        android:strokeLineCap="round" />
+
+    <!-- Antenna -->
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M58.5,20L61.5,20L61,13L59,13Z" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M56.5,11A3.5,3.5 0 1,0 63.5,11A3.5,3.5 0 1,0 56.5,11Z" />
+
+    <!-- Left & Right arms holding radar signal -->
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M40,67Q30,71 32,82L38,82Q38,76 42,73Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#00378D" />
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M30.5,83A4,4 0 1,0 38.5,83A4,4 0 1,0 30.5,83Z" />
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M80,67Q90,71 88,82L82,82Q82,76 78,73Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#00378D" />
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M81.5,83A4,4 0 1,0 89.5,83A4,4 0 1,0 81.5,83Z" />
+
+    <!-- Legs & Boots -->
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M46,90H55V100H46Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M65,90H74V100H65Z" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M43,99Q43,97 45,97H55Q57,97 57,99V103Q57,104 55,104H45Q43,104 43,103Z" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M63,99Q63,97 65,97H75Q77,97 77,99V103Q77,104 75,104H65Q63,104 63,103Z" />
+
+    <!-- Torso suit -->
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M49,63H71Q80,63 80,72V83Q80,92 71,92H49Q40,92 40,83V72Q40,63 49,63Z" />
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M52,68H68Q72,68 72,72V80Q72,84 68,84H52Q48,84 48,80V72Q48,68 52,68Z" />
+
+    <!-- Chest radar target core -->
+    <path
+        android:pathData="M55,76A5,5 0 1,0 65,76A5,5 0 1,0 55,76Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FB6D00" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M57.8,76A2.2,2.2 0 1,0 62.2,76A2.2,2.2 0 1,0 57.8,76Z" />
+
+    <!-- Orange utility belt -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M41,86H79V90H41Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,85.5H64V90.5H56Z" />
+
+    <!-- Neck & Ear pods -->
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M52,60H68V64H52Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M30,45Q30,43 32,43H35V55H32Q30,55 30,53Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M85,43H88Q90,43 90,45V53Q90,55 88,55H85Z" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M31.5,49A1.5,1.5 0 1,0 34.5,49A1.5,1.5 0 1,0 31.5,49Z" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M85.5,49A1.5,1.5 0 1,0 88.5,49A1.5,1.5 0 1,0 85.5,49Z" />
+
+    <!-- Head shell & Dark LED Visor -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,35H74Q85,35 85,46V51Q85,62 74,62H46Q35,62 35,51V46Q35,35 46,35Z"
+        android:strokeWidth="2"
+        android:strokeColor="#00378D" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M47,39H73Q81,39 81,47V50Q81,58 73,58H47Q39,58 39,50V47Q39,39 47,39Z" />
+
+    <!-- Focused orange radar search eyes -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M47,48A3.2,3.2 0 1,0 53.4,48A3.2,3.2 0 1,0 47,48Z" />
+    <path
+        android:fillColor="#FDBA74"
+        android:pathData="M48.8,47.5A1.3,1.3 0 1,0 51.4,47.5A1.3,1.3 0 1,0 48.8,47.5Z" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M66.6,48A3.2,3.2 0 1,0 73,48A3.2,3.2 0 1,0 66.6,48Z" />
+    <path
+        android:fillColor="#FDBA74"
+        android:pathData="M68.6,47.5A1.3,1.3 0 1,0 71.2,47.5A1.3,1.3 0 1,0 68.6,47.5Z" />
+    <path
+        android:pathData="M53,54L67,54"
+        android:strokeWidth="2"
+        android:strokeColor="#FB6D00"
+        android:strokeLineCap="round" />
+
+    <!-- Orange engineer hard hat -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M36,33C36,21 46,17 60,17C74,17 84,21 84,33Z" />
+    <path
+        android:pathData="M42,27C45,21.5 50,19.5 56,19.2"
+        android:strokeWidth="2"
+        android:strokeColor="#FDBA74"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#E65100"
+        android:pathData="M31,32H89C91,32 91,36 88,36H32C29,36 29,32 31,32Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M61,20L56,26L59.5,26L58.5,30.5L64.5,24.5L61,24.5Z" />
+</vector>

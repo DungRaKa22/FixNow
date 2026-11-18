@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="112dp"
+    android:viewportWidth="120"
+    android:viewportHeight="112">
+
+    <!-- Ground shadow -->
+    <path
+        android:fillColor="#220B192C"
+        android:pathData="M28,104C28,101.8 38.7,100 52,100C65.3,100 76,101.8 76,104C76,106.2 65.3,108 52,108C38.7,108 28,106.2 28,104Z" />
+
+    <!-- Alert rays around antenna -->
+    <path
+        android:pathData="M42,9L45,11"
+        android:strokeWidth="2"
+        android:strokeColor="#F87171"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M62,9L59,11"
+        android:strokeWidth="2"
+        android:strokeColor="#F87171"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M52,3L52,5.5"
+        android:strokeWidth="2"
+        android:strokeColor="#BA1A1A"
+        android:strokeLineCap="round" />
+
+    <!-- Antenna -->
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M50.5,19L53.5,19L53,12L51,12Z" />
+    <path
+        android:fillColor="#BA1A1A"
+        android:pathData="M48.5,10A3.5,3.5 0 1,0 55.5,10A3.5,3.5 0 1,0 48.5,10Z" />
+
+    <!-- Left arm -->
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M32,67Q22,71 24,83L30,83Q30,76 34,73Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#00378D" />
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M22.5,84A4,4 0 1,0 30.5,84A4,4 0 1,0 22.5,84Z" />
+
+    <!-- Right arm reaching to warning sign -->
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M71,69L84,71L84,77L71,76Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#00378D" />
+
+    <!-- Legs & Boots -->
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M38,90H47V100H38Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M57,90H66V100H57Z" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M35,99Q35,97 37,97H47Q49,97 49,99V103Q49,104 47,104H37Q35,104 35,103Z" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M55,99Q55,97 57,97H67Q69,97 69,99V103Q69,104 67,104H57Q55,104 55,103Z" />
+
+    <!-- Torso suit -->
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M41,63H63Q72,63 72,72V83Q72,92 63,92H41Q32,92 32,83V72Q32,63 41,63Z" />
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M44,68H60Q64,68 64,72V80Q64,84 60,84H44Q40,84 40,80V72Q40,68 44,68Z" />
+    <path
+        android:fillColor="#BA1A1A"
+        android:pathData="M51,71H53V77H51Z" />
+    <path
+        android:fillColor="#BA1A1A"
+        android:pathData="M50.8,79.5A1.2,1.2 0 1,0 53.2,79.5A1.2,1.2 0 1,0 50.8,79.5Z" />
+
+    <!-- Orange utility belt -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M33,86H71V90H33Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,85.5H56V90.5H48Z" />
+
+    <!-- Neck & Ear pods -->
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M44,60H60V64H44Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M22,45Q22,43 24,43H27V55H24Q22,55 22,53Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M77,43H80Q82,43 82,45V53Q82,55 80,55H77Z" />
+    <path
+        android:fillColor="#F87171"
+        android:pathData="M23.5,49A1.5,1.5 0 1,0 26.5,49A1.5,1.5 0 1,0 23.5,49Z" />
+    <path
+        android:fillColor="#F87171"
+        android:pathData="M77.5,49A1.5,1.5 0 1,0 80.5,49A1.5,1.5 0 1,0 77.5,49Z" />
+
+    <!-- Head shell & Dark LED Visor -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,35H66Q77,35 77,46V51Q77,62 66,62H38Q27,62 27,51V46Q27,35 38,35Z"
+        android:strokeWidth="2"
+        android:strokeColor="#00378D" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M39,39H65Q73,39 73,47V50Q73,58 65,58H39Q31,58 31,50V47Q31,39 39,39Z" />
+
+    <!-- Alert furrowed eyebrows & coral-red eyes -->
+    <path
+        android:pathData="M37,44L46,47"
+        android:strokeWidth="2.2"
+        android:strokeColor="#F87171"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M67,44L58,47"
+        android:strokeWidth="2.2"
+        android:strokeColor="#F87171"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#F87171"
+        android:pathData="M40.5,49.5A2.5,2.5 0 1,0 45.5,49.5A2.5,2.5 0 1,0 40.5,49.5Z" />
+    <path
+        android:fillColor="#F87171"
+        android:pathData="M58.5,49.5A2.5,2.5 0 1,0 63.5,49.5A2.5,2.5 0 1,0 58.5,49.5Z" />
+    <path
+        android:pathData="M47,54.5L57,54.5"
+        android:strokeWidth="2"
+        android:strokeColor="#F87171"
+        android:strokeLineCap="round" />
+
+    <!-- Orange engineer hard hat -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M28,33C28,21 38,17 52,17C66,17 76,21 76,33Z" />
+    <path
+        android:pathData="M34,27C37,21.5 42,19.5 48,19.2"
+        android:strokeWidth="2"
+        android:strokeColor="#FDBA74"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#E65100"
+        android:pathData="M23,32H81C83,32 83,36 80,36H24C21,36 21,32 23,32Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M53,20L48,26L51.5,26L50.5,30.5L56.5,24.5L53,24.5Z" />
+
+    <!-- Red Warning Triangle Sign (!) -->
+    <path
+        android:fillColor="#BA1A1A"
+        android:pathData="M93.5,46.5Q95,44 96.5,46.5L111,74.5Q112.5,77.5 109,77.5H81Q77.5,77.5 79,74.5Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFF" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M93.5,55H96.5L96,65.5H94Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M93,70.5A2,2 0 1,0 97,70.5A2,2 0 1,0 93,70.5Z" />
+
+    <!-- Right glove gripping warning sign -->
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M78,74A4.2,4.2 0 1,0 86.4,74A4.2,4.2 0 1,0 78,74Z" />
+</vector>

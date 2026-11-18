@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="112dp"
+    android:viewportWidth="120"
+    android:viewportHeight="112">
+
+    <!-- Ground shadow -->
+    <path
+        android:fillColor="#220B192C"
+        android:pathData="M30,104C30,101.8 40.7,100 54,100C67.3,100 78,101.8 78,104C78,106.2 67.3,108 54,108C40.7,108 30,106.2 30,104Z" />
+
+    <!-- Antenna -->
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M52.5,19L55.5,19L55,12L53,12Z" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M50.5,10A3.5,3.5 0 1,0 57.5,10A3.5,3.5 0 1,0 50.5,10Z" />
+    <path
+        android:fillColor="#FDBA74"
+        android:pathData="M52.2,9A1.2,1.2 0 1,0 54.6,9A1.2,1.2 0 1,0 52.2,9Z" />
+
+    <!-- Left arm resting -->
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M34,67Q24,71 26,83L32,83Q32,76 36,73Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#00378D" />
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M24.5,84A4,4 0 1,0 32.5,84A4,4 0 1,0 24.5,84Z" />
+
+    <!-- Waving right arm -->
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M73,67Q85,65 92,53L97,57Q89,72 74,74Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#00378D" />
+
+    <!-- Silver wrench held in right hand -->
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M91,58L101,39L105,41L95,60Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#475569" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M99,36C99,32 103,29 107,30L105,34L108,36L111,32C113,35 111,40 107,41C103,42 99,39 99,36Z"
+        android:strokeWidth="1.4"
+        android:strokeColor="#475569" />
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M90.5,55A4.5,4.5 0 1,0 99.5,55A4.5,4.5 0 1,0 90.5,55Z" />
+
+    <!-- Legs & Boots -->
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M40,90H49V100H40Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M59,90H68V100H59Z" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M37,99Q37,97 39,97H49Q51,97 51,99V103Q51,104 49,104H39Q37,104 37,103Z" />
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M57,99Q57,97 59,97H69Q71,97 71,99V103Q71,104 69,104H59Q57,104 57,103Z" />
+
+    <!-- Torso suit -->
+    <path
+        android:fillColor="#00378D"
+        android:pathData="M43,63H65Q74,63 74,72V83Q74,92 65,92H43Q34,92 34,83V72Q34,63 43,63Z" />
+    <path
+        android:fillColor="#F0F3FF"
+        android:pathData="M46,68H62Q66,68 66,72V80Q66,84 62,84H46Q42,84 42,80V72Q42,68 46,68Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M51,76A3,3 0 1,0 57,76A3,3 0 1,0 51,76Z" />
+
+    <!-- Orange utility belt -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M35,86H73V90H35Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,85.5H58V90.5H50Z" />
+
+    <!-- Neck collar -->
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M46,60H62V64H46Z" />
+
+    <!-- Ear pods -->
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M24,45Q24,43 26,43H29V55H26Q24,55 24,53Z" />
+    <path
+        android:fillColor="#0A4DBA"
+        android:pathData="M79,43H82Q84,43 84,45V53Q84,55 82,55H79Z" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M25.5,49A1.5,1.5 0 1,0 28.5,49A1.5,1.5 0 1,0 25.5,49Z" />
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M79.5,49A1.5,1.5 0 1,0 82.5,49A1.5,1.5 0 1,0 79.5,49Z" />
+
+    <!-- Head outer shell -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,35H68Q79,35 79,46V51Q79,62 68,62H40Q29,62 29,51V46Q29,35 40,35Z"
+        android:strokeWidth="2"
+        android:strokeColor="#00378D" />
+
+    <!-- Dark LED Visor -->
+    <path
+        android:fillColor="#0B192C"
+        android:pathData="M41,39H67Q75,39 75,47V50Q75,58 67,58H41Q33,58 33,50V47Q33,39 41,39Z" />
+    <path
+        android:pathData="M39,42L69,42"
+        android:strokeWidth="1.4"
+        android:strokeColor="#1E3A5F"
+        android:strokeLineCap="round" />
+
+    <!-- Happy cyan eyes & smile -->
+    <path
+        android:pathData="M40,48Q44,43 48,48"
+        android:strokeWidth="2.8"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M60,48Q64,43 68,48"
+        android:strokeWidth="2.8"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M48,53Q54,56.5 60,53"
+        android:strokeWidth="2.2"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+
+    <!-- Orange engineer hard hat -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M30,33C30,21 40,17 54,17C68,17 78,21 78,33Z" />
+    <path
+        android:pathData="M36,27C39,21.5 44,19.5 50,19.2"
+        android:strokeWidth="2"
+        android:strokeColor="#FDBA74"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#E65100"
+        android:pathData="M25,32H83C85,32 85,36 82,36H26C23,36 23,32 25,32Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M55,20L50,26L53.5,26L52.5,30.5L58.5,24.5L55,24.5Z" />
+
+    <!-- Accent sparkles -->
+    <path
+        android:fillColor="#FB6D00"
+        android:pathData="M106,18L107.2,21L110,22L107.2,23L106,26L104.8,23L102,22L104.8,21Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M90,23L90.8,25L93,25.8L90.8,26.6L90,28.8L89.2,26.6L87,25.8L89.2,25Z" />
+</vector>
