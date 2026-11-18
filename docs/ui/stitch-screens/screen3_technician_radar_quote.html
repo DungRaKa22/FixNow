@@ -4,196 +4,193 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>FixNow - Radar Bắt Đơn &amp; Báo Giá Kỹ Thuật Viên</title>
-<!-- Fonts -->
+<!-- Google Fonts: Be Vietnam Pro -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <!-- Material Symbols Outlined -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          "colors": {
-            "inverse-on-surface": "#ecf1ff",
-            "on-primary-fixed": "#001848",
-            "surface-container-highest": "#d8e3fb",
-            "surface-container": "#e7eeff",
-            "on-tertiary": "#ffffff",
-            "surface": "#f9f9ff",
-            "primary-fixed": "#dae2ff",
-            "inverse-surface": "#263143",
-            "primary-fixed-dim": "#b2c5ff",
-            "on-tertiary-fixed-variant": "#005048",
-            "surface-bright": "#f9f9ff",
-            "on-secondary-container": "#562100",
-            "tertiary": "#00453e",
-            "on-secondary-fixed": "#341100",
-            "on-surface-variant": "#434653",
-            "background": "#f9f9ff",
-            "secondary-fixed": "#ffdbcb",
-            "on-error-container": "#93000a",
-            "secondary-container": "#fb6d00",
-            "on-primary-fixed-variant": "#0040a1",
-            "secondary-fixed-dim": "#ffb691",
-            "surface-container-high": "#dee8ff",
-            "on-surface": "#111c2d",
-            "surface-container-low": "#f0f3ff",
-            "on-primary-container": "#b6c8ff",
-            "surface-variant": "#d8e3fb",
-            "tertiary-fixed": "#8df5e4",
-            "on-secondary": "#ffffff",
-            "inverse-primary": "#b2c5ff",
-            "surface-tint": "#2058c5",
-            "outline-variant": "#c3c6d5",
-            "surface-dim": "#cfdaf2",
-            "error-container": "#ffdad6",
-            "primary": "#00378d",
-            "on-error": "#ffffff",
-            "on-tertiary-container": "#72daca",
-            "on-background": "#111c2d",
-            "on-tertiary-fixed": "#00201c",
-            "tertiary-fixed-dim": "#70d8c8",
-            "primary-container": "#0a4dba",
-            "on-secondary-fixed-variant": "#793100",
-            "on-primary": "#ffffff",
-            "tertiary-container": "#005f55",
-            "outline": "#737785",
-            "secondary": "#9e4200",
-            "error": "#ba1a1a",
-            "surface-container-lowest": "#ffffff"
-          },
-          "borderRadius": {
-            "DEFAULT": "0.25rem",
-            "lg": "0.5rem",
-            "xl": "0.75rem",
-            "full": "9999px"
-          },
-          "spacing": {
-            "space-md": "1rem",
-            "gutter": "1rem",
-            "space-xs": "0.25rem",
-            "margin-md": "1.5rem",
-            "space-xl": "2rem",
-            "gutter-sm": "0.75rem",
-            "margin-lg": "2rem",
-            "space-lg": "1.5rem",
-            "space-sm": "0.5rem",
-            "margin": "1rem"
-          },
-          "fontFamily": {
-            "headline-lg": ["Plus Jakarta Sans"],
-            "display-lg": ["Plus Jakarta Sans"],
-            "label-md": ["Plus Jakarta Sans"],
-            "body-sm": ["Plus Jakarta Sans"],
-            "body-md": ["Plus Jakarta Sans"],
-            "label-sm": ["Plus Jakarta Sans"],
-            "headline-sm": ["Plus Jakarta Sans"],
-            "headline-lg-mobile": ["Plus Jakarta Sans"],
-            "headline-md": ["Plus Jakarta Sans"],
-            "body-lg": ["Plus Jakarta Sans"],
-            "label-lg": ["Plus Jakarta Sans"]
-          },
-          "fontSize": {
-            "headline-lg": ["30px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
-            "display-lg": ["40px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
-            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
-            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
-            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
-            "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
-            "headline-lg-mobile": ["24px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
-            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
-            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }]
-          }
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface-tint": "#355ab0",
+          "primary-container": "#00378d",
+          "inverse-on-surface": "#ecf1ff",
+          "secondary-fixed": "#ffdbcb",
+          "inverse-primary": "#b2c5ff",
+          "surface-container-high": "#dee8ff",
+          "on-secondary-fixed-variant": "#793100",
+          "on-secondary-fixed": "#341100",
+          "on-primary": "#ffffff",
+          "primary-fixed-dim": "#b2c5ff",
+          "surface-container": "#e7eeff",
+          "surface": "#f9f9ff",
+          "tertiary-fixed": "#8df5e4",
+          "on-tertiary-fixed-variant": "#005048",
+          "surface-container-lowest": "#ffffff",
+          "on-primary-container": "#83a5ff",
+          "on-tertiary-container": "#00897b",
+          "on-secondary": "#ffffff",
+          "primary-fixed": "#dae2ff",
+          "surface-bright": "#f9f9ff",
+          "surface-dim": "#cfdaf2",
+          "on-surface": "#111c2d",
+          "on-primary-fixed-variant": "#154197",
+          "on-primary-fixed": "#001848",
+          "tertiary": "#00897b",
+          "error": "#ba1a1a",
+          "primary": "#00378d",
+          "outline": "#747783",
+          "surface-container-low": "#f0f3ff",
+          "background": "#f9f9ff",
+          "on-secondary-container": "#592200",
+          "on-error": "#ffffff",
+          "error-container": "#ffdad6",
+          "surface-container-highest": "#d8e3fb",
+          "on-tertiary-fixed": "#00201c",
+          "outline-variant": "#c4c6d4",
+          "on-surface-variant": "#434652",
+          "secondary-fixed-dim": "#ffb691",
+          "tertiary-container": "#e0f2f1",
+          "surface-variant": "#d8e3fb",
+          "tertiary-fixed-dim": "#70d8c8",
+          "on-error-container": "#93000a",
+          "secondary-container": "#fb6d00",
+          "inverse-surface": "#263143",
+          "on-tertiary": "#ffffff",
+          "on-background": "#111c2d",
+          "secondary": "#fb6d00"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "2xl": "1rem",
+          "3xl": "1.5rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "margin": "1rem",
+          "space-md": "1rem",
+          "space-sm": "0.5rem",
+          "gutter-sm": "0.75rem",
+          "space-lg": "1.5rem",
+          "margin-md": "1.5rem",
+          "space-xl": "2rem",
+          "margin-lg": "2rem",
+          "gutter": "1rem",
+          "space-xs": "0.25rem"
+        },
+        "fontFamily": {
+          "label-lg": ["Be Vietnam Pro", "sans-serif"],
+          "body-lg": ["Be Vietnam Pro", "sans-serif"],
+          "headline-lg-mobile": ["Be Vietnam Pro", "sans-serif"],
+          "body-md": ["Be Vietnam Pro", "sans-serif"],
+          "label-sm": ["Be Vietnam Pro", "sans-serif"],
+          "headline-sm": ["Be Vietnam Pro", "sans-serif"],
+          "headline-lg": ["Be Vietnam Pro", "sans-serif"],
+          "body-sm": ["Be Vietnam Pro", "sans-serif"],
+          "display-lg": ["Be Vietnam Pro", "sans-serif"],
+          "label-md": ["Be Vietnam Pro", "sans-serif"],
+          "headline-md": ["Be Vietnam Pro", "sans-serif"],
+          "sans": ["Be Vietnam Pro", "sans-serif"]
         }
       }
     }
-  </script>
+  }
+</script>
 <style>
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-      line-height: 1;
-      display: inline-block;
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    min-height: max(884px, 100dvh);
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+    display: inline-block;
+  }
+  
+  /* Radar Waves Keyframe */
+  @keyframes radar-pulse {
+    0% {
+      transform: scale(0.2);
+      opacity: 0.85;
     }
-    
-    /* Radar Waves Keyframe */
-    @keyframes radar-pulse {
-      0% {
-        transform: scale(0.2);
-        opacity: 0.8;
-      }
-      70% {
-        opacity: 0.35;
-      }
-      100% {
-        transform: scale(2.2);
-        opacity: 0;
-      }
+    70% {
+      opacity: 0.35;
     }
-    
-    .radar-wave-1 {
-      animation: radar-pulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
     }
-    .radar-wave-2 {
-      animation: radar-pulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite 1s;
-    }
-    .radar-wave-3 {
-      animation: radar-pulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite 2s;
-    }
+  }
+  
+  .radar-wave-1 {
+    animation: radar-pulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  }
+  .radar-wave-2 {
+    animation: radar-pulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite 1s;
+  }
+  .radar-wave-3 {
+    animation: radar-pulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite 2s;
+  }
 
-    /* Hide standard scrollbars */
-    ::-webkit-scrollbar {
-      display: none;
-    }
-  </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head>
-<body class="bg-slate-900 flex justify-center items-start min-h-screen antialiased text-on-surface select-none">
-<!-- Mobile Container / Android Device Mockup Canvas -->
-<main class="w-full max-w-[440px] bg-background min-h-screen relative flex flex-col pb-10 shadow-2xl overflow-x-hidden">
-<!-- 1. Android Status Bar -->
-<header class="w-full bg-surface-container-lowest px-5 pt-3 pb-2 flex justify-between items-center z-40">
-<span class="font-headline-sm text-body-sm font-bold text-on-surface tracking-tight">09:41</span>
+  @keyframes pulse-ring {
+    0% { transform: scale(0.9); opacity: 0.9; }
+    50% { transform: scale(1.15); opacity: 0.4; }
+    100% { transform: scale(0.9); opacity: 0.9; }
+  }
+  .fixbot-antenna-pulse {
+    animation: pulse-ring 1.8s ease-in-out infinite;
+  }
+
+  /* Hide scrollbars */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+</head>
+<body class="bg-slate-900 flex justify-center items-start min-h-screen antialiased text-on-surface select-none font-sans">
+<!-- Mobile Container / FixNow Thợ Android Canvas -->
+<main class="w-full max-w-[440px] bg-background min-h-screen relative flex flex-col pb-20 shadow-2xl overflow-x-hidden font-sans">
+<!-- 1. Top Status Bar -->
+<header class="w-full bg-surface-container-lowest px-5 pt-3 pb-2 flex justify-between items-center z-40 border-b border-slate-100">
+<span class="text-sm font-bold text-on-surface tracking-tight">09:41</span>
 <div class="flex items-center space-x-2 text-on-surface">
-<span class="font-label-sm text-[10px] font-extrabold tracking-wider bg-surface-container px-1 py-0.5 rounded text-primary">5G</span>
+<span class="text-[10px] font-extrabold tracking-wider bg-surface-container px-1 py-0.5 rounded text-primary">5G</span>
 <span class="material-symbols-outlined text-[16px]">wifi</span>
 <span class="material-symbols-outlined text-[18px]">battery_full</span>
 </div>
 </header>
 <!-- 2. Top Bar & Technician Profile Header -->
-<section class="bg-surface-container-lowest px-margin pt-1 pb-3 shadow-sm z-30">
+<section class="bg-surface-container-lowest px-margin pt-2 pb-3.5 shadow-sm z-30">
 <div class="flex items-center justify-between gap-3">
 <!-- Avatar + Info -->
 <div class="flex items-center gap-2.5">
-<div class="relative w-11 h-11 rounded-full border-2 border-primary overflow-hidden flex-shrink-0 bg-surface-container-high">
+<div class="relative w-12 h-12 rounded-full border-2 border-primary overflow-hidden flex-shrink-0 bg-surface-container-high">
 <img class="w-full h-full object-cover" data-alt="A close up portrait of an experienced Vietnamese male electrical technician in his late thirties wearing an official deep navy blue FixNow service uniform with a friendly, trustworthy smile, shot against a bright, modern workshop background with clean morning lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA40PNxhIp-xooJIqfcKqlft2DxTimqVoQDpMTutJ-RHsH0IYn5bWo05jvRGPrq00RAIFvB-DbbevrKRMpHF4dQResICR3652jupw1fwnOl3UDr3fyRZuzVeCjg40tB1Lnl4EwZHP1aHOe5yvcnA_wI7p1xEupjp3Afmu80g0kI9BYFA_KVPAKRbrM2ATdz-9hSZd8vvVKwpXv-IS6TCBFUdC2I_OSWrMNPBRdgYp9Wmu5gr3ty6lp83iqUETcB_hKbCqmTINEXS4_K"/>
-<span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full"></span>
 </div>
 <div class="flex flex-col">
 <div class="flex items-center gap-1.5">
-<h1 class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">Thợ Nguyễn Văn Hùng</h1>
-<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<h1 class="text-[17px] font-bold text-on-surface leading-tight">Thợ Nguyễn Văn Hùng</h1>
+<span class="material-symbols-outlined text-primary text-[19px]" style="font-variation-settings: 'FILL' 1;">verified</span>
 </div>
-<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
-              Điện - Nước lạnh • 
-              <span class="material-symbols-outlined text-amber-500 text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<p class="text-xs text-on-surface-variant flex items-center gap-1 mt-0.5">
+            Điện - Nước lạnh • 
+            <span class="material-symbols-outlined text-amber-500 text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
 <strong class="text-on-surface font-semibold">4.9</strong>
 <span class="text-slate-400">(142)</span>
 </p>
 </div>
 </div>
 <!-- Notification Bell -->
-<button class="relative w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center hover:bg-surface-container transition-all active:scale-[0.98]">
+<button class="relative w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center hover:bg-surface-container transition-all active:scale-95">
 <span class="material-symbols-outlined text-primary">notifications</span>
 <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-secondary-container text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white">2</span>
 </button>
@@ -201,19 +198,19 @@
 <!-- Online Status & Stats Combined Bar -->
 <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
 <!-- Online Toggle Badge -->
-<div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+<div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full shadow-xs">
 <span class="relative flex h-2.5 w-2.5">
 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
 </span>
-<span class="font-label-sm text-[11px] font-bold text-emerald-800 tracking-wide uppercase">ĐANG TRỰC TUYẾN</span>
+<span class="text-[11px] font-bold text-emerald-800 tracking-wide uppercase">ĐANG TRỰC TUYẾN</span>
 </div>
 <!-- Quick Stats Widget -->
-<div class="flex items-center gap-1.5 bg-surface-container-low px-2.5 py-1 rounded-full text-slate-700">
+<div class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1 rounded-full text-slate-700">
 <span class="material-symbols-outlined text-emerald-600 text-[16px]">trending_up</span>
-<span class="font-label-md text-label-sm text-on-surface">
-            Hôm nay: <strong class="text-primary font-bold">650.000đ</strong> • 3 đơn
-          </span>
+<span class="text-xs text-on-surface">
+          Hôm nay: <strong class="text-primary font-bold">650.000đ</strong> • 3 đơn
+        </span>
 </div>
 </div>
 </section>
@@ -229,13 +226,13 @@
 <div class="absolute w-64 h-64 rounded-full border border-primary/40 radar-wave-2 bg-primary/5"></div>
 <div class="absolute w-64 h-64 rounded-full border border-primary/30 radar-wave-3"></div>
 <!-- Radar Grid Ring Indicators (5km radius label) -->
-<div class="w-52 h-52 rounded-full border border-dashed border-primary/30 flex items-start justify-center pt-1">
-<span class="font-label-sm text-[9px] font-bold text-primary/80 bg-white/90 px-1.5 py-0.5 rounded shadow-xs">Bán kính quét: 5 km</span>
+<div class="w-52 h-52 rounded-full border border-dashed border-primary/35 flex items-start justify-center pt-1">
+<span class="text-[9px] font-bold text-primary bg-white/95 px-2 py-0.5 rounded-full shadow-xs border border-primary/20">Bán kính quét: 5 km</span>
 </div>
 </div>
 <!-- Technician Pin (You are here) -->
 <div class="absolute z-20 flex flex-col items-center pointer-events-none">
-<div class="w-8 h-8 rounded-full bg-primary-container text-white p-1 shadow-lg flex items-center justify-center ring-4 ring-white animate-bounce">
+<div class="w-8 h-8 rounded-full bg-primary text-white p-1 shadow-lg flex items-center justify-center ring-4 ring-white animate-bounce">
 <span class="material-symbols-outlined text-[18px]">build</span>
 </div>
 <span class="bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 shadow-md">Vị trí của bạn</span>
@@ -250,63 +247,94 @@
 </span>
 <div class="bg-secondary-container text-white p-1.5 rounded-xl shadow-lg ring-2 ring-white flex items-center gap-1 scale-105 transition-transform">
 <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
-<span class="font-label-sm text-[11px] font-bold pr-1">1.2km</span>
+<span class="text-[11px] font-bold pr-1">1.2km</span>
 </div>
 </div>
 <div class="w-2 h-2 bg-secondary-container rotate-45 -mt-1 shadow-xs"></div>
 <span class="bg-white/95 text-secondary font-extrabold text-[10px] px-1.5 py-0.5 rounded shadow-sm border border-secondary-fixed mt-1">CẦN GẤP</span>
 </div>
 <!-- Pin #2 (600m Nước) -->
-<div class="absolute z-10 bottom-14 right-12 flex flex-col items-center opacity-85">
+<div class="absolute z-10 bottom-14 right-12 flex flex-col items-center opacity-90">
 <div class="bg-surface-container-lowest text-primary p-1.5 rounded-xl shadow-md border border-slate-200 flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px] text-sky-600">water_drop</span>
-<span class="font-label-sm text-[11px] font-semibold text-slate-700">600m</span>
+<span class="text-[11px] font-semibold text-slate-700">600m</span>
 </div>
 <div class="w-1.5 h-1.5 bg-white rotate-45 -mt-1 border-r border-b border-slate-200"></div>
 </div>
 <!-- Pin #3 (2.4km Máy giặt) -->
-<div class="absolute z-10 top-8 right-16 flex flex-col items-center opacity-80">
+<div class="absolute z-10 top-8 right-16 flex flex-col items-center opacity-85">
 <div class="bg-surface-container-lowest text-slate-700 p-1.5 rounded-xl shadow-md border border-slate-200 flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px] text-teal-600">local_laundry_service</span>
-<span class="font-label-sm text-[11px] font-medium text-slate-600">2.4km</span>
+<span class="text-[11px] font-medium text-slate-600">2.4km</span>
 </div>
 <div class="w-1.5 h-1.5 bg-white rotate-45 -mt-1 border-r border-b border-slate-200"></div>
 </div>
 <!-- Pin #4 (3.1km Điều hòa) -->
-<div class="absolute z-10 bottom-8 left-8 flex flex-col items-center opacity-75">
+<div class="absolute z-10 bottom-8 left-8 flex flex-col items-center opacity-80">
 <div class="bg-surface-container-lowest text-slate-700 p-1.5 rounded-xl shadow-md border border-slate-200 flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px] text-indigo-600">ac_unit</span>
-<span class="font-label-sm text-[11px] font-medium text-slate-600">3.1km</span>
+<span class="text-[11px] font-medium text-slate-600">3.1km</span>
 </div>
 <div class="w-1.5 h-1.5 bg-white rotate-45 -mt-1 border-r border-b border-slate-200"></div>
 </div>
-<!-- Floating Radar Notification Banner -->
-<div class="absolute top-2.5 left-3 right-3 z-30 bg-inverse-surface/95 backdrop-blur-sm text-white px-3 py-2 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
-<span class="flex-shrink-0 text-secondary-container material-symbols-outlined text-[20px] animate-pulse">sensors</span>
-<p class="font-body-sm text-[12px] leading-snug text-slate-100 flex-1">
+<!-- Floating Radar Notification Banner with Crisp SVG FixBot Radar Badge -->
+<div class="absolute top-2.5 left-3 right-3 z-30 bg-inverse-surface/95 backdrop-blur-md text-white px-3 py-2.5 rounded-2xl shadow-xl border border-slate-700/80 flex items-center gap-2.5">
+<!-- Crisp Inline SVG FixBot Radar Badge -->
+<div class="relative flex-shrink-0 w-8 h-8 flex items-center justify-center">
+<svg class="w-8 h-8 drop-shadow" fill="none" viewbox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+<!-- Radar waves from antenna -->
+<circle class="fixbot-antenna-pulse" cx="18" cy="4" r="3.5" stroke="#FB6D00" stroke-dasharray="1.5 1.5" stroke-width="1.2"></circle>
+<circle class="fixbot-antenna-pulse" cx="18" cy="4" opacity="0.6" r="6" stroke="#FB6D00" stroke-width="0.9"></circle>
+<!-- Antenna rod & tip -->
+<line stroke="#FB6D00" stroke-linecap="round" stroke-width="2" x1="18" x2="18" y1="4" y2="8"></line>
+<circle cx="18" cy="4" fill="#FB6D00" r="1.5"></circle>
+<!-- Robot Head -->
+<rect fill="#E2E8F0" height="15" rx="5" stroke="#00378D" stroke-width="1.5" width="20" x="8" y="8"></rect>
+<!-- Orange Hard Hat -->
+<path d="M7 11C7 8 11 6 18 6C25 6 29 8 29 11L29 12H7L7 11Z" fill="#FB6D00"></path>
+<rect fill="#E65100" height="2" rx="1" width="25" x="5.5" y="11.5"></rect>
+<!-- White Lightning on Hard Hat -->
+<path d="M19 7L16.5 9.5H18.5L17.5 12L20 9.2H18.2L19 7Z" fill="#FFFFFF"></path>
+<!-- Visor Screen -->
+<rect fill="#0B192C" height="7" rx="3" width="15" x="10.5" y="14"></rect>
+<!-- Glowing Cyan Eyes -->
+<circle cx="14" cy="17.5" fill="#22D3EE" r="1.6"></circle>
+<circle cx="22" cy="17.5" fill="#22D3EE" r="1.6"></circle>
+<circle cx="14.5" cy="17" fill="#FFFFFF" r="0.6"></circle>
+<circle cx="22.5" cy="17" fill="#FFFFFF" r="0.6"></circle>
+<!-- Robot Blue Suit Body -->
+<path d="M10 24C10 23 12 22 18 22C24 22 26 23 26 24V31C26 32.5 24.5 33.5 23 33.5H13C11.5 33.5 10 32.5 10 31V24Z" fill="#00378D"></path>
+<!-- Collar / Neck -->
+<rect fill="#FB6D00" height="3" rx="1" width="6" x="15" y="22.5"></rect>
+<!-- Screws on suit -->
+<circle cx="13" cy="27" fill="#94A3B8" r="1"></circle>
+<circle cx="23" cy="27" fill="#94A3B8" r="1"></circle>
+</svg>
+</div>
+<p class="text-[12px] leading-snug text-slate-100 flex-1">
 <strong class="text-amber-400 font-semibold">Phát hiện 1 yêu cầu khẩn cấp:</strong> Cách bạn 1.2 km • Ưu tiên nhận thợ khu vực Cầu Giấy
-        </p>
+      </p>
 </div>
 <!-- Re-center Location Map Button -->
-<button class="absolute bottom-3 right-3 z-20 w-9 h-9 rounded-lg bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface hover:bg-slate-50 active:scale-95 border border-slate-200" title="Về vị trí thợ">
+<button class="absolute bottom-3 right-3 z-20 w-9 h-9 rounded-xl bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface hover:bg-slate-50 active:scale-95 border border-slate-200" title="Về vị trí thợ">
 <span class="material-symbols-outlined text-[20px] text-primary">my_location</span>
 </button>
 </section>
 <!-- 4. Job Detail & Real-time Quoting Card / Interactive Sheet -->
-<div class="-mt-4 relative z-30 bg-surface-container-lowest rounded-t-3xl shadow-[0_-8px_24px_rgba(10,77,186,0.12)] px-margin pt-3 pb-6 flex-1 flex flex-col">
+<div class="-mt-4 relative z-30 bg-surface-container-lowest rounded-t-3xl shadow-[0_-8px_24px_rgba(10,77,186,0.12)] px-margin pt-3 pb-6 flex-1 flex flex-col transition-all" id="job-card">
 <!-- Sheet Drag Handle Bar -->
 <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3"></div>
 <!-- Header Badge Row -->
 <div class="flex items-center justify-between mb-3">
 <div class="flex items-center gap-2">
-<span class="bg-primary/10 text-primary font-label-md text-label-sm px-2.5 py-1 rounded-md font-bold tracking-wide">
-            #FN-8291 • Điện dân dụng
-          </span>
-<span class="text-slate-400 font-body-sm text-[12px]">3 phút trước</span>
+<span class="bg-primary/10 text-primary text-xs px-2.5 py-1 rounded-lg font-bold tracking-wide">
+          #FN-8291 • Điện dân dụng
+        </span>
+<span class="text-slate-400 text-xs">3 phút trước</span>
 </div>
 <div class="flex items-center gap-1 bg-red-50 border border-red-200 text-error px-2.5 py-1 rounded-full animate-pulse">
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
-<span class="font-label-sm text-[11px] font-extrabold uppercase">CẦN THỢ GẤP</span>
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-[11px] font-extrabold uppercase">CẦN THỢ GẤP</span>
 </div>
 </div>
 <!-- Customer Info & Problem Preview Row -->
@@ -315,161 +343,325 @@
 <!-- Thumbnail of Issue -->
 <div class="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border border-slate-200 bg-white shadow-xs">
 <img class="w-full h-full object-cover" data-alt="A realistic smartphone photo submitted by a customer showing a burnt electrical fuse box and a charred LiOA circuit breaker with singed plastic wires inside a residential home in Vietnam, high resolution showing detailed wiring fault in realistic indoor daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNTPX5EHgio1x4ySUV9w3_QhCtgN21NViOGtVoQsyl3N_yXf_kittUvhzO7ijUHxscsuThmXo3lKbPXIfUT8noxxKSlhP8ty39LWbnOn3EKb6S16RpIy4tDoZjg07b-XdHdaBhZQ6lEeFRYO52z2djgvMjMA9FTh-iovv6lkc7qTAsXFSMkza_mZtjOIktXbkxJXboBURit4OjlswyXGQICqI_sNUWHoiZsFy8ImiCqTogvE_u48NzGSiX55n5RiWW-Z-BKwpKD1sd"/>
-<div class="absolute bottom-0 inset-x-0 bg-slate-900/80 text-white font-label-sm text-[9px] text-center py-0.5 font-medium">
-              Ảnh khách gửi
-            </div>
+<div class="absolute bottom-0 inset-x-0 bg-slate-900/85 text-white text-[9px] text-center py-0.5 font-medium">
+            Ảnh khách gửi
+          </div>
 </div>
 <!-- Customer Address Details -->
 <div class="flex-1 flex flex-col justify-between">
 <div>
 <div class="flex items-center justify-between">
-<h3 class="font-headline-sm text-body-lg font-bold text-on-surface">Chị Mai Lan</h3>
-<span class="font-label-sm text-[11px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">Khách đã xác thực</span>
+<h3 class="text-base font-bold text-on-surface">Chị Mai Lan</h3>
+<span class="text-[11px] text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">Khách đã xác thực</span>
 </div>
-<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1 mt-1 leading-snug">
+<p class="text-xs text-on-surface-variant flex items-start gap-1 mt-1 leading-snug">
 <span class="material-symbols-outlined text-secondary text-[16px] flex-shrink-0 mt-0.5">location_on</span>
 <span>12 ngõ 89 Xuân Thủy, Cầu Giấy, Hà Nội</span>
 </p>
 </div>
-<div class="flex items-center gap-2 text-slate-500 font-label-md text-[11px] pt-1 border-t border-slate-200/60 mt-1">
+<div class="flex items-center gap-2 text-slate-500 text-[11px] pt-1 border-t border-slate-200/60 mt-1">
 <span class="flex items-center gap-0.5 text-primary font-semibold">
 <span class="material-symbols-outlined text-[14px]">near_me</span>
-                Cách 1.2 km
-              </span>
+              Cách 1.2 km
+            </span>
 <span>•</span>
 <span class="flex items-center gap-0.5 text-slate-600 font-medium">
 <span class="material-symbols-outlined text-[14px]">schedule</span>
-                ~10 phút xe máy
-              </span>
+              ~10 phút xe máy
+            </span>
 </div>
 </div>
 </div>
 </div>
 <!-- AI Diagnostic Box (FixNow Vision AI) -->
-<div class="bg-gradient-to-r from-blue-50/80 to-indigo-50/90 rounded-2xl p-3 border border-primary/20 mb-4 shadow-xs relative overflow-hidden">
-<div class="absolute -right-4 -bottom-4 text-primary/10 pointer-events-none">
+<div class="bg-gradient-to-r from-blue-50/90 to-indigo-50/95 rounded-2xl p-3 border border-primary/20 mb-4 shadow-xs relative overflow-hidden">
+<div class="absolute -right-3 -bottom-3 text-primary/10 pointer-events-none">
 <span class="material-symbols-outlined text-[80px]">neurology</span>
 </div>
 <div class="flex items-center gap-1.5 mb-1 text-primary">
 <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
-<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-primary">Chẩn đoán FixNow Vision AI</span>
+<span class="text-[11px] font-bold uppercase tracking-wider text-primary">CHẨN ĐOÁN FIXNOW VISION AI</span>
 </div>
-<p class="font-headline-sm text-label-lg font-bold text-on-surface mb-2">
-          Chập cầu dao tổng &amp; hỏng Aptomat LiOA 32A
-        </p>
-<div class="bg-white/90 rounded-xl p-2.5 border border-primary/15 flex items-center justify-between gap-2">
+<p class="text-sm font-bold text-on-surface mb-2">
+        Chập cầu dao tổng &amp; hỏng Aptomat LiOA 32A
+      </p>
+<div class="bg-white/95 rounded-xl p-2.5 border border-primary/15 flex items-center justify-between gap-2 shadow-xs">
 <div>
-<span class="font-label-sm text-[11px] text-slate-500 block">Khung giá AI tham chiếu:</span>
-<span class="font-headline-sm text-headline-sm font-extrabold text-primary">180.000đ - 300.000đ</span>
+<span class="text-[11px] text-slate-500 block font-medium">Khung giá AI tham chiếu:</span>
+<span class="text-lg font-extrabold text-primary">180.000đ - 300.000đ</span>
 </div>
 <div class="text-right">
-<span class="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full mb-0.5">
-              Tỷ lệ chốt: 92%
-            </span>
-<span class="block font-body-sm text-[10px] text-slate-500">Nếu báo giá trong khung</span>
+<span class="inline-block bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full mb-0.5">
+            Tỷ lệ chốt: 92%
+          </span>
+<span class="block text-[10px] text-slate-500">Nếu báo giá trong khung</span>
 </div>
 </div>
 </div>
 <!-- 5. Technician Bid & Quote Input Form -->
-<form class="space-y-3.5 mb-4" onsubmit="event.preventDefault();">
+<form class="space-y-3.5 mb-4" id="quote-form" onsubmit="event.preventDefault(); submitQuote();">
 <!-- Input Field 1: Giá đề xuất trọn gói -->
 <div>
 <div class="flex justify-between items-center mb-1">
-<label class="font-label-lg text-label-md font-bold text-on-surface flex items-center gap-1">
-              Giá đề xuất trọn gói (VNĐ) <span class="text-error">*</span>
+<label class="text-xs font-bold text-on-surface flex items-center gap-1" for="price-input">
+            Giá đề xuất trọn gói (VNĐ) <span class="text-error">*</span>
 </label>
-<span class="font-label-sm text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-0.5">
+<span class="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-0.5" id="price-status-tag">
 <span class="material-symbols-outlined text-[13px]">check_circle</span>
-              Chuẩn khung AI
-            </span>
+            Chuẩn khung AI
+          </span>
 </div>
-<div class="relative rounded-xl shadow-xs">
+<div class="relative rounded-2xl shadow-xs">
 <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center">
-<span class="text-slate-400 font-bold text-headline-sm">₫</span>
+<span class="text-slate-400 font-bold text-lg">₫</span>
 </div>
-<input class="w-full pl-9 pr-14 py-2.5 bg-white border-2 border-primary rounded-xl font-headline-md text-headline-md font-extrabold text-primary tracking-wide focus:outline-none focus:ring-3 focus:ring-primary/20" type="text" value="220.000"/>
+<input class="w-full pl-9 pr-14 py-2.5 bg-white border-2 border-primary rounded-xl text-xl font-extrabold text-primary tracking-wide focus:outline-none focus:ring-4 focus:ring-primary/20 transition-all" id="price-input" type="text" value="220.000"/>
 <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
-<span class="font-label-sm text-label-sm font-bold text-slate-400">VNĐ</span>
+<span class="text-xs font-bold text-slate-400">VNĐ</span>
+</div>
+</div>
+<!-- NEW: FixBot Price Advisor Speech Bubble Card -->
+<div class="mt-2.5 p-3 rounded-2xl bg-emerald-50/90 border border-emerald-300 transition-all flex items-start gap-2.5 shadow-xs relative" id="fixbot-advisor-bubble">
+<!-- 32px Crisp Inline SVG Avatar of Thợ Nhí FixBot -->
+<div class="w-8 h-8 flex-shrink-0 flex items-center justify-center">
+<svg class="w-8 h-8 drop-shadow-xs" fill="none" viewbox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+<!-- Helmet & light -->
+<circle cx="18" cy="4" fill="#FB6D00" r="1.5"></circle>
+<line stroke="#FB6D00" stroke-width="1.8" x1="18" x2="18" y1="4" y2="7"></line>
+<!-- Head -->
+<rect fill="#FFFFFF" height="17" rx="5" stroke="#00897B" stroke-width="1.5" width="22" x="7" y="7"></rect>
+<!-- Orange Cap -->
+<path d="M6 11C6 7.5 10 5.5 18 5.5C26 5.5 30 7.5 30 11H6Z" fill="#FB6D00"></path>
+<!-- Visor Screen -->
+<rect fill="#0B192C" height="8" rx="3.5" width="16" x="10" y="13"></rect>
+<!-- Cyan smiling eyes -->
+<path d="M12.5 17.5C13.5 16 15 16 16 17.5" fill="none" stroke="#22D3EE" stroke-linecap="round" stroke-width="1.6"></path>
+<path d="M20 17.5C21 16 22.5 16 23.5 17.5" fill="none" stroke="#22D3EE" stroke-linecap="round" stroke-width="1.6"></path>
+<!-- Robot Suit -->
+<path d="M9 25C9 23.5 12 23 18 23C24 23 27 23.5 27 25V32H9V25Z" fill="#00378D"></path>
+<!-- FixBot tie/tool -->
+<rect fill="#00897B" height="4.5" rx="1" width="3" x="16.5" y="24"></rect>
+</svg>
+</div>
+<!-- Bubble Content -->
+<div class="flex-1">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs" id="fixbot-badge">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+                FixBot: Giá chuẩn khung AI - Tỷ lệ chốt 92%!
+              </span>
+</div>
+<p class="text-xs text-slate-700 leading-relaxed font-normal" id="fixbot-hint">
+              Mức giá nằm trọn trong khung đề xuất AI (180k - 300k), tối ưu tỷ lệ nhận đơn tức thì.
+            </p>
 </div>
 </div>
 </div>
 <!-- Input Field 2: Thời gian có mặt tại nhà khách -->
 <div>
-<label class="font-label-lg text-label-md font-bold text-on-surface block mb-1.5">
-            Thời gian cam kết có mặt tại nhà khách
-          </label>
-<div class="grid grid-cols-3 gap-2">
+<label class="text-xs font-bold text-on-surface block mb-1.5">
+          Thời gian cam kết có mặt tại nhà khách
+        </label>
+<div class="grid grid-cols-3 gap-2" id="eta-chips">
 <!-- Chip 1: Selected (10 phút) -->
-<button class="py-2 px-3 rounded-full bg-primary text-white border border-primary font-label-md text-label-md font-bold flex items-center justify-center gap-1 shadow-sm active:scale-[0.98]" type="button">
-<span class="material-symbols-outlined text-[16px]">check</span>
-              10 phút
-            </button>
+<button class="eta-btn py-2 px-3 rounded-full bg-primary text-white border border-primary text-xs font-bold flex items-center justify-center gap-1 shadow-sm active:scale-95 transition-all" data-minutes="10" type="button">
+<span class="material-symbols-outlined text-[15px] check-icon">check</span>
+            10 phút
+          </button>
 <!-- Chip 2: 15 phút -->
-<button class="py-2 px-3 rounded-full bg-white text-on-surface-variant border border-slate-300 font-label-md text-label-md font-semibold flex items-center justify-center hover:bg-slate-50 active:scale-[0.98]" type="button">
-              15 phút
-            </button>
+<button class="eta-btn py-2 px-3 rounded-full bg-white text-on-surface-variant border border-slate-300 text-xs font-semibold flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all" data-minutes="15" type="button">
+<span class="material-symbols-outlined text-[15px] check-icon hidden">check</span>
+            15 phút
+          </button>
 <!-- Chip 3: 25 phút -->
-<button class="py-2 px-3 rounded-full bg-white text-on-surface-variant border border-slate-300 font-label-md text-label-md font-semibold flex items-center justify-center hover:bg-slate-50 active:scale-[0.98]" type="button">
-              25 phút
-            </button>
+<button class="eta-btn py-2 px-3 rounded-full bg-white text-on-surface-variant border border-slate-300 text-xs font-semibold flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all" data-minutes="25" type="button">
+<span class="material-symbols-outlined text-[15px] check-icon hidden">check</span>
+            25 phút
+          </button>
 </div>
 </div>
 <!-- Input Field 3: Ghi chú vật tư & cam kết -->
 <div>
-<label class="font-label-lg text-label-md font-bold text-on-surface block mb-1">
-            Ghi chú vật tư thay thế &amp; cam kết tay nghề
-          </label>
+<label class="text-xs font-bold text-on-surface block mb-1">
+          Ghi chú vật tư thay thế &amp; cam kết tay nghề
+        </label>
 <div class="relative">
-<textarea class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-body-md text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none leading-relaxed" rows="2">Đã bao gồm công kiểm tra + thay mới Aptomat LiOA 32A chính hãng, bảo hành 6 tháng bằng tem điện tử.</textarea>
+<textarea class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none leading-relaxed" rows="2">Đã bao gồm công kiểm tra + thay mới Aptomat LiOA 32A chính hãng, bảo hành 6 tháng bằng tem điện tử.</textarea>
 </div>
 </div>
 <!-- Action CTAs -->
 <div class="pt-1 space-y-2">
 <!-- Primary CTA Button (Gửi báo giá có countdown) -->
-<button class="w-full min-h-[52px] bg-secondary-container hover:bg-secondary text-white font-headline-sm text-body-lg font-bold rounded-xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all" type="submit">
-<span class="material-symbols-outlined text-[22px]">send</span>
+<button class="w-full min-h-[52px] bg-secondary-container hover:bg-orange-600 text-white text-sm font-bold rounded-2xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 active:scale-98 transition-all" id="btn-submit" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
 <span>GỬI BÁO GIÁ CHO KHÁCH</span>
-<span class="bg-black/20 text-white font-mono text-label-sm font-bold px-2 py-0.5 rounded ml-1 animate-pulse">
-              Còn 04:15
-            </span>
+<span class="bg-black/20 text-white font-mono text-xs font-bold px-2 py-0.5 rounded-lg ml-1 animate-pulse" id="countdown-timer">
+            Còn 04:15
+          </span>
 </button>
 <!-- Secondary Button (Bỏ qua đơn này) -->
-<button class="w-full py-2.5 bg-transparent text-slate-500 font-label-lg text-label-md font-semibold rounded-xl hover:bg-slate-100 active:scale-[0.98] transition-all flex items-center justify-center gap-1 border border-slate-200" type="button">
-<span class="material-symbols-outlined text-[18px]">close</span>
-            Bỏ qua đơn này để quét yêu cầu khác
-          </button>
+<button class="w-full py-2.5 bg-transparent text-slate-500 text-xs font-semibold rounded-xl hover:bg-slate-100 active:scale-98 transition-all flex items-center justify-center gap-1 border border-slate-200" id="btn-dismiss" onclick="dismissJob();" type="button">
+<span class="material-symbols-outlined text-[17px]">close</span>
+          Bỏ qua đơn này để quét yêu cầu khác
+        </button>
 </div>
 </form>
 <!-- Bottom Tip & FixNow Guarantee Bar -->
-<div class="bg-surface-container-low rounded-xl px-3 py-2.5 border border-slate-200/70 flex items-center gap-2 text-slate-700">
-<span class="material-symbols-outlined text-primary text-[20px] flex-shrink-0" style="font-variation-settings: 'FILL' 1;">verified_user</span>
-<p class="font-body-sm text-[11px] leading-tight text-slate-600">
+<div class="bg-surface-container-low rounded-2xl px-3 py-2.5 border border-slate-200/70 flex items-center gap-2.5 text-slate-700">
+<span class="material-symbols-outlined text-tertiary text-[22px] flex-shrink-0" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<p class="text-[11px] leading-tight text-slate-600">
 <strong class="text-on-surface font-semibold">Bảo lãnh FixNow:</strong> Khách thanh toán tạm giữ vào hệ thống. Tiền tự động về ví thợ ngay sau khi chủ nhà nghiệm thu.
-        </p>
+      </p>
 </div>
 </div>
-<!-- Persistent Bottom Bar Navigation (Semantic Blueprint mapped for FixNow Android) -->
-<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter py-space-xs bg-surface-container-lowest shadow-lg max-w-[440px] left-1/2 -translate-x-1/2">
-<!-- Item 1: Trang chủ / Radar (Active intent for Dispatch & Job Quoting Screen) -->
-<a class="flex flex-col items-center justify-center bg-primary-fixed text-on-primary-fixed rounded-full px-4 py-1.5 transition-all" href="#radar">
+<!-- Persistent Bottom Bar Navigation -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter py-2 bg-surface-container-lowest border-t border-slate-100 shadow-xl max-w-[440px] left-1/2 -translate-x-1/2">
+<!-- Item 1: Trang chủ / Radar (Active) -->
+<a class="flex flex-col items-center justify-center bg-primary-fixed text-on-primary-fixed rounded-full px-4 py-1.5 transition-all shadow-xs" href="#radar">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">radar</span>
-<span class="font-label-sm text-[11px] font-bold mt-0.5">Trang chủ</span>
+<span class="text-[11px] font-bold mt-0.5">Trang chủ</span>
 </a>
 <!-- Item 2: Đơn của tôi -->
 <a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:text-on-surface transition-all" href="#orders">
 <span class="material-symbols-outlined text-[20px]">assignment</span>
-<span class="font-label-sm text-[11px] mt-0.5">Đơn của tôi</span>
+<span class="text-[11px] mt-0.5">Đơn của tôi</span>
 </a>
 <!-- Item 3: Bảo hành -->
 <a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:text-on-surface transition-all" href="#warranty">
 <span class="material-symbols-outlined text-[20px]">verified_user</span>
-<span class="font-label-sm text-[11px] mt-0.5">Bảo hành</span>
+<span class="text-[11px] mt-0.5">Bảo hành</span>
 </a>
 <!-- Item 4: Tài khoản -->
 <a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:text-on-surface transition-all" href="#account">
 <span class="material-symbols-outlined text-[20px]">person</span>
-<span class="font-label-sm text-[11px] mt-0.5">Tài khoản</span>
+<span class="text-[11px] mt-0.5">Tài khoản</span>
 </a>
 </nav>
 </main>
+<!-- Interactive Real-Time JavaScript -->
+<script>
+  // 1. Dynamic FixBot Price Advisor Engine
+  const priceInput = document.getElementById('price-input');
+  const bubble = document.getElementById('fixbot-advisor-bubble');
+  const badge = document.getElementById('fixbot-badge');
+  const hint = document.getElementById('fixbot-hint');
+  const priceStatusTag = document.getElementById('price-status-tag');
+
+  function parseVND(str) {
+    if (!str) return 0;
+    // Strip non-digits
+    const clean = str.replace(/[^\d]/g, '');
+    return parseInt(clean, 10) || 0;
+  }
+
+  function formatVND(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function evaluatePrice() {
+    const rawVal = priceInput.value;
+    const val = parseVND(rawVal);
+
+    if (val <= 300000) {
+      // Optimal Green/Teal state
+      bubble.className = "mt-2.5 p-3 rounded-2xl bg-emerald-50/90 border border-emerald-300 transition-all flex items-start gap-2.5 shadow-xs relative";
+      badge.className = "inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs";
+      badge.innerHTML = '<span class="material-symbols-outlined text-[13px]">check_circle</span> FixBot: Giá chuẩn khung AI - Tỷ lệ chốt 92%!';
+      hint.innerText = "Mức giá nằm trọn trong khung đề xuất AI (180k - 300k), tối ưu tỷ lệ nhận đơn tức thì.";
+      
+      priceStatusTag.className = "text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-0.5";
+      priceStatusTag.innerHTML = '<span class="material-symbols-outlined text-[13px]">check_circle</span> Chuẩn khung AI';
+      priceInput.classList.remove('border-amber-500', 'border-rose-600');
+      priceInput.classList.add('border-primary');
+    } else if (val <= 390000) {
+      // Warning Amber state
+      bubble.className = "mt-2.5 p-3 rounded-2xl bg-amber-50/95 border border-amber-300 transition-all flex items-start gap-2.5 shadow-xs relative";
+      badge.className = "inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-600 text-white shadow-xs";
+      badge.innerHTML = '<span class="material-symbols-outlined text-[13px]">warning</span> FixBot: Cao hơn đề xuất - Tỷ lệ chốt ~60%';
+      hint.innerText = "Giá đang cao hơn mức khuyến nghị nhẹ. Khách hàng có thể cân nhắc các thợ khác.";
+      
+      priceStatusTag.className = "text-[11px] text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200 flex items-center gap-0.5";
+      priceStatusTag.innerHTML = '<span class="material-symbols-outlined text-[13px]">info</span> Hơi cao hơn AI';
+      priceInput.classList.remove('border-primary', 'border-rose-600');
+      priceInput.classList.add('border-amber-500');
+    } else {
+      // Danger Red state
+      bubble.className = "mt-2.5 p-3 rounded-2xl bg-rose-50/95 border border-rose-300 transition-all flex items-start gap-2.5 shadow-xs relative";
+      badge.className = "inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-xs";
+      badge.innerHTML = '<span class="material-symbols-outlined text-[13px]">error</span> FixBot Cảnh báo: Vượt trần AI - Tỷ lệ chốt <20%';
+      hint.innerText = "Mức giá vượt trần 300.000đ, hệ thống sẽ cảnh báo giá cao tới khách hàng!";
+      
+      priceStatusTag.className = "text-[11px] text-rose-700 font-semibold bg-rose-50 px-2 py-0.5 rounded border border-rose-200 flex items-center gap-0.5";
+      priceStatusTag.innerHTML = '<span class="material-symbols-outlined text-[13px]">warning</span> Vượt trần AI';
+      priceInput.classList.remove('border-primary', 'border-amber-500');
+      priceInput.classList.add('border-rose-600');
+    }
+  }
+
+  priceInput.addEventListener('input', (e) => {
+    // Preserve formatting on typing
+    const num = parseVND(e.target.value);
+    if (num > 0) {
+      const pos = e.target.selectionStart;
+      e.target.value = formatVND(num);
+    }
+    evaluatePrice();
+  });
+
+  // 2. ETA Chips Selection Toggle
+  const etaButtons = document.querySelectorAll('.eta-btn');
+  etaButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      etaButtons.forEach(b => {
+        b.className = "eta-btn py-2 px-3 rounded-full bg-white text-on-surface-variant border border-slate-300 text-xs font-semibold flex items-center justify-center hover:bg-slate-50 active:scale-95 transition-all";
+        const icon = b.querySelector('.check-icon');
+        if (icon) icon.classList.add('hidden');
+      });
+      btn.className = "eta-btn py-2 px-3 rounded-full bg-primary text-white border border-primary text-xs font-bold flex items-center justify-center gap-1 shadow-sm active:scale-95 transition-all";
+      const icon = btn.querySelector('.check-icon');
+      if (icon) icon.classList.remove('hidden');
+    });
+  });
+
+  // 3. Countdown Simulation
+  let totalSeconds = 255; // 04:15
+  const countdownEl = document.getElementById('countdown-timer');
+  setInterval(() => {
+    if (totalSeconds > 0) {
+      totalSeconds--;
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      countdownEl.innerText = `Còn ${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    } else {
+      countdownEl.innerText = 'Hết hạn nhận';
+    }
+  }, 1000);
+
+  // 4. Quick Dismiss / Submit feedback
+  function dismissJob() {
+    const card = document.getElementById('job-card');
+    card.style.opacity = '0.3';
+    card.style.pointerEvents = 'none';
+    const alertBox = document.createElement('div');
+    alertBox.className = "fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 animate-bounce";
+    alertBox.innerHTML = '<span class="material-symbols-outlined text-amber-400 text-sm">refresh</span> Đang quét đơn khẩn cấp mới trong bán kính 5km...';
+    document.body.appendChild(alertBox);
+    setTimeout(() => {
+      alertBox.remove();
+      card.style.opacity = '1';
+      card.style.pointerEvents = 'auto';
+    }, 2500);
+  }
+
+  function submitQuote() {
+    const btn = document.getElementById('btn-submit');
+    const oldHtml = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span> <span>ĐANG GỬI BÁO GIÁ...</span>';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.className = "w-full min-h-[52px] bg-emerald-600 text-white text-sm font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all";
+      btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span> <span>ĐÃ GỬI BÁO GIÁ THÀNH CÔNG!</span>';
+    }, 1200);
+  }
+</script>
 </body></html>

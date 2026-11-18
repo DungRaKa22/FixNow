@@ -4,12 +4,11 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>FixNow Vietnam - Đăng nhập &amp; Đăng ký</title>
-<!-- Plus Jakarta Sans Fonts -->
+<!-- Be Vietnam Pro Font -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&amp;display=swap" rel="stylesheet"/>
 <!-- Material Symbols Outlined -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Tailwind CSS v3 -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -25,24 +24,25 @@
             "on-error": "#ffffff",
             "on-primary-fixed": "#001848",
             "surface-container-high": "#dee8ff",
-            "on-primary-fixed-variant": "#0040a1",
-            "on-primary-container": "#b6c8ff",
+            "on-primary-fixed-variant": "#154197",
+            "on-primary-container": "#83a5ff",
             "surface": "#f9f9ff",
             "on-tertiary": "#ffffff",
             "primary-fixed": "#dae2ff",
             "primary-fixed-dim": "#b2c5ff",
             "on-tertiary-fixed-variant": "#005048",
             "error": "#ba1a1a",
-            "secondary": "#9e4200",
-            "tertiary": "#00453e",
+            "secondary": "#9f4200",
+            "tertiary": "#00453d",
+            "tertiary-accent": "#00897B",
             "on-tertiary-fixed": "#00201c",
             "surface-bright": "#f9f9ff",
             "secondary-fixed": "#ffdbcb",
             "secondary-fixed-dim": "#ffb691",
-            "outline": "#737785",
+            "outline": "#747783",
             "surface-container-low": "#f0f3ff",
             "tertiary-fixed-dim": "#70d8c8",
-            "tertiary-container": "#005f55",
+            "tertiary-container": "#00453d",
             "on-secondary-fixed": "#341100",
             "surface-variant": "#d8e3fb",
             "surface-dim": "#cfdaf2",
@@ -52,20 +52,20 @@
             "inverse-primary": "#b2c5ff",
             "tertiary-fixed": "#8df5e4",
             "on-secondary-fixed-variant": "#793100",
-            "on-surface-variant": "#434653",
+            "on-surface-variant": "#434652",
             "on-primary": "#ffffff",
             "on-error-container": "#93000a",
-            "on-secondary-container": "#562100",
+            "on-secondary-container": "#592200",
             "surface-container": "#e7eeff",
-            "on-tertiary-container": "#72daca",
-            "outline-variant": "#c3c6d5",
+            "on-tertiary-container": "#4eb8a9",
+            "outline-variant": "#c4c6d4",
             "on-surface": "#111c2d",
             "surface-container-highest": "#d8e3fb",
             "inverse-on-surface": "#ecf1ff",
             "error-container": "#ffdad6",
             "background": "#f9f9ff",
-            "primary-container": "#0a4dba",
-            "surface-tint": "#2058c5"
+            "primary-container": "#002360",
+            "surface-tint": "#355ab0"
           },
           "borderRadius": {
             "DEFAULT": "0.25rem",
@@ -86,17 +86,18 @@
             "space-xl": "2rem"
           },
           "fontFamily": {
-            "headline-sm": ["Plus Jakarta Sans"],
-            "label-lg": ["Plus Jakarta Sans"],
-            "display-lg": ["Plus Jakarta Sans"],
-            "body-lg": ["Plus Jakarta Sans"],
-            "label-sm": ["Plus Jakarta Sans"],
-            "label-md": ["Plus Jakarta Sans"],
-            "headline-lg-mobile": ["Plus Jakarta Sans"],
-            "body-sm": ["Plus Jakarta Sans"],
-            "headline-lg": ["Plus Jakarta Sans"],
-            "body-md": ["Plus Jakarta Sans"],
-            "headline-md": ["Plus Jakarta Sans"]
+            "sans": ["Be Vietnam Pro", "sans-serif"],
+            "headline-sm": ["Be Vietnam Pro", "sans-serif"],
+            "label-lg": ["Be Vietnam Pro", "sans-serif"],
+            "display-lg": ["Be Vietnam Pro", "sans-serif"],
+            "body-lg": ["Be Vietnam Pro", "sans-serif"],
+            "label-sm": ["Be Vietnam Pro", "sans-serif"],
+            "label-md": ["Be Vietnam Pro", "sans-serif"],
+            "headline-lg-mobile": ["Be Vietnam Pro", "sans-serif"],
+            "body-sm": ["Be Vietnam Pro", "sans-serif"],
+            "headline-lg": ["Be Vietnam Pro", "sans-serif"],
+            "body-md": ["Be Vietnam Pro", "sans-serif"],
+            "headline-md": ["Be Vietnam Pro", "sans-serif"]
           },
           "fontSize": {
             "headline-sm": ["18px", {"lineHeight": "26px", "fontWeight": "600"}],
@@ -116,6 +117,10 @@
     }
   </script>
 <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      min-height: max(884px, 100dvh);
+    }
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
       display: inline-block;
@@ -129,13 +134,21 @@
     .role-section-transition {
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
-  </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
+    /* Speech bubble tail */
+    .speech-pointer-top::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 28px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 8px solid #F0F3FF;
+      filter: drop-shadow(0 -1px 0 #C4C6D4);
     }
   </style>
-  </head>
+</head>
 <body class="bg-background text-on-surface min-h-screen antialiased flex flex-col justify-between selection:bg-primary-fixed selection:text-primary">
 <!-- Ambient Glow Background -->
 <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
@@ -144,26 +157,105 @@
 </div>
 <!-- Primary Centered Wrapper -->
 <main class="relative z-10 w-full max-w-md mx-auto px-margin py-space-lg flex-1 flex flex-col justify-center">
-<!-- Top Brand & Logo Anchor -->
-<header class="text-center mb-space-lg">
-<div class="inline-flex items-center justify-center p-space-sm bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 mb-space-sm">
+<!-- Top Brand & Mascot Identity Anchor -->
+<header class="text-center mb-space-md">
+<div class="inline-flex items-center justify-center p-2.5 bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/40 mb-2 relative">
+<!-- FixNow Logo Badge -->
 <div class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-md">
 <span class="material-symbols-outlined text-3xl font-bold" data-icon="build">build</span>
 </div>
-<div class="ml-space-sm text-left pr-space-xs">
+<div class="ml-2.5 text-left pr-2">
 <div class="flex items-center gap-1">
 <span class="font-headline-lg-mobile text-headline-lg-mobile font-extrabold text-primary tracking-tight">FixNow</span>
-<span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary font-label-sm text-label-sm">VN</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary font-label-sm text-label-sm font-bold">VN</span>
 </div>
-<p class="font-label-sm text-label-sm text-outline font-medium tracking-wide">VIỆT NAM</p>
+<p class="font-label-sm text-label-sm text-outline font-semibold tracking-wider">VIỆT NAM</p>
+</div>
+<!-- Mascot Separator Divider -->
+<div class="h-10 w-[1px] bg-outline-variant/60 mx-1"></div>
+<!-- Thợ Nhí FixBot Mascot SVG Illustration -->
+<div class="relative pl-1 pr-1 flex items-center justify-center group" title="Thợ Nhí FixBot - Trợ lý AI FixNow">
+<svg class="w-14 h-14 overflow-visible drop-shadow-sm transition-transform duration-300 group-hover:scale-105" fill="none" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<!-- Glowing radar pulse rings -->
+<circle class="animate-pulse" cx="50" cy="8" opacity="0.7" r="6" stroke="#38BDF8" stroke-dasharray="2 2" stroke-width="1.5"></circle>
+<circle cx="50" cy="8" fill="#38BDF8" r="3"></circle>
+<line stroke="#747783" stroke-linecap="round" stroke-width="2.5" x1="50" x2="50" y1="8" y2="18"></line>
+<!-- Robot Body & Tech Suit (#00378D & White) -->
+<rect fill="#00378D" height="30" rx="10" width="40" x="30" y="58"></rect>
+<rect fill="#F0F3FF" height="18" rx="6" width="28" x="36" y="60"></rect>
+<!-- Silver Utility Belt -->
+<rect fill="#C4C6D4" height="5" width="40" x="30" y="77"></rect>
+<circle cx="50" cy="79.5" fill="#FB6D00" r="3"></circle>
+<!-- Feet -->
+<ellipse cx="40" cy="90" fill="#0B192C" rx="7" ry="3.5"></ellipse>
+<ellipse cx="60" cy="90" fill="#0B192C" rx="7" ry="3.5"></ellipse>
+<!-- Robot Head Base -->
+<rect fill="#FFFFFF" height="34" rx="14" stroke="#D8E3FB" stroke-width="2" width="50" x="25" y="24"></rect>
+<!-- Orange Hard Hat (#FB6D00) -->
+<path d="M22 28 C22 17, 34 16, 50 16 C66 16, 78 17, 78 28 Z" fill="#FB6D00"></path>
+<path d="M19 28 C19 26, 81 26, 81 28 C81 30, 19 30, 19 28 Z" fill="#E65100"></path>
+<!-- Hat Lightning Bolt Badge -->
+<polygon fill="#FFE500" points="50,18 47,23 51,23 49,27 54,22 50.5,22"></polygon>
+<!-- Dark Visor (#0B192C) -->
+<rect fill="#0B192C" height="19" rx="8" width="42" x="29" y="31"></rect>
+<!-- Friendly Sky-Blue LED Smiling / Winking Eyes (^‿^) -->
+<!-- Left Eye: Cheerful Arch ^ -->
+<path d="M37 40 Q41 35 45 40" fill="none" stroke="#38BDF8" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Right Eye: Joyful Smile Arch ^ -->
+<path d="M55 40 Q59 35 63 40" fill="none" stroke="#38BDF8" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Subtle mouth smile glow -->
+<path d="M47 45 Q50 48 53 45" fill="none" stroke="#38BDF8" stroke-linecap="round" stroke-width="1.8"></path>
+<!-- Left Arm (Resting on hip) -->
+<path d="M28 62 C23 66, 21 72, 26 76" fill="none" stroke="#00378D" stroke-linecap="round" stroke-width="5"></path>
+<circle cx="27" cy="76" fill="#C4C6D4" r="3.5"></circle>
+<!-- Cheerful Right Arm Waving holding Metallic Silver Wrench -->
+<!-- Arm -->
+<path d="M71 62 C78 57, 83 48, 83 40" fill="none" stroke="#00378D" stroke-linecap="round" stroke-width="5"></path>
+<circle cx="83" cy="39" fill="#C4C6D4" r="4"></circle>
+<!-- Silver Wrench -->
+<g transform="translate(80, 24) rotate(25)">
+<rect fill="#C4C6D4" height="18" rx="2" stroke="#747783" stroke-width="0.8" width="4.5" x="-2" y="4"></rect>
+<!-- Wrench head -->
+<path d="M-5 4 C-5 0, 5 0, 5 4 L3 7 L-3 7 Z" fill="#E2E8F0" stroke="#747783" stroke-width="0.8"></path>
+<circle cx="0" cy="3" fill="#0B192C" r="2"></circle>
+</g>
+</svg>
+<span class="absolute -bottom-1 -right-0.5 w-3 h-3 bg-tertiary-accent rounded-full border-2 border-surface-container-lowest" title="Sẵn sàng hỗ trợ"></span>
 </div>
 </div>
 <p class="font-label-md text-label-md text-primary font-semibold tracking-wide flex items-center justify-center gap-1.5">
 <span>Sửa chữa nhanh chóng</span>
-<span class="w-1 h-1 rounded-full bg-secondary-container"></span>
-<span>Báo giá minh bạch</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="text-tertiary-accent font-bold">Báo giá minh bạch</span>
 </p>
 </header>
+<!-- Thợ Nhí FixBot Speech Bubble -->
+<div class="speech-pointer-top bg-surface-container-low border border-[#D0E1FD] rounded-2xl p-3 shadow-xs mb-space-md relative flex items-start gap-2.5 transition-all duration-200" id="fixbot-speech-container">
+<!-- 28px Mini FixBot Avatar -->
+<div class="shrink-0 w-8 h-8 rounded-full bg-white border border-[#D0E1FD] flex items-center justify-center shadow-xs overflow-hidden">
+<svg class="w-7 h-7" fill="none" viewbox="0 0 100 100">
+<!-- Hat -->
+<path d="M22 34 C22 20, 34 18, 50 18 C66 18, 78 20, 78 34 Z" fill="#FB6D00"></path>
+<polygon fill="#FFE500" points="50,22 47,26 51,26 49,30 54,25 50.5,25"></polygon>
+<!-- Head Base -->
+<rect fill="#FFFFFF" height="34" rx="12" width="50" x="25" y="32"></rect>
+<!-- Visor -->
+<rect fill="#0B192C" height="20" rx="8" width="42" x="29" y="38"></rect>
+<!-- Eyes -->
+<path d="M37 48 Q41 43 45 48" stroke="#38BDF8" stroke-linecap="round" stroke-width="3"></path>
+<path d="M55 48 Q59 43 63 48" stroke="#38BDF8" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+</div>
+<div class="flex-1 min-w-0 pt-0.5">
+<div class="flex items-center gap-1.5 mb-0.5">
+<span class="font-label-sm text-[11px] font-bold text-primary uppercase tracking-wider">FixBot Trợ lý AI</span>
+<span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug" id="fixbot-speech">
+      Chào bạn! FixBot giúp bạn tìm thợ uy tín hoặc bắt đầu nhận việc quanh 5km — hãy chọn vai trò bên dưới nhé!
+    </p>
+</div>
+</div>
 <!-- M3 Expressive Segmented Tab Control (Đăng nhập / Đăng ký mới) -->
 <div class="p-1 bg-surface-container rounded-full flex relative mb-space-lg shadow-inner">
 <button class="flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-bold transition-all duration-200 text-on-primary bg-primary shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.98]" id="tab-login" onclick="setAuthMode('login')">
@@ -179,20 +271,20 @@
 <div class="bg-surface-container-lowest rounded-3xl p-gutter shadow-sm border border-outline-variant/30 backdrop-blur-sm">
 <!-- Role Selector Header -->
 <div class="mb-space-md">
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1">Bước 1: Chọn vai trò của bạn</label>
-<p class="font-headline-sm text-headline-sm text-on-surface">Bạn sử dụng FixNow với tư cách nào?</p>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Bước 1: Chọn vai trò của bạn</label>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold">Bạn sử dụng FixNow với tư cách nào?</p>
 </div>
 <!-- 3 Role Selector Interactive Cards -->
 <div class="grid grid-cols-1 gap-2.5 mb-space-lg" id="role-cards-container">
 <!-- Role 1: Khách hàng (Default Active) -->
-<div class="cursor-pointer border-2 border-primary bg-primary-fixed/20 p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]" id="role-khach-hang" onclick="selectRole('khach-hang')">
+<div class="cursor-pointer border-2 border-primary bg-primary/5 p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]" id="role-khach-hang" onclick="selectRole('khach-hang')">
 <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
 <span class="material-symbols-outlined material-symbols-fill" data-icon="home">home</span>
 </div>
 <div class="flex-1 min-w-0 pr-6">
 <div class="flex items-center gap-2">
 <span class="font-label-lg text-label-lg font-bold text-primary">Khách hàng</span>
-<span class="bg-primary/10 text-primary font-label-sm text-label-sm px-1.5 py-0.2 rounded-full">Cá nhân &amp; Hộ GĐ</span>
+<span class="bg-primary/10 text-primary font-label-sm text-label-sm px-1.5 py-0.2 rounded-full font-semibold">Cá nhân &amp; Hộ GĐ</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-1">Cần tìm thợ sửa chữa tức thì, bảo hành minh bạch</p>
 </div>
@@ -208,7 +300,7 @@
 <div class="flex-1 min-w-0 pr-6">
 <div class="flex items-center gap-2">
 <span class="font-label-lg text-label-lg font-bold text-on-surface">Chủ nhà trọ</span>
-<span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-1.5 py-0.2 rounded-full">Căn hộ &amp; Trọ</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-1.5 py-0.2 rounded-full font-semibold">Căn hộ &amp; Trọ</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-1">Quản lý nhiều phòng trọ, hóa đơn bảo trì định kỳ</p>
 </div>
@@ -218,7 +310,7 @@
 </div>
 <!-- Role 3: Thợ sửa chữa -->
 <div class="cursor-pointer border border-outline-variant/60 hover:border-outline bg-surface-container-lowest p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]" id="role-tho" onclick="selectRole('tho')">
-<div class="w-10 h-10 rounded-xl bg-surface-container-high text-secondary flex items-center justify-center shrink-0">
+<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined" data-icon="handyman">handyman</span>
 </div>
 <div class="flex-1 min-w-0 pr-6">
@@ -236,11 +328,11 @@
 <!-- Credentials & Dynamic Role-specific Form -->
 <form class="space-y-space-md" onsubmit="event.preventDefault();">
 <div>
-<label class="block font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1">Bước 2: Thông tin xác thực</label>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 font-bold">Bước 2: Thông tin xác thực</label>
 </div>
 <!-- Phone or Email input -->
 <div class="space-y-1">
-<label class="block font-label-md text-label-md font-semibold text-on-surface" for="input-account">Số điện thoại hoặc Email</label>
+<label class="block font-label-md text-label-md font-semibold text-on-surface" for="input-account" id="label-account">Số điện thoại hoặc Email</label>
 <div class="relative">
 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
 <span class="material-symbols-outlined text-lg" data-icon="call">call</span>
@@ -252,7 +344,7 @@
 <div class="space-y-1">
 <div class="flex justify-between items-center">
 <label class="font-label-md text-label-md font-semibold text-on-surface" for="input-password">Mật khẩu</label>
-<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Quên mật khẩu?</a>
+<a class="font-label-sm text-label-sm text-primary font-semibold hover:underline" href="#">Quên mật khẩu?</a>
 </div>
 <div class="relative">
 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
@@ -331,8 +423,8 @@
 </button>
 </div>
 <!-- SafePay & Artisan Guarantee Shield Notification -->
-<div class="mt-2 p-2.5 bg-tertiary-container/10 border border-tertiary/20 rounded-xl flex items-center gap-2">
-<span class="material-symbols-outlined text-tertiary material-symbols-fill text-lg shrink-0" data-icon="shield_with_heart">shield_with_heart</span>
+<div class="mt-2 p-2.5 bg-tertiary-accent/10 border border-tertiary-accent/30 rounded-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-accent material-symbols-fill text-lg shrink-0" data-icon="shield_with_heart">shield_with_heart</span>
 <p class="font-body-sm text-body-sm text-tertiary font-medium">
               Đối tác thợ được bảo lãnh nghề &amp; cấp tài khoản ký quỹ <strong>SafePay</strong> nhận tiền ngay sau khi khách nghiệm thu.
             </p>
@@ -374,7 +466,7 @@
 </div>
 <!-- Legal Terms & Footer Shield -->
 <footer class="mt-space-md text-center">
-<div class="flex items-center justify-center gap-1.5 text-tertiary mb-1">
+<div class="flex items-center justify-center gap-1.5 text-tertiary-accent mb-1">
 <span class="material-symbols-outlined text-sm material-symbols-fill" data-icon="verified_user">verified_user</span>
 <span class="font-label-sm text-label-sm font-semibold tracking-wide">Hệ thống bảo vệ dữ liệu khách hàng 256-bit SSL</span>
 </div>
@@ -389,6 +481,12 @@
 <script>
     let currentAuthMode = 'login';
     let currentRole = 'khach-hang';
+
+    const speechMessages = {
+      'khach-hang': "FixBot sẵn sàng quét thợ giỏi quanh 5km và bảo lãnh giá chuẩn AI cho gia đình bạn!",
+      'chu-tro': "FixBot hỗ trợ quản lý danh mục phòng trọ, hóa đơn bảo trì định kỳ và xuất VAT tức thì!",
+      'tho': "Chào mừng đồng đội Pro! Bật radar để nhận đơn sửa chữa gần nhất và rút tiền ví an toàn!"
+    };
 
     function setAuthMode(mode) {
       currentAuthMode = mode;
@@ -406,7 +504,7 @@
         submitIcon.textContent = "login";
         btnSubmit.className = "w-full min-h-[52px] bg-primary text-on-primary rounded-2xl font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.98] transition-all duration-200 mt-space-md";
       } else {
-        tabRegister.className = "flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-bold transition-all duration-200 text-on-primary bg-secondary-container shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.98]";
+        tabRegister.className = "flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-bold transition-all duration-200 text-on-secondary bg-secondary-container shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.98]";
         tabLogin.className = "flex-1 py-2.5 rounded-full font-label-lg text-label-lg font-semibold transition-all duration-200 text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 active:scale-[0.98]";
         
         submitText.textContent = "Tạo tài khoản FixNow";
@@ -422,17 +520,30 @@
       roles.forEach(r => {
         const card = document.getElementById('role-' + r);
         const radio = document.getElementById('radio-' + r);
+        const titleSpan = card.querySelector('.font-label-lg');
         
         if (r === role) {
-          card.className = "cursor-pointer border-2 border-primary bg-primary-fixed/20 p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]";
+          card.className = "cursor-pointer border-2 border-primary bg-primary/5 p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]";
           radio.textContent = "check_circle";
           radio.className = "material-symbols-outlined text-primary text-xl material-symbols-fill";
+          if (titleSpan) {
+            titleSpan.className = "font-label-lg text-label-lg font-bold text-primary";
+          }
         } else {
           card.className = "cursor-pointer border border-outline-variant/60 hover:border-outline bg-surface-container-lowest p-space-sm rounded-2xl transition-all duration-200 relative flex items-start gap-space-sm active:scale-[0.99]";
           radio.textContent = "radio_button_unchecked";
           radio.className = "material-symbols-outlined text-outline-variant text-xl";
+          if (titleSpan) {
+            titleSpan.className = "font-label-lg text-label-lg font-bold text-on-surface";
+          }
         }
       });
+
+      // Update FixBot speech dynamically
+      const speechEl = document.getElementById('fixbot-speech');
+      if (speechEl && speechMessages[role]) {
+        speechEl.textContent = speechMessages[role];
+      }
 
       // Role conditional sections
       const secChuTro = document.getElementById('section-chu-tro');
