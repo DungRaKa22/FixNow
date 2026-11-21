@@ -25,7 +25,9 @@ Toàn bộ công nghệ trong FixNow được lựa chọn để vận hành ho�
 | **Đa phương tiện** | Cloudinary Android SDK + Glide + Media3 | `cloudinary-android:2.8.0`, `glide:4.16.0`, `media3-exoplayer:1.4.1` | Nén JPEG/Base64, upload ảnh unsigned lên đám mây & hiển thị ảnh |
 | **Lưu trữ Offline** | AndroidX Room Database | `room-runtime:2.6.1` + `room-compiler:2.6.1` | Lưu cache phiếu bảo hành điện tử tra cứu khi mất kết nối mạng |
 | **Định vị ngầm** | Android Foreground Service | `foregroundServiceType="location"` | Cập nhật tọa độ thợ mỗi $\ge 15\text{ m}$ / $10\text{ giây}$ khi đang trên đường tới khách |
-| **Kiểm thử** | JUnit 4 | `unitTests.isReturnDefaultValues = true` | 11 bộ Unit Test kiểm chứng model, AI parser, nén ảnh, GeoFire, giá & bảo hành |
+| **Kiến trúc & MVVM** | AndroidX Lifecycle `ViewModel` & `LiveData` | `lifecycle-viewmodel:2.8.7`, `lifecycle-livedata:2.8.7` | 10 `ViewModel` chuyên trách theo màn hình/dialog, tự dọn listener/executor trong `onCleared()` |
+| **Đóng gói Release** | R8 / ProGuard (`isMinifyEnabled = true`) | `app/proguard-rules.pro` + `@Keep` | Thu gọn APK & tài nguyên (`isShrinkResources = true`), bảo toàn reflection Firestore/Gson/Room |
+| **Kiểm thử** | JUnit 4 + Core Testing + Espresso | `junit:4.13.2`, `core-testing:2.2.0`, `espresso-core:3.6.1` | 21 bộ Unit Test (81 tests) + 5 bộ Espresso Instrumentation Tests (`androidTest`) |
 
 ---
 

@@ -1,9 +1,11 @@
 # Tiến Độ Thực Hiện & Danh Mục Việc Còn Lại (Progress & Backlog)
 
-**Cập nhật lần cuối**: `2026-11-18`  
+**Cập nhật lần cuối**: `2026-11-21`  
 **Trạng thái Build & Test hiện tại**:
-* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`11 test suites`, `40 tests`, `0 failures`, `0 skipped`).
-* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk`).
+* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`21 test suites`, `81 tests`, `0 failures`, `0 skipped`).
+* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,074,999 bytes).
+* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,498,569 bytes).
+* `./gradlew assembleDebugAndroidTest --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` — 629,767 bytes; chưa chạy trên thiết bị do chưa gắn emulator/máy thật).
 
 ---
 
@@ -32,6 +34,12 @@
   - Bổ sung cố vấn giá FixBot realtime (`FixBotFeedbackHelper` + `TextWatcher`) trên `JobDetailQuoteActivity`.
   - Chuyển `acceptQuotation` sang Firestore Transaction, chuyển `getNearbyRequests` sang `GeoQueryBounds` khử trùng lặp, quản lý `ListenerRegistration` trong `onStart()`/`onStop()`, và lưu state `Bundle` an toàn cho `CompleteAndReviewDialog` & Camera Uri.
 
+### Giai đoạn C — Kiến Trúc MVVM, Dọn Dẹp, R8 Release & Espresso UI Tests (Nhóm 3)
+- [x] **Tách 10 `ViewModel` chuẩn MVVM**: Đưa toàn bộ gọi Repository, `FirebaseFirestore` listener, `ExecutorService`, nén/upload ảnh & chẩn đoán AI vào 10 lớp trong `com.fixnow.app.ui.viewmodel.*` (`LoginViewModel`, `RegisterRoleViewModel`, `CustomerMainViewModel`, `CreateRequestViewModel`, `RequestTrackingViewModel`, `TechnicianMainViewModel`, `JobDetailQuoteViewModel`, `ActiveJobProgressViewModel`, `WarrantyHistoryViewModel`, `CompleteReviewViewModel`), kèm 10 bộ Unit Test (36 test mới) dùng `InstantTaskExecutorRule`.
+- [x] **Dọn dẹp template thừa**: Đã xóa `MainActivity.java`, `activity_main.xml` và khai báo `.MainActivity` khỏi `AndroidManifest.xml`.
+- [x] **ProGuard / R8 cho bản Release**: Đã gắn `@Keep` cho toàn bộ 6 POJO (`data/model/*`), tạo `app/proguard-rules.pro`, cập nhật `app/src/main/keepRules/rules.keep` và bật `isMinifyEnabled = true` + `isShrinkResources = true` trong `release` (kiểm chứng trực tiếp qua `./gradlew assembleRelease` và `mapping.txt`).
+- [x] **Kiểm thử giao diện Espresso (`app/src/androidTest/`)**: Đã bổ sung 5 bộ Espresso Instrumentation Tests (`LoginActivityTest`, `RegisterRoleActivityTest`, `CreateRequestActivityTest`, `JobDetailQuoteActivityTest`, `WarrantyHistoryActivityTest`), biên dịch đóng gói thành công `./gradlew assembleDebugAndroidTest`.
+
 ---
 
 ## 2. Danh Sách Những Phần Chưa Làm Tới (Backlog)
@@ -41,9 +49,10 @@
 - [ ] **Cấu hình Firebase Console & File Rules/Indexes**:
   - Bật Sign-in provider **Email/Password** trên Firebase Authentication (`fixnow-f5dd2`).
   - Tạo 2 **Firestore Composite Indexes** (hoặc thêm file `firestore.indexes.json` để deploy qua Firebase CLI):
-    1. Collection `yeu_cau_sua_chua`: `maKhachHang` (ASC) + `trangThai` (ASC) + `ngayTao` (DESC) — phục vụ banner đơn đang xử lý tại `CustomerMainActivity`.
+    1. Collection `yeu_cau_sua_chua`: `maKhachHang` (ASC) + `trangThai` (ASC) + `ngayTao` (DESC) — phục vụ banner đơn đang xử lý tại `CustomerMainActivity` / `RepairRepository.listenToCustomerActiveRequest`.
     2. Collection `bao_hanh_danh_gia`: `maKhachHang` (ASC) + `ngayHoanThanh` (DESC) — phục vụ đồng bộ bảo hành tại `ReviewWarrantyRepository.syncWarrantyRecords`.
   - Viết và deploy **`firestore.rules`** phân quyền chặt theo `request.auth.uid` (chỉ chủ đơn được chốt/nghiệm thu đơn của mình, thợ chỉ gửi báo giá & cập nhật tọa độ trên đơn được giao).
+- [ ] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Hiện `adb devices` chưa gắn máy thật/AVD; cần chạy kiểm thử Espresso thực tế trên máy Android trước khi phát hành.
 
 ### Ưu tiên 2 — Tính năng phụ & Trải nghiệm mở rộng (Phase 2 / Nice-to-have)
 - [ ] **Quay, tải lên & phát Video sự cố (`videoUrl` + `ExoPlayer`)**: Thư viện `media3-exoplayer` và trường `videoUrl` trong `YeuCauSuaChua` đã khai báo sẵn, nhưng UI tạo đơn và xem chi tiết đơn của thợ hiện mới nối luồng ảnh tĩnh (`JPEG`), chưa gắn nút quay/chọn video ngắn và khung phát `PlayerView`.
@@ -55,8 +64,5 @@
   - Luồng bấm *"Yêu cầu bảo hành lại"* trực tiếp từ thẻ bảo hành trong `WarrantyHistoryActivity` để tạo nhanh yêu cầu bảo hành gửi tới thợ cũ, và lưu `soDienThoaiTho` vào `BaoHanhDanhGia` để gọi trực tiếp từ sổ bảo hành.
   - Tính năng *Quên mật khẩu* (`FirebaseAuth.sendPasswordResetEmail`) và đăng nhập MXH (Google/Zalo) nếu mở rộng ngoài Email/Password.
 
-### Ưu tiên 3 — Kiến trúc, Dọn dẹp & Đóng gói Phát hành (Tech Debt & Release)
-- [ ] **Tách lớp `ViewModel` chuẩn MVVM**: Chuyển trạng thái màn hình và lời gọi Repository từ các Activity sang các lớp `ViewModel` + `LiveData`/`StateFlow` để giữ nguyên dữ liệu đang tải (như kết quả AI đang quét) khi xoay màn hình mà không cần quản lý tay qua `Bundle`.
-- [ ] **Dọn file template thừa**: Xóa `MainActivity.java` và `res/layout/activity_main.xml` (cùng khai báo trong `AndroidManifest.xml`) do cả 3 vai trò đều đã có màn hình đích riêng.
-- [ ] **Cấu hình ProGuard / R8 cho bản Release**: Tạo đầy đủ `app/proguard-rules.pro` giữ nguyên tên trường (`@Keep`) cho toàn bộ lớp trong `com.fixnow.app.data.model.*` để Firestore reflection và Gson không bị lỗi khi bật `isMinifyEnabled = true`.
-- [ ] **Kiểm thử giao diện tự động (`androidTest`)**: Bổ sung Espresso Instrumentation Tests cho các luồng chuyển màn hình chính trong `app/src/androidTest/`.
+### Ưu tiên 3 — Phát Hành APK Release Chính Thức (Signing)
+- [ ] **Cấu hình `signingConfigs` cho bản Release**: Hiện `./gradlew assembleRelease` đóng gói R8 thành công ra `app-release-unsigned.apk`; khi xuất bản Play Store hoặc cài bản Release chính thức cần thêm keystore ký APK.
