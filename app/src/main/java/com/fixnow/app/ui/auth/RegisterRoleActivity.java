@@ -10,32 +10,29 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.ColorRes;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.NguoiDung;
-import com.fixnow.app.data.model.NhaTro;
 import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.databinding.ActivityRegisterRoleBinding;
+import com.fixnow.app.ui.viewmodel.RegisterRoleViewModel;
 import com.fixnow.app.utils.Constants;
-import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.radiobutton.MaterialRadioButton;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class RegisterRoleActivity extends AppCompatActivity {
 
-    private static final String STATE_SELECTED_ROLE = "state_selected_role";
-
     private ActivityRegisterRoleBinding binding;
-    private AuthRepository authRepository;
-    private String selectedRole = Constants.ROLE_KHACH_HANG;
+    private RegisterRoleViewModel viewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,42 +40,76 @@ public class RegisterRoleActivity extends AppCompatActivity {
         binding = ActivityRegisterRoleBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        if (savedInstanceState != null) {
-            String restoredRole = savedInstanceState.getString(STATE_SELECTED_ROLE);
-            if (restoredRole != null) {
-                selectedRole = restoredRole;
-            }
-        }
+        viewModel = new ViewModelProvider(this).get(RegisterRoleViewModel.class);
 
-        authRepository = AuthRepository.getInstance();
         setupViews();
-    }
-
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putString(STATE_SELECTED_ROLE, selectedRole);
+        observeViewModel();
     }
 
     private void setupViews() {
         binding.toolbarRegister.setNavigationOnClickListener(v -> finish());
 
-        binding.cardRoleKhachHang.setOnClickListener(v -> selectRole(Constants.ROLE_KHACH_HANG));
-        binding.cardRoleChuTro.setOnClickListener(v -> selectRole(Constants.ROLE_CHU_TRO));
-        binding.cardRoleTho.setOnClickListener(v -> selectRole(Constants.ROLE_THO));
-
-        selectRole(selectedRole);
+        binding.cardRoleKhachHang.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_KHACH_HANG));
+        binding.cardRoleChuTro.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_CHU_TRO));
+        binding.cardRoleTho.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_THO));
 
         binding.btnRegister.setOnClickListener(v -> performRegister());
         binding.tvGoToLogin.setOnClickListener(v -> finish());
     }
 
-    private void selectRole(String role) {
-        selectedRole = role != null ? role : Constants.ROLE_KHACH_HANG;
+    private void observeViewModel() {
+        viewModel.getSelectedRole().observe(this, this::renderSelectedRole);
 
-        boolean isCustomer = Constants.ROLE_KHACH_HANG.equals(selectedRole);
-        boolean isLandlord = Constants.ROLE_CHU_TRO.equals(selectedRole);
-        boolean isTech = Constants.ROLE_THO.equals(selectedRole);
+        viewModel.getMascotSpeech().observe(this, speech -> {
+            if (speech != null) {
+                binding.tvMascotSpeech.setText(speech);
+            }
+        });
+
+        viewModel.getIsLoading().observe(this, isLoading -> setLoading(Boolean.TRUE.equals(isLoading)));
+
+        bindFieldError(viewModel.getFullNameError(), binding.tilFullName, binding.etFullName);
+        bindFieldError(viewModel.getPhoneError(), binding.tilPhone, binding.etPhone);
+        bindFieldError(viewModel.getEmailError(), binding.tilEmail, binding.etEmail);
+        bindFieldError(viewModel.getPasswordError(), binding.tilPassword, binding.etPassword);
+        bindFieldError(viewModel.getPropertyNameError(), binding.tilPropertyName, binding.etPropertyName);
+
+        viewModel.getToastMessage().observe(this, message -> {
+            if (message != null && !message.isEmpty()) {
+                int duration = ("Đăng ký thành công!".equals(message)
+                        || "Thợ sửa chữa phải chọn ít nhất 1 chuyên môn kỹ năng".equals(message))
+                        ? Toast.LENGTH_SHORT
+                        : Toast.LENGTH_LONG;
+                Toast.makeText(RegisterRoleActivity.this, message, duration).show();
+                viewModel.clearToastMessage();
+            }
+        });
+
+        viewModel.getRegisteredUser().observe(this, createdUser -> {
+            if (createdUser != null) {
+                viewModel.clearNavigationEvents();
+                if (!isFinishing() && !isDestroyed()) {
+                    navigateToHome(createdUser);
+                }
+            }
+        });
+    }
+
+    private void bindFieldError(LiveData<String> errorLiveData, TextInputLayout inputLayout, View focusTarget) {
+        errorLiveData.observe(this, error -> {
+            inputLayout.setError(error);
+            if (error != null) {
+                focusTarget.requestFocus();
+            }
+        });
+    }
+
+    private void renderSelectedRole(String role) {
+        String currentRole = role != null ? role : Constants.ROLE_KHACH_HANG;
+
+        boolean isCustomer = Constants.ROLE_KHACH_HANG.equals(currentRole);
+        boolean isLandlord = Constants.ROLE_CHU_TRO.equals(currentRole);
+        boolean isTech = Constants.ROLE_THO.equals(currentRole);
 
         updateRoleCardStyle(
                 binding.cardRoleKhachHang,
@@ -110,11 +141,6 @@ public class RegisterRoleActivity extends AppCompatActivity {
 
         binding.layoutTechnicianSkills.setVisibility(isTech ? View.VISIBLE : View.GONE);
         binding.layoutLandlord.setVisibility(isLandlord ? View.VISIBLE : View.GONE);
-        if (!isLandlord) {
-            binding.tilPropertyName.setError(null);
-        }
-
-        binding.tvMascotSpeech.setText(FixBotFeedbackHelper.getRoleWelcomeSpeech(selectedRole));
     }
 
     private void updateRoleCardStyle(
@@ -164,103 +190,25 @@ public class RegisterRoleActivity extends AppCompatActivity {
     }
 
     private void performRegister() {
-        String fullName = binding.etFullName.getText() != null ? binding.etFullName.getText().toString().trim() : "";
-        String phone = binding.etPhone.getText() != null ? binding.etPhone.getText().toString().trim() : "";
-        String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString().trim() : "";
+        String fullName = binding.etFullName.getText() != null ? binding.etFullName.getText().toString() : "";
+        String phone = binding.etPhone.getText() != null ? binding.etPhone.getText().toString() : "";
+        String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString() : "";
         String password = binding.etPassword.getText() != null ? binding.etPassword.getText().toString() : "";
+        String propName = binding.etPropertyName.getText() != null ? binding.etPropertyName.getText().toString() : "";
+        String propAddr = binding.etPropertyAddress.getText() != null ? binding.etPropertyAddress.getText().toString() : "";
+        List<String> skills = collectSelectedSkills();
 
-        binding.tilFullName.setError(null);
-        binding.tilPhone.setError(null);
-        binding.tilEmail.setError(null);
-        binding.tilPassword.setError(null);
-        binding.tilPropertyName.setError(null);
+        viewModel.register(fullName, phone, email, password, skills, propName, propAddr);
+    }
 
-        if (fullName.isEmpty()) {
-            binding.tilFullName.setError("Vui lòng nhập họ và tên");
-            binding.etFullName.requestFocus();
-            return;
-        }
-
-        if (phone.isEmpty()) {
-            binding.tilPhone.setError("Vui lòng nhập số điện thoại");
-            binding.etPhone.requestFocus();
-            return;
-        }
-
-        if (!AuthRepository.isValidEmail(email)) {
-            binding.tilEmail.setError("Vui lòng nhập email hợp lệ");
-            binding.etEmail.requestFocus();
-            return;
-        }
-
-        if (!AuthRepository.isValidPassword(password)) {
-            binding.tilPassword.setError("Mật khẩu phải từ 6 ký tự trở lên");
-            binding.etPassword.requestFocus();
-            return;
-        }
-
-        NguoiDung profile = new NguoiDung();
-        profile.setHoTen(fullName);
-        profile.setSoDienThoai(phone);
-        profile.setEmail(email);
-
-        if (Constants.ROLE_THO.equals(selectedRole)) {
-            profile.setVaiTro(Constants.ROLE_THO);
-            profile.setTrangThaiTrucTuyen(true);
-
-            List<String> skills = collectSelectedSkills();
-            if (skills.isEmpty()) {
-                Toast.makeText(this, "Thợ sửa chữa phải chọn ít nhất 1 chuyên môn kỹ năng", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            profile.setKyNang(skills);
-
-        } else if (Constants.ROLE_CHU_TRO.equals(selectedRole)) {
-            profile.setVaiTro(Constants.ROLE_CHU_TRO);
-
-            String propName = binding.etPropertyName.getText() != null ? binding.etPropertyName.getText().toString().trim() : "";
-            String propAddr = binding.etPropertyAddress.getText() != null ? binding.etPropertyAddress.getText().toString().trim() : "";
-
-            if (propName.isEmpty()) {
-                binding.tilPropertyName.setError("Vui lòng nhập tên nhà trọ");
-                binding.etPropertyName.requestFocus();
-                return;
-            }
-
-            NhaTro nhaTro = new NhaTro(propName, propAddr, 0.0, 0.0, "");
-            profile.setDanhSachNhaTro(Collections.singletonList(nhaTro));
-
-        } else {
-            profile.setVaiTro(Constants.ROLE_KHACH_HANG);
-        }
-
-        setLoading(true);
-
-        authRepository.registerUser(email, password, profile, new AuthRepository.Callback<NguoiDung>() {
-            @Override
-            public void onSuccess(NguoiDung createdUser) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                setLoading(false);
-                Toast.makeText(RegisterRoleActivity.this, "Đăng ký thành công!", Toast.LENGTH_SHORT).show();
-                Class<?> targetClass = AuthRepository.resolveDestinationClass(createdUser.getVaiTro());
-                Intent intent = new Intent(RegisterRoleActivity.this, targetClass);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            }
-
-            @Override
-            public void onError(Exception exception) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                setLoading(false);
-                String msg = exception.getMessage() != null ? exception.getMessage() : "Đăng ký thất bại";
-                Toast.makeText(RegisterRoleActivity.this, msg, Toast.LENGTH_LONG).show();
-            }
-        });
+    private void navigateToHome(NguoiDung createdUser) {
+        Class<?> targetClass = AuthRepository.resolveDestinationClass(
+                createdUser != null ? createdUser.getVaiTro() : null
+        );
+        Intent intent = new Intent(RegisterRoleActivity.this, targetClass);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private List<String> collectSelectedSkills() {
