@@ -9,36 +9,29 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 import com.fixnow.app.R;
-import com.fixnow.app.data.model.BaoGia;
-import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.YeuCauSuaChua;
-import com.fixnow.app.data.repository.AuthRepository;
-import com.fixnow.app.data.repository.GeoTechnicianRepository;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityJobDetailQuoteBinding;
+import com.fixnow.app.ui.viewmodel.JobDetailQuoteViewModel;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 
 public class JobDetailQuoteActivity extends AppCompatActivity {
 
     private ActivityJobDetailQuoteBinding binding;
-    private GeoTechnicianRepository geoRepo;
-    private AuthRepository authRepo;
+    private JobDetailQuoteViewModel viewModel;
 
     private YeuCauSuaChua job;
     private double distanceKm = 1.0;
-    private NguoiDung currentTech;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityJobDetailQuoteBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        geoRepo = GeoTechnicianRepository.getInstance();
-        authRepo = AuthRepository.getInstance();
 
         job = (YeuCauSuaChua) getIntent().getSerializableExtra("job");
         distanceKm = getIntent().getDoubleExtra("distanceKm", 1.0);
@@ -49,10 +42,16 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
             return;
         }
 
+        viewModel = new ViewModelProvider(this).get(JobDetailQuoteViewModel.class);
+
         populateJobDetails();
-        loadTechnicianProfile();
+        observeViewModel();
         setupListeners();
-        updatePriceAdvisor("");
+        viewModel.loadTechnicianProfile();
+
+        if (viewModel.getPriceFeedback().getValue() == null) {
+            evaluateCurrentPrice("");
+        }
     }
 
     private void populateJobDetails() {
@@ -93,16 +92,28 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
         }
     }
 
-    private void loadTechnicianProfile() {
-        authRepo.getCurrentUserProfile(new AuthRepository.Callback<NguoiDung>() {
-            @Override
-            public void onSuccess(NguoiDung user) {
-                if (isFinishing() || isDestroyed()) return;
-                currentTech = user;
-            }
+    private void observeViewModel() {
+        viewModel.getPriceFeedback().observe(this, this::applyPriceFeedback);
 
-            @Override
-            public void onError(Exception exception) {
+        viewModel.getQuotedPriceError().observe(this, error ->
+                binding.tilQuotedPrice.setError(error)
+        );
+
+        viewModel.getIsSubmitting().observe(this, submitting ->
+                setLoading(Boolean.TRUE.equals(submitting))
+        );
+
+        viewModel.getToastMessage().observe(this, message -> {
+            if (message != null && !message.isEmpty()) {
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                viewModel.clearToastMessage();
+            }
+        });
+
+        viewModel.getSubmitSuccessQuoteId().observe(this, quoteId -> {
+            if (quoteId != null) {
+                viewModel.clearSubmitSuccessQuoteId();
+                finish();
             }
         });
     }
@@ -127,41 +138,25 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (binding.tilQuotedPrice.getError() != null) {
-                    binding.tilQuotedPrice.setError(null);
-                }
-                updatePriceAdvisor(s != null ? s.toString() : "");
+                evaluateCurrentPrice(s != null ? s.toString() : "");
             }
         });
     }
 
-    private long parsePriceSafely(String raw) {
-        if (raw == null) {
-            return 0L;
-        }
-        String cleaned = raw.trim().replace(".", "").replace(",", "");
-        if (cleaned.isEmpty()) {
-            return 0L;
-        }
-        try {
-            return Long.parseLong(cleaned);
-        } catch (NumberFormatException e) {
-            return 0L;
-        }
-    }
-
-    private void updatePriceAdvisor(String rawPrice) {
-        long proposedPrice = parsePriceSafely(rawPrice);
+    private void evaluateCurrentPrice(String rawPrice) {
         long aiMin = (job != null && job.getChanDoanAi() != null)
                 ? job.getChanDoanAi().getEstimatedMinPrice()
                 : 0L;
         long aiMax = (job != null && job.getChanDoanAi() != null)
                 ? job.getChanDoanAi().getEstimatedMaxPrice()
                 : 0L;
+        viewModel.evaluatePriceInput(rawPrice, aiMin, aiMax);
+    }
 
-        FixBotFeedbackHelper.QuotePriceFeedback feedback =
-                FixBotFeedbackHelper.evaluateQuotePrice(proposedPrice, aiMin, aiMax);
-
+    private void applyPriceFeedback(FixBotFeedbackHelper.QuotePriceFeedback feedback) {
+        if (feedback == null) {
+            return;
+        }
         binding.tvFixBotAdvice.setText(feedback.message);
 
         int bgColor;
@@ -213,74 +208,14 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
         String priceStr = binding.etQuotedPrice.getText() != null
                 ? binding.etQuotedPrice.getText().toString().trim()
                 : "";
-
-        if (priceStr.isEmpty()) {
-            binding.tilQuotedPrice.setError("Vui lòng nhập giá đề xuất");
-            return;
-        }
-        binding.tilQuotedPrice.setError(null);
-
-        long price = parsePriceSafely(priceStr);
-        if (price <= 0) {
-            binding.tilQuotedPrice.setError("Giá phải lớn hơn 0");
-            return;
-        }
-
         String costDetails = binding.etCostDetails.getText() != null
                 ? binding.etCostDetails.getText().toString().trim()
                 : "";
-
         String etaStr = binding.etEtaMinutes.getText() != null
                 ? binding.etEtaMinutes.getText().toString().trim()
                 : "15";
-        int eta = 15;
-        try {
-            int parsedEta = Integer.parseInt(etaStr);
-            if (parsedEta > 0) {
-                eta = parsedEta;
-            }
-        } catch (NumberFormatException ignored) {
-        }
 
-        setLoading(true);
-
-        BaoGia quotation = new BaoGia();
-        quotation.setMaYeuCau(job.getMaYeuCau());
-        quotation.setGiaDeXuat(price);
-        quotation.setChiTietChiPhi(costDetails);
-        quotation.setThoiGianDuKienPhut(eta);
-        quotation.setKhoangCachKm(distanceKm);
-
-        if (currentTech != null) {
-            quotation.setMaTho(currentTech.getUid());
-            quotation.setTenTho(currentTech.getHoTen() != null ? currentTech.getHoTen() : "Thợ Sửa Chữa");
-            quotation.setSoDienThoaiTho(currentTech.getSoDienThoai() != null ? currentTech.getSoDienThoai() : "");
-            quotation.setAnhTho(currentTech.getAnhDaiDien() != null ? currentTech.getAnhDaiDien() : "");
-            quotation.setDiemDanhGiaTho(currentTech.getDiemDanhGia() > 0 ? currentTech.getDiemDanhGia() : 5.0);
-            quotation.setSoDonThoHoanThanh(currentTech.getSoDonHoanThanh());
-        } else {
-            quotation.setMaTho(authRepo.getCurrentUserId() != null ? authRepo.getCurrentUserId() : "tech_demo");
-            quotation.setTenTho("Thợ FixNow");
-            quotation.setDiemDanhGiaTho(5.0);
-        }
-
-        geoRepo.submitQuotation(quotation, new GeoTechnicianRepository.Callback<String>() {
-            @Override
-            public void onSuccess(String quoteId) {
-                if (isFinishing() || isDestroyed()) return;
-                setLoading(false);
-                Toast.makeText(JobDetailQuoteActivity.this, "Đã gửi báo giá thành công tới khách hàng!", Toast.LENGTH_LONG).show();
-                finish();
-            }
-
-            @Override
-            public void onError(Exception exception) {
-                if (isFinishing() || isDestroyed()) return;
-                setLoading(false);
-                String msg = exception.getMessage() != null ? exception.getMessage() : "Gửi báo giá thất bại";
-                Toast.makeText(JobDetailQuoteActivity.this, msg, Toast.LENGTH_LONG).show();
-            }
-        });
+        viewModel.submitQuotation(job, distanceKm, priceStr, costDetails, etaStr);
     }
 
     private void setLoading(boolean isLoading) {

@@ -15,38 +15,34 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.YeuCauSuaChua;
-import com.fixnow.app.data.remote.media.CloudinaryUploader;
-import com.fixnow.app.data.remote.media.MediaCompressor;
-import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityActiveJobProgressBinding;
 import com.fixnow.app.service.TrackingForegroundService;
+import com.fixnow.app.ui.viewmodel.ActiveJobProgressViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.LocationHelper;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Collections;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class ActiveJobProgressActivity extends AppCompatActivity {
 
     public static final String EXTRA_JOB = "job";
     private static final String KEY_PENDING_CAMERA_URI = "key_pending_camera_uri";
     private static final String KEY_AFTER_PHOTO_URI = "key_after_photo_uri";
+    private static final String KEY_TRACKING_STARTED = "key_tracking_started";
 
     private ActivityActiveJobProgressBinding binding;
+    private ActiveJobProgressViewModel viewModel;
     private YeuCauSuaChua currentJob;
-    private FirebaseFirestore firestore;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private Uri afterPhotoUri;
     private Uri pendingCameraUri;
+    private boolean hasStartedTracking = false;
 
     private final ActivityResultLauncher<String> galleryLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -77,8 +73,6 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
         binding = ActivityActiveJobProgressBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        firestore = FirebaseFirestore.getInstance();
-
         currentJob = (YeuCauSuaChua) getIntent().getSerializableExtra(EXTRA_JOB);
         if (currentJob == null) {
             Toast.makeText(this, "Không tìm thấy thông tin đơn", Toast.LENGTH_SHORT).show();
@@ -95,13 +89,17 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
             if (savedAfterUri != null && !savedAfterUri.isEmpty()) {
                 afterPhotoUri = Uri.parse(savedAfterUri);
             }
+            hasStartedTracking = savedInstanceState.getBoolean(KEY_TRACKING_STARTED, false);
         }
 
-        initViews();
+        viewModel = new ViewModelProvider(this).get(ActiveJobProgressViewModel.class);
+
+        initViews(savedInstanceState == null);
         if (afterPhotoUri != null) {
             applyAfterRepairPhoto(afterPhotoUri);
         }
-        handleInitialStatus();
+        observeViewModel();
+        viewModel.initJobStatus(currentJob.getTrangThai());
     }
 
     @Override
@@ -113,9 +111,10 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
         if (afterPhotoUri != null) {
             outState.putString(KEY_AFTER_PHOTO_URI, afterPhotoUri.toString());
         }
+        outState.putBoolean(KEY_TRACKING_STARTED, hasStartedTracking);
     }
 
-    private void initViews() {
+    private void initViews(boolean prefillPrice) {
         binding.toolbarActiveJob.setNavigationOnClickListener(v -> finish());
 
         binding.tvJobId.setText("Mã đơn: #" + currentJob.getMaYeuCau());
@@ -123,15 +122,71 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
         binding.tvCustomerAddress.setText("Địa chỉ: " + (currentJob.getDiaChiText() != null ? currentJob.getDiaChiText() : "---"));
         binding.tvAgreedPrice.setText("Giá đã thỏa thuận: " + RepairRepository.formatVnd(currentJob.getGiaThoaThuan()));
 
-        if (currentJob.getGiaThoaThuan() > 0) {
+        if (prefillPrice && currentJob.getGiaThoaThuan() > 0) {
             binding.etFinalPrice.setText(String.valueOf(currentJob.getGiaThoaThuan()));
         }
 
         binding.btnCallCustomer.setOnClickListener(v -> dialCustomer());
         binding.btnCaptureAfterPhoto.setOnClickListener(v -> requestCameraOrCapture());
         binding.btnPickAfterGallery.setOnClickListener(v -> galleryLauncher.launch("image/*"));
-        binding.btnStartRepair.setOnClickListener(v -> startRepair());
+        binding.btnStartRepair.setOnClickListener(v -> viewModel.startRepair(currentJob.getMaYeuCau()));
         binding.btnCompleteRepair.setOnClickListener(v -> submitCompletion());
+    }
+
+    private void observeViewModel() {
+        viewModel.getJobStatus().observe(this, status -> {
+            if (Constants.STATUS_DA_CHOT.equals(status)) {
+                if (!hasStartedTracking && LocationHelper.hasLocationPermission(this)) {
+                    try {
+                        TrackingForegroundService.startTracking(
+                                this,
+                                currentJob.getMaYeuCau(),
+                                currentJob.getMaThoDuocChon()
+                        );
+                        hasStartedTracking = true;
+                    } catch (Exception ignored) {
+                    }
+                }
+                binding.btnStartRepair.setVisibility(View.VISIBLE);
+                binding.btnStartRepair.setEnabled(!Boolean.TRUE.equals(viewModel.getIsStartingRepair().getValue()));
+            } else if (Constants.STATUS_DANG_SUA.equals(status)
+                    || Constants.STATUS_CHO_NGHIEM_THU.equals(status)) {
+                binding.btnStartRepair.setVisibility(View.GONE);
+            }
+        });
+
+        viewModel.getIsStartingRepair().observe(this, starting -> {
+            if (binding.btnStartRepair.getVisibility() == View.VISIBLE) {
+                binding.btnStartRepair.setEnabled(!Boolean.TRUE.equals(starting));
+            }
+        });
+
+        viewModel.getIsCompleting().observe(this, completing ->
+                setLoading(Boolean.TRUE.equals(completing))
+        );
+
+        viewModel.getFinalPriceError().observe(this, error ->
+                binding.tilFinalPrice.setError(error)
+        );
+
+        viewModel.getToastMessage().observe(this, message -> {
+            if (message != null && !message.isEmpty()) {
+                int duration = message.length() > 40 ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT;
+                Toast.makeText(this, message, duration).show();
+                viewModel.clearToastMessage();
+            }
+        });
+
+        viewModel.getCompletionSuccess().observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                try {
+                    TrackingForegroundService.stopTracking(this);
+                } catch (Exception ignored) {
+                }
+                viewModel.clearCompletionSuccess();
+                finish();
+            }
+        });
     }
 
     private void dialCustomer() {
@@ -178,66 +233,10 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
         binding.layoutPhotoPlaceholder.setVisibility(View.GONE);
     }
 
-    private void handleInitialStatus() {
-        String status = currentJob.getTrangThai();
-        String techId = AuthRepository.getInstance().getCurrentUserId();
-
-        if (Constants.STATUS_DA_CHOT.equals(status)) {
-            if (LocationHelper.hasLocationPermission(this)) {
-                try {
-                    TrackingForegroundService.startTracking(this, currentJob.getMaYeuCau(), techId);
-                } catch (Exception ignored) {
-                }
-            }
-            binding.btnStartRepair.setVisibility(View.VISIBLE);
-            binding.btnStartRepair.setEnabled(true);
-        } else if (Constants.STATUS_DANG_SUA.equals(status)) {
-            binding.btnStartRepair.setVisibility(View.GONE);
-        }
-    }
-
-    private void startRepair() {
-        binding.btnStartRepair.setEnabled(false);
-        firestore.collection(Constants.COLLECTION_YEU_CAU)
-                .document(currentJob.getMaYeuCau())
-                .update(
-                        "trangThai", Constants.STATUS_DANG_SUA,
-                        "ngayCapNhat", System.currentTimeMillis()
-                )
-                .addOnSuccessListener(aVoid -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    currentJob.setTrangThai(Constants.STATUS_DANG_SUA);
-                    Toast.makeText(ActiveJobProgressActivity.this, "Đã cập nhật: Đang tiến hành sửa chữa", Toast.LENGTH_SHORT).show();
-                    binding.btnStartRepair.setVisibility(View.GONE);
-                })
-                .addOnFailureListener(e -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    binding.btnStartRepair.setEnabled(true);
-                    Toast.makeText(ActiveJobProgressActivity.this, "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
-    }
-
     private void submitCompletion() {
         String priceStr = binding.etFinalPrice.getText() != null
                 ? binding.etFinalPrice.getText().toString().trim()
                 : "";
-        if (priceStr.isEmpty()) {
-            binding.tilFinalPrice.setError("Vui lòng nhập chi phí cuối cùng");
-            return;
-        }
-
-        long finalPrice;
-        try {
-            finalPrice = Long.parseLong(priceStr.replace(".", "").replace(",", ""));
-            if (finalPrice <= 0) {
-                binding.tilFinalPrice.setError("Chi phí phải lớn hơn 0");
-                return;
-            }
-        } catch (NumberFormatException e) {
-            binding.tilFinalPrice.setError("Chi phí không hợp lệ");
-            return;
-        }
-        binding.tilFinalPrice.setError(null);
 
         int months = 3;
         int checkedRadioId = binding.rgWarrantyMonths.getCheckedRadioButtonId();
@@ -255,91 +254,19 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
                 ? binding.etWarrantyTerms.getText().toString().trim()
                 : "";
 
-        try {
-            TrackingForegroundService.stopTracking(this);
-        } catch (Exception ignored) {
-        }
-
-        setLoading(true);
-
-        final int selectedMonths = months;
-        final long selectedPrice = finalPrice;
-        final String selectedTerms = terms;
-        final Uri photoToUpload = afterPhotoUri;
-
-        if (photoToUpload != null) {
-            executor.execute(() -> {
-                try {
-                    File tempFile = File.createTempFile("after_repair_", ".jpg", getCacheDir());
-                    MediaCompressor.compressImageToFile(
-                            ActiveJobProgressActivity.this,
-                            photoToUpload,
-                            tempFile,
-                            1280,
-                            720,
-                            80
-                    );
-                    CloudinaryUploader.uploadFile(tempFile, new CloudinaryUploader.Callback() {
-                        @Override
-                        public void onSuccess(String secureUrl, String publicId) {
-                            runOnUiThread(() -> saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, secureUrl));
-                        }
-
-                        @Override
-                        public void onProgress(long bytes, long totalBytes) {
-                        }
-
-                        @Override
-                        public void onError(String error) {
-                            runOnUiThread(() -> saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, ""));
-                        }
-                    });
-                } catch (Exception e) {
-                    runOnUiThread(() -> saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, ""));
-                }
-            });
-        } else {
-            saveCompletionToFirestore(selectedPrice, selectedMonths, selectedTerms, "");
-        }
-    }
-
-    private void saveCompletionToFirestore(long finalPrice, int months, String terms, String photoUrl) {
-        if (isFinishing() || isDestroyed()) {
-            return;
-        }
-        String safePhotoUrl = photoUrl != null ? photoUrl : "";
-        firestore.collection(Constants.COLLECTION_YEU_CAU)
-                .document(currentJob.getMaYeuCau())
-                .update(
-                        "trangThai", Constants.STATUS_CHO_NGHIEM_THU,
-                        "giaCuoiCung", finalPrice,
-                        "soThangBaoHanh", months,
-                        "dieuKhoanBaoHanh", terms,
-                        "danhSachAnhSauSua", safePhotoUrl.isEmpty() ? Collections.emptyList() : Collections.singletonList(safePhotoUrl),
-                        "ngayCapNhat", System.currentTimeMillis()
-                )
-                .addOnSuccessListener(aVoid -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    setLoading(false);
-                    Toast.makeText(ActiveJobProgressActivity.this, "Đã gửi nghiệm thu tới khách hàng!", Toast.LENGTH_LONG).show();
-                    finish();
-                })
-                .addOnFailureListener(e -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    setLoading(false);
-                    Toast.makeText(ActiveJobProgressActivity.this, "Gửi nghiệm thu thất bại: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                });
+        viewModel.completeRepair(
+                this,
+                currentJob.getMaYeuCau(),
+                priceStr,
+                months,
+                terms,
+                afterPhotoUri
+        );
     }
 
     private void setLoading(boolean isLoading) {
         binding.progressComplete.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnCompleteRepair.setEnabled(!isLoading);
         binding.btnCompleteRepair.setText(isLoading ? "" : "HOÀN TẤT & GỬI NGHIỆM THU");
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
     }
 }
