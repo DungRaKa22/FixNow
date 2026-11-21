@@ -1,7 +1,10 @@
 package com.fixnow.app.data.model;
 
+import androidx.annotation.Keep;
+
 import java.io.Serializable;
 
+@Keep
 public class NhaTro implements Serializable {
     private String tenNhaTro;
     private String diaChi;

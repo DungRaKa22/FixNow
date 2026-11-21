@@ -1,5 +1,7 @@
 package com.fixnow.app.data.repository;
 
+import androidx.annotation.Nullable;
+
 import com.firebase.geofire.GeoFireUtils;
 import com.firebase.geofire.GeoLocation;
 import com.firebase.geofire.GeoQueryBounds;
@@ -9,11 +11,14 @@ import com.fixnow.app.utils.Constants;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,6 +34,11 @@ public class GeoTechnicianRepository {
     public interface Callback<T> {
         void onSuccess(T result);
         void onError(Exception exception);
+    }
+
+    public interface ActiveJobListener {
+        void onUpdate(@Nullable YeuCauSuaChua job);
+        void onError(Exception error);
     }
 
     public GeoTechnicianRepository() {
@@ -244,5 +254,33 @@ public class GeoTechnicianRepository {
                 .update(updates)
                 .addOnSuccessListener(aVoid -> callback.onSuccess(null))
                 .addOnFailureListener(callback::onError);
+    }
+
+    public ListenerRegistration listenToTechnicianActiveJob(String maTho, ActiveJobListener listener) {
+        if (maTho == null || maTho.trim().isEmpty() || listener == null) {
+            return null;
+        }
+        return firestore.collection(Constants.COLLECTION_YEU_CAU)
+                .whereEqualTo("maThoDuocChon", maTho)
+                .whereIn("trangThai", Arrays.asList(Constants.STATUS_DA_CHOT, Constants.STATUS_DANG_SUA))
+                .limit(1)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (error != null) {
+                        listener.onError(error);
+                        return;
+                    }
+                    if (snapshots != null && !snapshots.isEmpty()) {
+                        DocumentSnapshot doc = snapshots.getDocuments().get(0);
+                        YeuCauSuaChua job = doc.toObject(YeuCauSuaChua.class);
+                        if (job != null) {
+                            if (job.getMaYeuCau() == null || job.getMaYeuCau().trim().isEmpty()) {
+                                job.setMaYeuCau(doc.getId());
+                            }
+                            listener.onUpdate(job);
+                            return;
+                        }
+                    }
+                    listener.onUpdate(null);
+                });
     }
 }

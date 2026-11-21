@@ -1,5 +1,6 @@
 package com.fixnow.app.data.model;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
@@ -8,6 +9,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+@Keep
 @Entity(tableName = "bao_hanh_danh_gia")
 public class BaoHanhDanhGia implements Serializable {
 

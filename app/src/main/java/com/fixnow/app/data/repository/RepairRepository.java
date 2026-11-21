@@ -16,6 +16,8 @@ import com.google.firebase.firestore.Query;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -30,7 +32,7 @@ public class RepairRepository {
     }
 
     public interface RequestListener {
-        void onUpdate(YeuCauSuaChua request);
+        void onUpdate(@Nullable YeuCauSuaChua request);
         void onError(Exception error);
     }
 
@@ -207,6 +209,111 @@ public class RepairRepository {
                 callback.onError(e);
             }
         });
+    }
+
+    public ListenerRegistration listenToCustomerActiveRequest(String maKhachHang, RequestListener listener) {
+        if (maKhachHang == null || maKhachHang.trim().isEmpty() || listener == null) {
+            return null;
+        }
+        return firestore.collection(Constants.COLLECTION_YEU_CAU)
+                .whereEqualTo("maKhachHang", maKhachHang)
+                .whereIn("trangThai", Arrays.asList(
+                        Constants.STATUS_CHO_BAO_GIA,
+                        Constants.STATUS_DA_CHOT,
+                        Constants.STATUS_DANG_SUA,
+                        Constants.STATUS_CHO_NGHIEM_THU
+                ))
+                .orderBy("ngayTao", Query.Direction.DESCENDING)
+                .limit(1)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (error != null) {
+                        listener.onError(error);
+                        return;
+                    }
+                    if (snapshots != null && !snapshots.isEmpty()) {
+                        DocumentSnapshot doc = snapshots.getDocuments().get(0);
+                        YeuCauSuaChua req = doc.toObject(YeuCauSuaChua.class);
+                        if (req != null) {
+                            if (req.getMaYeuCau() == null || req.getMaYeuCau().trim().isEmpty()) {
+                                req.setMaYeuCau(doc.getId());
+                            }
+                            listener.onUpdate(req);
+                            return;
+                        }
+                    }
+                    listener.onUpdate(null);
+                });
+    }
+
+    public void markRepairInProgress(String maYeuCau, Callback<Void> callback) {
+        if (maYeuCau == null || maYeuCau.trim().isEmpty()) {
+            if (callback != null) {
+                callback.onError(new IllegalArgumentException("Mã yêu cầu không hợp lệ"));
+            }
+            return;
+        }
+        firestore.collection(Constants.COLLECTION_YEU_CAU)
+                .document(maYeuCau)
+                .update(
+                        "trangThai", Constants.STATUS_DANG_SUA,
+                        "ngayCapNhat", System.currentTimeMillis()
+                )
+                .addOnSuccessListener(aVoid -> {
+                    if (callback != null) {
+                        callback.onSuccess(null);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) {
+                        callback.onError(e);
+                    }
+                });
+    }
+
+    public void submitRepairForReview(String maYeuCau,
+                                      long finalPrice,
+                                      int warrantyMonths,
+                                      String warrantyTerms,
+                                      String photoUrl,
+                                      Callback<Void> callback) {
+        if (maYeuCau == null || maYeuCau.trim().isEmpty()) {
+            if (callback != null) {
+                callback.onError(new IllegalArgumentException("Mã yêu cầu không hợp lệ"));
+            }
+            return;
+        }
+        if (finalPrice <= 0) {
+            if (callback != null) {
+                callback.onError(new IllegalArgumentException("Chi phí cuối cùng phải lớn hơn 0"));
+            }
+            return;
+        }
+        String safeTerms = warrantyTerms != null ? warrantyTerms.trim() : "";
+        String safePhotoUrl = photoUrl != null ? photoUrl.trim() : "";
+        List<String> afterPhotos = safePhotoUrl.isEmpty()
+                ? Collections.emptyList()
+                : Collections.singletonList(safePhotoUrl);
+
+        firestore.collection(Constants.COLLECTION_YEU_CAU)
+                .document(maYeuCau)
+                .update(
+                        "trangThai", Constants.STATUS_CHO_NGHIEM_THU,
+                        "giaCuoiCung", finalPrice,
+                        "soThangBaoHanh", warrantyMonths,
+                        "dieuKhoanBaoHanh", safeTerms,
+                        "danhSachAnhSauSua", afterPhotos,
+                        "ngayCapNhat", System.currentTimeMillis()
+                )
+                .addOnSuccessListener(aVoid -> {
+                    if (callback != null) {
+                        callback.onSuccess(null);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) {
+                        callback.onError(e);
+                    }
+                });
     }
 
     // Sinh GeoHash 
