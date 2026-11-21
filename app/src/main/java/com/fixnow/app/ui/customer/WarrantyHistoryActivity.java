@@ -5,21 +5,22 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.fixnow.app.data.model.BaoHanhDanhGia;
-import com.fixnow.app.data.repository.AuthRepository;
-import com.fixnow.app.data.repository.ReviewWarrantyRepository;
 import com.fixnow.app.databinding.ActivityWarrantyHistoryBinding;
 import com.fixnow.app.ui.adapter.WarrantyHistoryAdapter;
+import com.fixnow.app.ui.viewmodel.WarrantyHistoryViewModel;
 
+import java.util.Collections;
 import java.util.List;
 
 public class WarrantyHistoryActivity extends AppCompatActivity {
 
     private ActivityWarrantyHistoryBinding binding;
+    private WarrantyHistoryViewModel viewModel;
     private WarrantyHistoryAdapter adapter;
-    private ReviewWarrantyRepository warrantyRepo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,10 +28,11 @@ public class WarrantyHistoryActivity extends AppCompatActivity {
         binding = ActivityWarrantyHistoryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        warrantyRepo = ReviewWarrantyRepository.getInstance();
+        viewModel = new ViewModelProvider(this).get(WarrantyHistoryViewModel.class);
 
         initViews();
-        loadWarrantyHistory();
+        observeViewModel();
+        viewModel.loadWarrantyHistory(this);
     }
 
     private void initViews() {
@@ -41,42 +43,42 @@ public class WarrantyHistoryActivity extends AppCompatActivity {
         binding.rvWarrantyHistory.setAdapter(adapter);
     }
 
-    private void loadWarrantyHistory() {
-        String uid = AuthRepository.getInstance().getCurrentUserId();
-        if (uid == null) {
-            binding.progressWarranty.setVisibility(View.GONE);
-            binding.layoutEmptyWarranties.setVisibility(View.VISIBLE);
-            binding.rvWarrantyHistory.setVisibility(View.GONE);
-            return;
-        }
-
-        binding.progressWarranty.setVisibility(View.VISIBLE);
-
-        // Đồng bộ bảo hành từ Firestore (hoặc tự động fallback sang Room DB khi offline)
-        warrantyRepo.syncWarrantyRecords(this, uid, new ReviewWarrantyRepository.Callback<List<BaoHanhDanhGia>>() {
-            @Override
-            public void onSuccess(List<BaoHanhDanhGia> result) {
-                if (isFinishing() || isDestroyed()) return;
-                binding.progressWarranty.setVisibility(View.GONE);
-                if (result == null || result.isEmpty()) {
+    private void observeViewModel() {
+        viewModel.getIsLoading().observe(this, loading -> {
+            boolean isLoading = Boolean.TRUE.equals(loading);
+            binding.progressWarranty.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+            if (isLoading) {
+                binding.layoutEmptyWarranties.setVisibility(View.GONE);
+            } else {
+                List<BaoHanhDanhGia> current = viewModel.getWarranties().getValue();
+                if (current != null && current.isEmpty()) {
                     binding.layoutEmptyWarranties.setVisibility(View.VISIBLE);
                     binding.rvWarrantyHistory.setVisibility(View.GONE);
-                } else {
-                    binding.layoutEmptyWarranties.setVisibility(View.GONE);
-                    binding.rvWarrantyHistory.setVisibility(View.VISIBLE);
-                    adapter.submitList(result);
                 }
             }
+        });
 
-            @Override
-            public void onError(Exception exception) {
-                if (isFinishing() || isDestroyed()) return;
-                binding.progressWarranty.setVisibility(View.GONE);
-                if (adapter.getItemCount() == 0) {
+        viewModel.getWarranties().observe(this, result -> {
+            if (result == null) {
+                return;
+            }
+            if (result.isEmpty()) {
+                if (!Boolean.TRUE.equals(viewModel.getIsLoading().getValue())) {
                     binding.layoutEmptyWarranties.setVisibility(View.VISIBLE);
-                    binding.rvWarrantyHistory.setVisibility(View.GONE);
                 }
-                Toast.makeText(WarrantyHistoryActivity.this, "Đang hiển thị bản lưu ngoại tuyến", Toast.LENGTH_SHORT).show();
+                binding.rvWarrantyHistory.setVisibility(View.GONE);
+                adapter.submitList(Collections.emptyList());
+            } else {
+                binding.layoutEmptyWarranties.setVisibility(View.GONE);
+                binding.rvWarrantyHistory.setVisibility(View.VISIBLE);
+                adapter.submitList(result);
+            }
+        });
+
+        viewModel.getOfflineNotice().observe(this, notice -> {
+            if (notice != null && !notice.isEmpty()) {
+                Toast.makeText(WarrantyHistoryActivity.this, notice, Toast.LENGTH_SHORT).show();
+                viewModel.clearOfflineNotice();
             }
         });
     }

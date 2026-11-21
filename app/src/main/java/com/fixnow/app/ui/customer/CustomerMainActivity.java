@@ -6,22 +6,25 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
 import com.fixnow.app.data.model.YeuCauSuaChua;
-import com.fixnow.app.data.repository.AuthRepository;
-import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityCustomerMainBinding;
 import com.fixnow.app.ui.auth.LoginActivity;
+import com.fixnow.app.ui.viewmodel.CustomerMainViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.OsmMapHelper;
@@ -30,28 +33,23 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.Query;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class CustomerMainActivity extends AppCompatActivity {
 
     private ActivityCustomerMainBinding binding;
-    private AuthRepository authRepo;
-    private FirebaseFirestore firestore;
+    private CustomerMainViewModel viewModel;
 
     private double currentLat = LocationHelper.DEFAULT_LAT;
     private double currentLng = LocationHelper.DEFAULT_LNG;
     private boolean hasDeviceLocation = false;
 
-    private ListenerRegistration activeRequestListener;
     private String activeRequestId;
-    private NguoiDung currentUser;
-    private NhaTro selectedProperty;
+    private boolean isUpdatingChipSelection = false;
+    private AlertDialog activeAddPropertyDialog;
 
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -69,25 +67,24 @@ public class CustomerMainActivity extends AppCompatActivity {
         binding = ActivityCustomerMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        authRepo = AuthRepository.getInstance();
-        firestore = FirebaseFirestore.getInstance();
+        viewModel = new ViewModelProvider(this).get(CustomerMainViewModel.class);
 
         setupUI();
         initLocationAndMap();
-        loadUserProfile();
+        observeViewModel();
+        viewModel.loadUserProfile();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        listenToActiveRequest();
+        viewModel.startListeningActiveRequest();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        RepairRepository.safeRemoveListener(activeRequestListener);
-        activeRequestListener = null;
+        viewModel.stopListeningActiveRequest();
     }
 
     private void setupUI() {
@@ -135,6 +132,67 @@ public class CustomerMainActivity extends AppCompatActivity {
         });
     }
 
+    private void observeViewModel() {
+        viewModel.getUserProfile().observe(this, this::renderUserProfile);
+        viewModel.getLandlordProperties().observe(this, this::renderLandlordProperties);
+        viewModel.getSelectedProperty().observe(this, this::applySelectedProperty);
+
+        viewModel.getActiveRequest().observe(this, req -> {
+            if (req != null && req.getMaYeuCau() != null && !req.getMaYeuCau().isEmpty()) {
+                activeRequestId = req.getMaYeuCau();
+                showActiveRequestBanner(req);
+            } else {
+                activeRequestId = null;
+                binding.cardActiveRequest.setVisibility(View.GONE);
+            }
+        });
+
+        viewModel.getIsSavingProperty().observe(this, isSaving -> {
+            if (activeAddPropertyDialog != null && activeAddPropertyDialog.isShowing()) {
+                Button positiveBtn = activeAddPropertyDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                if (positiveBtn != null) {
+                    positiveBtn.setEnabled(!Boolean.TRUE.equals(isSaving));
+                }
+            }
+        });
+
+        viewModel.getPropertyAddedEvent().observe(this, added -> {
+            if (Boolean.TRUE.equals(added)) {
+                viewModel.clearPropertyAddedEvent();
+                if (activeAddPropertyDialog != null && activeAddPropertyDialog.isShowing()) {
+                    activeAddPropertyDialog.dismiss();
+                    activeAddPropertyDialog = null;
+                }
+            }
+        });
+
+        viewModel.getToastMessage().observe(this, msg -> {
+            if (msg != null && !msg.isEmpty()) {
+                Toast.makeText(CustomerMainActivity.this, msg, Toast.LENGTH_SHORT).show();
+                viewModel.clearToastMessage();
+            }
+        });
+    }
+
+    private void renderUserProfile(@Nullable NguoiDung user) {
+        if (user == null) {
+            return;
+        }
+        String fullName = user.getHoTen() != null ? user.getHoTen().trim() : "";
+        if (!fullName.isEmpty()) {
+            binding.tvCustomerGreeting.setText("Xin chào, " + fullName + "!");
+            binding.tvUserAvatarInitial.setText(fullName.substring(0, 1).toUpperCase(Locale.getDefault()));
+        } else {
+            binding.tvUserAvatarInitial.setText("K");
+        }
+
+        if (Constants.ROLE_CHU_TRO.equals(user.getVaiTro())) {
+            binding.cardLandlordProperties.setVisibility(View.VISIBLE);
+        } else {
+            binding.cardLandlordProperties.setVisibility(View.GONE);
+        }
+    }
+
     private void openActiveTrackingScreen() {
         if (activeRequestId != null && !activeRequestId.isEmpty()) {
             Intent intent = new Intent(CustomerMainActivity.this, RequestTrackingActivity.class);
@@ -149,14 +207,15 @@ public class CustomerMainActivity extends AppCompatActivity {
             intent.putExtra(CreateRequestActivity.EXTRA_CATEGORY, category);
         }
 
-        if (selectedProperty != null) {
-            String formattedAddress = formatPropertyAddress(selectedProperty);
+        NhaTro currentSelected = viewModel.getSelectedProperty().getValue();
+        if (currentSelected != null) {
+            String formattedAddress = formatPropertyAddress(currentSelected);
             if (!formattedAddress.isEmpty()) {
                 intent.putExtra(CreateRequestActivity.EXTRA_ADDRESS, formattedAddress);
             }
-            if (selectedProperty.getViDo() != 0.0 && selectedProperty.getKinhDo() != 0.0) {
-                intent.putExtra(CreateRequestActivity.EXTRA_LAT, selectedProperty.getViDo());
-                intent.putExtra(CreateRequestActivity.EXTRA_LNG, selectedProperty.getKinhDo());
+            if (currentSelected.getViDo() != 0.0 && currentSelected.getKinhDo() != 0.0) {
+                intent.putExtra(CreateRequestActivity.EXTRA_LAT, currentSelected.getViDo());
+                intent.putExtra(CreateRequestActivity.EXTRA_LNG, currentSelected.getKinhDo());
             } else if (hasDeviceLocation) {
                 intent.putExtra(CreateRequestActivity.EXTRA_LAT, currentLat);
                 intent.putExtra(CreateRequestActivity.EXTRA_LNG, currentLng);
@@ -190,7 +249,8 @@ public class CustomerMainActivity extends AppCompatActivity {
             this.currentLng = longitude;
             this.hasDeviceLocation = !isFallback;
 
-            if (selectedProperty == null || selectedProperty.getViDo() == 0.0 || selectedProperty.getKinhDo() == 0.0) {
+            NhaTro currentSelected = viewModel.getSelectedProperty().getValue();
+            if (currentSelected == null || currentSelected.getViDo() == 0.0 || currentSelected.getKinhDo() == 0.0) {
                 renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
             }
         });
@@ -206,55 +266,24 @@ public class CustomerMainActivity extends AppCompatActivity {
         OsmMapHelper.addMarker(binding.mapViewCustomer, lat, lng, title, snippet);
     }
 
-    private void loadUserProfile() {
-        authRepo.getCurrentUserProfile(new AuthRepository.Callback<NguoiDung>() {
-            @Override
-            public void onSuccess(NguoiDung user) {
-                if (isFinishing() || isDestroyed() || user == null) {
-                    return;
-                }
-                currentUser = user;
-                String fullName = user.getHoTen() != null ? user.getHoTen().trim() : "";
-                if (!fullName.isEmpty()) {
-                    binding.tvCustomerGreeting.setText("Xin chào, " + fullName + "!");
-                    binding.tvUserAvatarInitial.setText(fullName.substring(0, 1).toUpperCase(Locale.getDefault()));
-                } else {
-                    binding.tvUserAvatarInitial.setText("K");
-                }
-
-                if (Constants.ROLE_CHU_TRO.equals(user.getVaiTro())) {
-                    binding.cardLandlordProperties.setVisibility(View.VISIBLE);
-                    renderLandlordProperties(user.getDanhSachNhaTro(), 0);
-                } else {
-                    binding.cardLandlordProperties.setVisibility(View.GONE);
-                    selectedProperty = null;
-                }
-            }
-
-            @Override
-            public void onError(Exception exception) {
-                // Giữ nguyên giao diện mặc định khi lỗi tải hồ sơ
-            }
-        });
-    }
-
-    private void renderLandlordProperties(List<NhaTro> properties, int preferredSelectIndex) {
+    private void renderLandlordProperties(List<NhaTro> properties) {
+        isUpdatingChipSelection = true;
         binding.chipGroupProperties.setOnCheckedStateChangeListener(null);
         binding.chipGroupProperties.removeAllViews();
 
         if (properties == null || properties.isEmpty()) {
-            selectedProperty = null;
             binding.chipGroupProperties.setVisibility(View.GONE);
             binding.tvLandlordEmpty.setVisibility(View.VISIBLE);
+            isUpdatingChipSelection = false;
             return;
         }
 
         binding.tvLandlordEmpty.setVisibility(View.GONE);
         binding.chipGroupProperties.setVisibility(View.VISIBLE);
 
-        int firstValidChipId = View.NO_ID;
+        NhaTro currentSelected = viewModel.getSelectedProperty().getValue();
         int targetSelectChipId = View.NO_ID;
-        int validIndex = 0;
+        int validCount = 0;
 
         for (NhaTro property : properties) {
             if (property == null || property.getTenNhaTro() == null || property.getTenNhaTro().trim().isEmpty()) {
@@ -271,43 +300,48 @@ public class CustomerMainActivity extends AppCompatActivity {
             chip.setTag(property);
 
             binding.chipGroupProperties.addView(chip);
+            validCount++;
 
-            if (firstValidChipId == View.NO_ID) {
-                firstValidChipId = chipId;
-            }
-            if (validIndex == preferredSelectIndex) {
+            if (targetSelectChipId == View.NO_ID && currentSelected != null && isSameProperty(currentSelected, property)) {
                 targetSelectChipId = chipId;
             }
-            validIndex++;
         }
 
-        if (firstValidChipId == View.NO_ID) {
-            selectedProperty = null;
+        if (validCount == 0) {
             binding.chipGroupProperties.setVisibility(View.GONE);
             binding.tvLandlordEmpty.setVisibility(View.VISIBLE);
+            isUpdatingChipSelection = false;
             return;
         }
 
+        if (targetSelectChipId != View.NO_ID) {
+            binding.chipGroupProperties.check(targetSelectChipId);
+        }
+
         binding.chipGroupProperties.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (isUpdatingChipSelection) {
+                return;
+            }
             if (checkedIds == null || checkedIds.isEmpty()) {
-                selectedProperty = null;
-                binding.tvCurrentAddress.setText("Xuân Thủy, Cầu Giấy, Hà Nội");
-                renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
+                viewModel.selectProperty(null);
                 return;
             }
             int checkedId = checkedIds.get(0);
             Chip selectedChip = group.findViewById(checkedId);
             if (selectedChip != null && selectedChip.getTag() instanceof NhaTro) {
-                applySelectedProperty((NhaTro) selectedChip.getTag());
+                viewModel.selectProperty((NhaTro) selectedChip.getTag());
             }
         });
-
-        int initialCheckId = targetSelectChipId != View.NO_ID ? targetSelectChipId : firstValidChipId;
-        binding.chipGroupProperties.check(initialCheckId);
+        isUpdatingChipSelection = false;
     }
 
-    private void applySelectedProperty(NhaTro property) {
-        selectedProperty = property;
+    private void applySelectedProperty(@Nullable NhaTro property) {
+        syncSelectedChip(property);
+        if (property == null) {
+            binding.tvCurrentAddress.setText("Xuân Thủy, Cầu Giấy, Hà Nội");
+            renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
+            return;
+        }
         String displayAddress = formatPropertyAddress(property);
         if (!displayAddress.isEmpty()) {
             binding.tvCurrentAddress.setText(displayAddress);
@@ -322,6 +356,48 @@ public class CustomerMainActivity extends AppCompatActivity {
         } else {
             renderMapAt(currentLat, currentLng, property.getTenNhaTro(), displayAddress);
         }
+    }
+
+    private void syncSelectedChip(@Nullable NhaTro selected) {
+        int childCount = binding.chipGroupProperties.getChildCount();
+        if (childCount == 0) {
+            return;
+        }
+        int targetChipId = View.NO_ID;
+        if (selected != null) {
+            for (int i = 0; i < childCount; i++) {
+                View child = binding.chipGroupProperties.getChildAt(i);
+                if (child instanceof Chip && isSameProperty(selected, child.getTag())) {
+                    targetChipId = child.getId();
+                    break;
+                }
+            }
+        }
+        if (targetChipId == View.NO_ID) {
+            if (binding.chipGroupProperties.getCheckedChipId() != View.NO_ID) {
+                isUpdatingChipSelection = true;
+                binding.chipGroupProperties.clearCheck();
+                isUpdatingChipSelection = false;
+            }
+        } else if (binding.chipGroupProperties.getCheckedChipId() != targetChipId) {
+            isUpdatingChipSelection = true;
+            binding.chipGroupProperties.check(targetChipId);
+            isUpdatingChipSelection = false;
+        }
+    }
+
+    private boolean isSameProperty(@NonNull NhaTro target, @Nullable Object tag) {
+        if (!(tag instanceof NhaTro)) {
+            return false;
+        }
+        if (target == tag) {
+            return true;
+        }
+        NhaTro other = (NhaTro) tag;
+        return Objects.equals(target.getTenNhaTro(), other.getTenNhaTro())
+                && Objects.equals(target.getDiaChi(), other.getDiaChi())
+                && Double.compare(target.getViDo(), other.getViDo()) == 0
+                && Double.compare(target.getKinhDo(), other.getKinhDo()) == 0;
     }
 
     private String formatPropertyAddress(NhaTro property) {
@@ -375,60 +451,37 @@ public class CustomerMainActivity extends AppCompatActivity {
                 .setNegativeButton("Hủy", null)
                 .create();
 
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String propName = etName.getText() != null ? etName.getText().toString().trim() : "";
-            String propAddress = etAddress.getText() != null ? etAddress.getText().toString().trim() : "";
-
-            if (propName.isEmpty()) {
-                tilName.setError("Vui lòng nhập tên nhà trọ");
-                return;
+        activeAddPropertyDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (activeAddPropertyDialog == d) {
+                activeAddPropertyDialog = null;
             }
-            tilName.setError(null);
+        });
 
-            if (propAddress.isEmpty()) {
-                tilAddress.setError("Vui lòng nhập địa chỉ khu trọ");
-                return;
-            }
-            tilAddress.setError(null);
+        dialog.setOnShowListener(d -> {
+            Button positiveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            positiveBtn.setEnabled(!Boolean.TRUE.equals(viewModel.getIsSavingProperty().getValue()));
+            positiveBtn.setOnClickListener(v -> {
+                String propName = etName.getText() != null ? etName.getText().toString().trim() : "";
+                String propAddress = etAddress.getText() != null ? etAddress.getText().toString().trim() : "";
 
-            String uid = authRepo.getCurrentUserId();
-            if (uid == null) {
-                Toast.makeText(this, "Phiên đăng nhập không hợp lệ", Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-                return;
-            }
-
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-            double propLat = hasDeviceLocation ? currentLat : 0.0;
-            double propLng = hasDeviceLocation ? currentLng : 0.0;
-            NhaTro newProperty = new NhaTro(propName, propAddress, propLat, propLng, "");
-
-            authRepo.addLandlordProperty(uid, newProperty, new AuthRepository.Callback<List<NhaTro>>() {
-                @Override
-                public void onSuccess(List<NhaTro> updatedList) {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    dialog.dismiss();
-                    if (currentUser != null) {
-                        currentUser.setDanhSachNhaTro(updatedList);
-                    }
-                    int selectIndex = updatedList != null && !updatedList.isEmpty() ? updatedList.size() - 1 : 0;
-                    renderLandlordProperties(updatedList, selectIndex);
-                    Toast.makeText(CustomerMainActivity.this, R.string.landlord_property_added, Toast.LENGTH_SHORT).show();
+                if (propName.isEmpty()) {
+                    tilName.setError("Vui lòng nhập tên nhà trọ");
+                    return;
                 }
+                tilName.setError(null);
 
-                @Override
-                public void onError(Exception exception) {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
-                    String msg = exception.getMessage() != null ? exception.getMessage() : "Không thể lưu khu trọ";
-                    Toast.makeText(CustomerMainActivity.this, msg, Toast.LENGTH_LONG).show();
+                if (propAddress.isEmpty()) {
+                    tilAddress.setError("Vui lòng nhập địa chỉ khu trọ");
+                    return;
                 }
+                tilAddress.setError(null);
+
+                double propLat = hasDeviceLocation ? currentLat : 0.0;
+                double propLng = hasDeviceLocation ? currentLng : 0.0;
+                viewModel.addLandlordProperty(propName, propAddress, propLat, propLng);
             });
-        }));
+        });
 
         dialog.show();
     }
@@ -438,7 +491,7 @@ public class CustomerMainActivity extends AppCompatActivity {
                 .setTitle(R.string.logout_confirm_title)
                 .setMessage(R.string.logout_confirm_message)
                 .setPositiveButton(R.string.action_logout, (dialog, which) -> {
-                    authRepo.logout();
+                    viewModel.logout();
                     Intent intent = new Intent(CustomerMainActivity.this, LoginActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
@@ -446,44 +499,6 @@ public class CustomerMainActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
-    }
-
-    private void listenToActiveRequest() {
-        String uid = authRepo.getCurrentUserId();
-        if (uid == null) {
-            return;
-        }
-
-        RepairRepository.safeRemoveListener(activeRequestListener);
-        activeRequestListener = firestore.collection(Constants.COLLECTION_YEU_CAU)
-                .whereEqualTo("maKhachHang", uid)
-                .whereIn("trangThai", Arrays.asList(
-                        Constants.STATUS_CHO_BAO_GIA,
-                        Constants.STATUS_DA_CHOT,
-                        Constants.STATUS_DANG_SUA,
-                        Constants.STATUS_CHO_NGHIEM_THU
-                ))
-                .orderBy("ngayTao", Query.Direction.DESCENDING)
-                .limit(1)
-                .addSnapshotListener((snapshots, error) -> {
-                    if (error != null || isFinishing() || isDestroyed()) {
-                        return;
-                    }
-
-                    if (snapshots != null && !snapshots.isEmpty()) {
-                        YeuCauSuaChua req = snapshots.getDocuments().get(0).toObject(YeuCauSuaChua.class);
-                        if (req != null) {
-                            String docId = req.getMaYeuCau() != null && !req.getMaYeuCau().isEmpty()
-                                    ? req.getMaYeuCau()
-                                    : snapshots.getDocuments().get(0).getId();
-                            activeRequestId = docId;
-                            showActiveRequestBanner(req);
-                            return;
-                        }
-                    }
-                    activeRequestId = null;
-                    binding.cardActiveRequest.setVisibility(View.GONE);
-                });
     }
 
     private void showActiveRequestBanner(YeuCauSuaChua req) {
@@ -540,6 +555,10 @@ public class CustomerMainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (activeAddPropertyDialog != null && activeAddPropertyDialog.isShowing()) {
+            activeAddPropertyDialog.dismiss();
+            activeAddPropertyDialog = null;
+        }
         if (binding != null && binding.mapViewCustomer != null) {
             binding.mapViewCustomer.onDetach();
         }

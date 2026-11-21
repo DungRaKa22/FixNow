@@ -10,39 +10,43 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.BaoGia;
+import com.fixnow.app.data.model.BaoHanhDanhGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityRequestTrackingBinding;
 import com.fixnow.app.ui.adapter.BaoGiaAdapter;
+import com.fixnow.app.ui.viewmodel.RequestTrackingViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.OsmMapHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.firebase.firestore.ListenerRegistration;
 
 import org.osmdroid.util.GeoPoint;
 
 import java.util.List;
 import java.util.Locale;
 
-public class RequestTrackingActivity extends AppCompatActivity {
+public class RequestTrackingActivity extends AppCompatActivity
+        implements CompleteAndReviewDialog.OnReviewCompletedListener {
 
     public static final String EXTRA_REQUEST_ID = "requestId";
+    private static final String KEY_REVIEW_DIALOG_SHOWN = "review_dialog_shown";
 
     private ActivityRequestTrackingBinding binding;
+    private RequestTrackingViewModel viewModel;
     private String requestId;
     private YeuCauSuaChua currentRequest;
     private BaoGiaAdapter quoteAdapter;
 
-    private ListenerRegistration requestRegistration;
-    private ListenerRegistration quotesRegistration;
     private ObjectAnimator radarPulseAnimator;
     private boolean isReviewDialogShown = false;
     private boolean isMapInitialized = false;
@@ -53,6 +57,10 @@ public class RequestTrackingActivity extends AppCompatActivity {
         binding = ActivityRequestTrackingBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        if (savedInstanceState != null) {
+            isReviewDialogShown = savedInstanceState.getBoolean(KEY_REVIEW_DIALOG_SHOWN, false);
+        }
+
         requestId = getIntent().getStringExtra(EXTRA_REQUEST_ID);
         if (requestId == null || requestId.trim().isEmpty()) {
             Toast.makeText(this, "Không tìm thấy mã yêu cầu", Toast.LENGTH_SHORT).show();
@@ -60,19 +68,32 @@ public class RequestTrackingActivity extends AppCompatActivity {
             return;
         }
 
+        viewModel = new ViewModelProvider(this).get(RequestTrackingViewModel.class);
+
         initViews();
+        observeViewModel();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KEY_REVIEW_DIALOG_SHOWN, isReviewDialogShown);
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        startListening();
+        if (viewModel != null && requestId != null && !requestId.trim().isEmpty()) {
+            viewModel.startListening(requestId);
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        stopListening();
+        if (viewModel != null) {
+            viewModel.stopListening();
+        }
         stopRadarPulse();
     }
 
@@ -117,55 +138,42 @@ public class RequestTrackingActivity extends AppCompatActivity {
         });
     }
 
-    private void startListening() {
-        stopListening();
-
-        requestRegistration = RepairRepository.getInstance().listenToRequest(requestId, new RepairRepository.RequestListener() {
-            @Override
-            public void onUpdate(YeuCauSuaChua request) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
+    private void observeViewModel() {
+        viewModel.getRequest().observe(this, request -> {
+            if (request != null) {
                 currentRequest = request;
                 updateRequestUI(request);
             }
+        });
 
-            @Override
-            public void onError(Exception e) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                Toast.makeText(RequestTrackingActivity.this, "Lỗi lắng nghe yêu cầu: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        viewModel.getQuotations().observe(this, quotations -> {
+            long aiMaxPrice = (currentRequest != null && currentRequest.getChanDoanAi() != null)
+                    ? currentRequest.getChanDoanAi().getEstimatedMaxPrice() : 0;
+            quoteAdapter.updateQuotes(quotations, aiMaxPrice);
+            updateQuotesVisibility(quotations);
+        });
+
+        viewModel.getIsProcessing().observe(this, processing ->
+                binding.btnCancelRequest.setEnabled(!Boolean.TRUE.equals(processing)));
+
+        viewModel.getToastMessage().observe(this, msg -> {
+            if (msg != null && !msg.isEmpty()) {
+                Toast.makeText(RequestTrackingActivity.this, msg, Toast.LENGTH_SHORT).show();
+                viewModel.clearToastMessage();
             }
         });
 
-        quotesRegistration = RepairRepository.getInstance().listenToQuotations(requestId, new RepairRepository.QuotationsListener() {
-            @Override
-            public void onUpdate(List<BaoGia> quotations) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                long aiMaxPrice = (currentRequest != null && currentRequest.getChanDoanAi() != null)
-                        ? currentRequest.getChanDoanAi().getEstimatedMaxPrice() : 0;
-                quoteAdapter.updateQuotes(quotations, aiMaxPrice);
-                updateQuotesVisibility(quotations);
-            }
-
-            @Override
-            public void onError(Exception e) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                Toast.makeText(RequestTrackingActivity.this, "Lỗi danh sách báo giá: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        viewModel.getAcceptSuccess().observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                viewModel.clearActionEvents();
             }
         });
-    }
 
-    private void stopListening() {
-        RepairRepository.safeRemoveListener(requestRegistration);
-        requestRegistration = null;
-        RepairRepository.safeRemoveListener(quotesRegistration);
-        quotesRegistration = null;
+        viewModel.getCancelSuccess().observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                viewModel.clearActionEvents();
+            }
+        });
     }
 
     private void updateQuotesVisibility(List<BaoGia> quotations) {
@@ -444,12 +452,15 @@ public class RequestTrackingActivity extends AppCompatActivity {
                 || getSupportFragmentManager().findFragmentByTag("CompleteAndReviewDialog") != null) {
             return;
         }
-        CompleteAndReviewDialog dialog = CompleteAndReviewDialog.newInstance(request, baoHanh -> {
-            if (!isFinishing() && !isDestroyed()) {
-                Toast.makeText(RequestTrackingActivity.this, "Cảm ơn bạn đã đánh giá dịch vụ!", Toast.LENGTH_SHORT).show();
-            }
-        });
+        CompleteAndReviewDialog dialog = CompleteAndReviewDialog.newInstance(request, this);
         dialog.show(getSupportFragmentManager(), "CompleteAndReviewDialog");
+    }
+
+    @Override
+    public void onCompleted(BaoHanhDanhGia baoHanh) {
+        if (!isFinishing() && !isDestroyed()) {
+            Toast.makeText(RequestTrackingActivity.this, "Cảm ơn bạn đã đánh giá dịch vụ!", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void showConfirmAcceptQuoteDialog(BaoGia quote) {
@@ -457,54 +468,18 @@ public class RequestTrackingActivity extends AppCompatActivity {
                 .setTitle("Xác nhận chọn thợ")
                 .setMessage("Bạn có chắc chắn muốn chọn thợ " + quote.getTenTho() +
                         " với mức giá thỏa thuận " + RepairRepository.formatVnd(quote.getGiaDeXuat()) + " không?")
-                .setPositiveButton("Đồng ý", (dialog, which) -> acceptQuote(quote))
+                .setPositiveButton("Đồng ý", (dialog, which) -> viewModel.acceptQuotation(requestId, quote))
                 .setNegativeButton("Xem lại", null)
                 .show();
-    }
-
-    private void acceptQuote(BaoGia quote) {
-        RepairRepository.getInstance().acceptQuotation(requestId, quote, new RepairRepository.Callback<Void>() {
-            @Override
-            public void onSuccess(Void result) {
-                if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(RequestTrackingActivity.this, "Đã chốt thợ thành công!", Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            @Override
-            public void onError(Exception e) {
-                if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(RequestTrackingActivity.this, "Không thể chốt thợ: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                }
-            }
-        });
     }
 
     private void showCancelConfirmDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Hủy yêu cầu sửa chữa")
                 .setMessage("Bạn có chắc chắn muốn hủy yêu cầu sửa chữa này không? Các thợ sẽ không thể gửi báo giá nữa.")
-                .setPositiveButton("Hủy yêu cầu", (dialog, which) -> cancelRequest())
+                .setPositiveButton("Hủy yêu cầu", (dialog, which) -> viewModel.cancelRequest(requestId))
                 .setNegativeButton("Giữ lại", null)
                 .show();
-    }
-
-    private void cancelRequest() {
-        RepairRepository.getInstance().cancelRequest(requestId, new RepairRepository.Callback<Void>() {
-            @Override
-            public void onSuccess(Void result) {
-                if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(RequestTrackingActivity.this, "Đã hủy yêu cầu sửa chữa", Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            @Override
-            public void onError(Exception e) {
-                if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(RequestTrackingActivity.this, "Không thể hủy: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                }
-            }
-        });
     }
 
     private String formatCategoryLabel(String categoryCode) {

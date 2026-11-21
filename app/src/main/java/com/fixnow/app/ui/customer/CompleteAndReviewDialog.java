@@ -10,14 +10,15 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.BaoHanhDanhGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
-import com.fixnow.app.data.repository.ReviewWarrantyRepository;
 import com.fixnow.app.databinding.DialogCompleteAndReviewBinding;
+import com.fixnow.app.ui.viewmodel.CompleteReviewViewModel;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 
@@ -30,6 +31,7 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
     private static final String ARG_REQUEST = "arg_request";
 
     private DialogCompleteAndReviewBinding binding;
+    private CompleteReviewViewModel viewModel;
     private YeuCauSuaChua currentRequest;
     private OnReviewCompletedListener listener;
 
@@ -96,8 +98,11 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
             return;
         }
 
+        viewModel = new ViewModelProvider(this).get(CompleteReviewViewModel.class);
+
         bindRequestData();
         setupListeners();
+        observeViewModel();
     }
 
     private void bindRequestData() {
@@ -135,6 +140,29 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
         setupQuickReviewChip(binding.chipDonDepSachSe, getString(R.string.review_chip_clean));
     }
 
+    private void observeViewModel() {
+        viewModel.getIsSubmitting().observe(getViewLifecycleOwner(), submitting ->
+                setLoading(Boolean.TRUE.equals(submitting)));
+
+        viewModel.getCompletedWarranty().observe(getViewLifecycleOwner(), result -> {
+            if (result != null) {
+                viewModel.clearCompletedWarranty();
+                Toast.makeText(requireContext(), "Đã nghiệm thu và kích hoạt bảo hành điện tử thành công!", Toast.LENGTH_LONG).show();
+                if (listener != null) {
+                    listener.onCompleted(result);
+                }
+                dismissAllowingStateLoss();
+            }
+        });
+
+        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), msg -> {
+            if (msg != null && !msg.isEmpty()) {
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                viewModel.clearErrorMessage();
+            }
+        });
+    }
+
     private void setupQuickReviewChip(Chip chip, String text) {
         chip.setOnClickListener(v -> {
             String current = binding.etReviewComment.getText() != null
@@ -153,41 +181,11 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
             return;
         }
         float rating = binding.ratingBar.getRating();
-        if (rating < 1.0f) {
-            rating = 1.0f;
-        }
-
         String comment = binding.etReviewComment.getText() != null
                 ? binding.etReviewComment.getText().toString().trim()
                 : "";
 
-        setLoading(true);
-
-        ReviewWarrantyRepository.getInstance().completeJobAndReviewTransaction(
-                requireContext().getApplicationContext(),
-                currentRequest,
-                rating,
-                comment,
-                new ReviewWarrantyRepository.Callback<BaoHanhDanhGia>() {
-                    @Override
-                    public void onSuccess(BaoHanhDanhGia result) {
-                        if (!isAdded() || binding == null) return;
-                        setLoading(false);
-                        Toast.makeText(requireContext(), "Đã nghiệm thu và kích hoạt bảo hành điện tử thành công!", Toast.LENGTH_LONG).show();
-                        if (listener != null) {
-                            listener.onCompleted(result);
-                        }
-                        dismissAllowingStateLoss();
-                    }
-
-                    @Override
-                    public void onError(Exception exception) {
-                        if (!isAdded() || binding == null) return;
-                        setLoading(false);
-                        Toast.makeText(requireContext(), "Nghiệm thu thất bại: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                }
-        );
+        viewModel.submitReview(requireContext(), currentRequest, rating, comment);
     }
 
     private void setLoading(boolean isLoading) {

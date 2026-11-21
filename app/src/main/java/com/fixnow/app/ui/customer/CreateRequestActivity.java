@@ -16,18 +16,13 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.KetQuaChanDoanAi;
-import com.fixnow.app.data.model.NguoiDung;
-import com.fixnow.app.data.model.YeuCauSuaChua;
-import com.fixnow.app.data.remote.ai.AiDiagnosticService;
-import com.fixnow.app.data.remote.ai.AiProviderManager;
-import com.fixnow.app.data.remote.media.CloudinaryUploader;
-import com.fixnow.app.data.remote.media.MediaCompressor;
-import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityCreateRequestBinding;
+import com.fixnow.app.ui.viewmodel.CreateRequestViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
@@ -35,10 +30,7 @@ import com.fixnow.app.utils.LocationHelper;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class CreateRequestActivity extends AppCompatActivity {
 
@@ -48,20 +40,14 @@ public class CreateRequestActivity extends AppCompatActivity {
     public static final String EXTRA_LNG = "extra_lng";
 
     private static final String KEY_PENDING_CAMERA_URI = "pending_camera_uri";
+    private static final String KEY_SELECTED_IMAGE_URI = "selected_image_uri";
 
     private ActivityCreateRequestBinding binding;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-
-    private AiProviderManager aiProviderManager;
-    private RepairRepository repairRepository;
-    private AuthRepository authRepository;
+    private CreateRequestViewModel viewModel;
 
     private Uri selectedImageUri;
     private Uri pendingCameraImageUri;
-    private String base64Image;
-    private KetQuaChanDoanAi currentAiResult;
     private String preselectedCategory;
-    private NguoiDung currentUserProfile;
 
     private double currentLat = LocationHelper.DEFAULT_LAT;
     private double currentLng = LocationHelper.DEFAULT_LNG;
@@ -116,17 +102,25 @@ public class CreateRequestActivity extends AppCompatActivity {
         binding = ActivityCreateRequestBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        if (savedInstanceState != null) {
-            pendingCameraImageUri = savedInstanceState.getParcelable(KEY_PENDING_CAMERA_URI);
-        }
+        viewModel = new ViewModelProvider(this).get(CreateRequestViewModel.class);
 
-        aiProviderManager = AiProviderManager.getInstance();
-        repairRepository = RepairRepository.getInstance();
-        authRepository = AuthRepository.getInstance();
+        if (savedInstanceState != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pendingCameraImageUri = savedInstanceState.getParcelable(KEY_PENDING_CAMERA_URI, Uri.class);
+                selectedImageUri = savedInstanceState.getParcelable(KEY_SELECTED_IMAGE_URI, Uri.class);
+            } else {
+                pendingCameraImageUri = savedInstanceState.getParcelable(KEY_PENDING_CAMERA_URI);
+                selectedImageUri = savedInstanceState.getParcelable(KEY_SELECTED_IMAGE_URI);
+            }
+            if (selectedImageUri != null) {
+                showSelectedImagePreview(selectedImageUri);
+            }
+        }
 
         readIntentExtras();
         setupListeners();
-        preloadUserProfile();
+        observeViewModel();
+        viewModel.preloadUserProfile();
         requestLocationAndNotificationPermissions();
     }
 
@@ -135,6 +129,17 @@ public class CreateRequestActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         if (pendingCameraImageUri != null) {
             outState.putParcelable(KEY_PENDING_CAMERA_URI, pendingCameraImageUri);
+        }
+        if (selectedImageUri != null) {
+            outState.putParcelable(KEY_SELECTED_IMAGE_URI, selectedImageUri);
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (Boolean.TRUE.equals(viewModel.getIsAiScanning().getValue())) {
+            setAiLoading(true);
         }
     }
 
@@ -179,21 +184,39 @@ public class CreateRequestActivity extends AppCompatActivity {
         binding.btnSubmitRequest.setOnClickListener(v -> performSubmitRequest());
     }
 
-    private void preloadUserProfile() {
-        if (authRepository.getCurrentUserId() == null) {
-            return;
-        }
-        authRepository.getCurrentUserProfile(new AuthRepository.Callback<NguoiDung>() {
-            @Override
-            public void onSuccess(NguoiDung user) {
-                if (!isFinishing() && !isDestroyed()) {
-                    currentUserProfile = user;
-                }
-            }
+    private void observeViewModel() {
+        viewModel.getIsAiScanning().observe(this, isScanning ->
+                setAiLoading(Boolean.TRUE.equals(isScanning)));
 
-            @Override
-            public void onError(Exception exception) {
-                // Fallback an toàn khi gửi đơn
+        viewModel.getAiResult().observe(this, result -> {
+            if (result != null) {
+                displayAiResult(result);
+            }
+        });
+
+        viewModel.getIsSubmitting().observe(this, isSubmitting ->
+                setSubmitLoading(Boolean.TRUE.equals(isSubmitting)));
+
+        viewModel.getCreatedRequestId().observe(this, requestId -> {
+            if (requestId != null && !requestId.trim().isEmpty()) {
+                viewModel.clearCreatedRequestId();
+                Intent intent = new Intent(CreateRequestActivity.this, RequestTrackingActivity.class);
+                intent.putExtra(RequestTrackingActivity.EXTRA_REQUEST_ID, requestId);
+                startActivity(intent);
+                finish();
+            }
+        });
+
+        viewModel.getDescriptionError().observe(this, error ->
+                binding.tilDescription.setError(error));
+
+        viewModel.getAddressError().observe(this, error ->
+                binding.tilAddress.setError(error));
+
+        viewModel.getToastMessage().observe(this, msg -> {
+            if (msg != null && !msg.isEmpty()) {
+                Toast.makeText(CreateRequestActivity.this, msg, Toast.LENGTH_LONG).show();
+                viewModel.clearToastMessage();
             }
         });
     }
@@ -256,97 +279,24 @@ public class CreateRequestActivity extends AppCompatActivity {
 
     private void handleImageSelected(Uri uri) {
         this.selectedImageUri = uri;
-        this.base64Image = null;
+        showSelectedImagePreview(uri);
+        viewModel.processSelectedImage(this, uri);
+    }
+
+    private void showSelectedImagePreview(Uri uri) {
         binding.ivPreview.setImageURI(uri);
         binding.cardPreviewWrapper.setVisibility(View.VISIBLE);
         binding.layoutPlaceholder.setVisibility(View.GONE);
-
-        // Nén ảnh sang Base64 trong background thread cho AI
-        executor.execute(() -> {
-            try {
-                String encoded = MediaCompressor.compressImageToBase64(
-                        CreateRequestActivity.this,
-                        uri,
-                        MediaCompressor.DEFAULT_MAX_WIDTH,
-                        MediaCompressor.DEFAULT_MAX_HEIGHT,
-                        MediaCompressor.DEFAULT_JPEG_QUALITY
-                );
-                if (!isFinishing() && !isDestroyed()) {
-                    base64Image = encoded;
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        });
     }
 
     private void performAiDiagnosis() {
         String description = binding.etDescription.getText() != null
                 ? binding.etDescription.getText().toString().trim()
                 : "";
-
-        if (base64Image == null && selectedImageUri == null && description.isEmpty()) {
-            Toast.makeText(this, "Vui lòng chụp ảnh sự cố hoặc nhập mô tả để AI chẩn đoán", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        setAiLoading(true);
-
-        if (base64Image == null && selectedImageUri != null) {
-            // Đảm bảo ảnh vừa chọn được nén xong trước khi gửi AI
-            executor.execute(() -> {
-                try {
-                    String encoded = MediaCompressor.compressImageToBase64(
-                            CreateRequestActivity.this,
-                            selectedImageUri,
-                            MediaCompressor.DEFAULT_MAX_WIDTH,
-                            MediaCompressor.DEFAULT_MAX_HEIGHT,
-                            MediaCompressor.DEFAULT_JPEG_QUALITY
-                    );
-                    base64Image = encoded;
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-                runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed()) {
-                        invokeAiDiagnosticService(description);
-                    }
-                });
-            });
-        } else {
-            invokeAiDiagnosticService(description);
-        }
-    }
-
-    private void invokeAiDiagnosticService(String description) {
-        aiProviderManager.diagnoseIssue(base64Image, description, new AiDiagnosticService.Callback() {
-            @Override
-            public void onSuccess(KetQuaChanDoanAi result) {
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    setAiLoading(false);
-                    displayAiResult(result);
-                });
-            }
-
-            @Override
-            public void onError(Exception error) {
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    setAiLoading(false);
-                    String msg = error != null && error.getMessage() != null ? error.getMessage() : "Không thể phân tích";
-                    Toast.makeText(CreateRequestActivity.this, "AI gặp lỗi: " + msg, Toast.LENGTH_LONG).show();
-                });
-            }
-        });
+        viewModel.diagnoseIssue(this, selectedImageUri, description);
     }
 
     private void displayAiResult(KetQuaChanDoanAi result) {
-        this.currentAiResult = result;
         binding.cardAiResult.setVisibility(View.VISIBLE);
 
         binding.tvAiDetectedIssue.setText(result.getDetectedIssue());
@@ -375,165 +325,19 @@ public class CreateRequestActivity extends AppCompatActivity {
         String description = binding.etDescription.getText() != null
                 ? binding.etDescription.getText().toString().trim()
                 : "";
-
-        if (description.isEmpty()) {
-            binding.tilDescription.setError("Vui lòng mô tả sự cố");
-            return;
-        }
-        binding.tilDescription.setError(null);
-
         String address = binding.etAddress.getText() != null
                 ? binding.etAddress.getText().toString().trim()
                 : "";
-        if (address.isEmpty()) {
-            binding.tilAddress.setError("Vui lòng nhập địa chỉ sửa chữa");
-            return;
-        }
-        binding.tilAddress.setError(null);
 
-        setSubmitLoading(true);
-
-        if (selectedImageUri != null) {
-            executor.execute(() -> {
-                try {
-                    File tempFile = File.createTempFile("fixnow_upload_", ".jpg", getCacheDir());
-                    MediaCompressor.compressImageToFile(
-                            CreateRequestActivity.this,
-                            selectedImageUri,
-                            tempFile,
-                            MediaCompressor.DEFAULT_MAX_WIDTH,
-                            MediaCompressor.DEFAULT_MAX_HEIGHT,
-                            MediaCompressor.DEFAULT_JPEG_QUALITY
-                    );
-
-                    CloudinaryUploader.uploadFile(tempFile, new CloudinaryUploader.Callback() {
-                        @Override
-                        public void onSuccess(String secureUrl, String publicId) {
-                            runOnUiThread(() -> {
-                                if (!isFinishing() && !isDestroyed()) {
-                                    resolveProfileAndCreateRequest(description, address, secureUrl);
-                                }
-                            });
-                        }
-
-                        @Override
-                        public void onProgress(long bytes, long totalBytes) {
-                        }
-
-                        @Override
-                        public void onError(String error) {
-                            runOnUiThread(() -> {
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-                                Toast.makeText(CreateRequestActivity.this, "Tải ảnh không thành công, tiếp tục đăng đơn...", Toast.LENGTH_SHORT).show();
-                                resolveProfileAndCreateRequest(description, address, "");
-                            });
-                        }
-                    });
-                } catch (Exception e) {
-                    runOnUiThread(() -> {
-                        if (!isFinishing() && !isDestroyed()) {
-                            resolveProfileAndCreateRequest(description, address, "");
-                        }
-                    });
-                }
-            });
-        } else {
-            resolveProfileAndCreateRequest(description, address, "");
-        }
-    }
-
-    private void resolveProfileAndCreateRequest(String description, String address, String imageUrl) {
-        if (currentUserProfile != null) {
-            createFirestoreRequest(currentUserProfile, description, address, imageUrl);
-            return;
-        }
-
-        if (authRepository.getCurrentUserId() == null) {
-            createFirestoreRequest(null, description, address, imageUrl);
-            return;
-        }
-
-        authRepository.getCurrentUserProfile(new AuthRepository.Callback<NguoiDung>() {
-            @Override
-            public void onSuccess(NguoiDung user) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                currentUserProfile = user;
-                createFirestoreRequest(user, description, address, imageUrl);
-            }
-
-            @Override
-            public void onError(Exception exception) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                createFirestoreRequest(null, description, address, imageUrl);
-            }
-        });
-    }
-
-    private void createFirestoreRequest(NguoiDung user, String description, String address, String imageUrl) {
-        YeuCauSuaChua req = new YeuCauSuaChua();
-        req.setMoTaSuCo(description);
-        req.setDiaChiText(address);
-        req.setViDo(currentLat);
-        req.setKinhDo(currentLng);
-
-        if (imageUrl != null && !imageUrl.isEmpty()) {
-            req.setDanhSachAnh(Collections.singletonList(imageUrl));
-        }
-
-        String aiCategory = currentAiResult != null && currentAiResult.getCategoryCode() != null
-                ? currentAiResult.getCategoryCode().trim()
-                : "";
-        if (currentAiResult != null) {
-            req.setChanDoanAi(currentAiResult);
-        }
-        if (!aiCategory.isEmpty()) {
-            req.setChuyenMon(aiCategory);
-        } else if (preselectedCategory != null && !preselectedCategory.trim().isEmpty()) {
-            req.setChuyenMon(preselectedCategory);
-        } else {
-            req.setChuyenMon(Constants.CAT_GIA_DUNG);
-        }
-
-        String uid = authRepository.getCurrentUserId() != null ? authRepository.getCurrentUserId() : "guest_user";
-        String customerName = (user != null && user.getHoTen() != null && !user.getHoTen().trim().isEmpty())
-                ? user.getHoTen().trim()
-                : "Khách hàng FixNow";
-        String customerPhone = (user != null && user.getSoDienThoai() != null && !user.getSoDienThoai().trim().isEmpty())
-                ? user.getSoDienThoai().trim()
-                : "";
-
-        RepairRepository.prepareRequestForSubmission(req, uid, customerName, customerPhone);
-
-        repairRepository.createRepairRequest(req, new RepairRepository.Callback<String>() {
-            @Override
-            public void onSuccess(String requestId) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                setSubmitLoading(false);
-                Toast.makeText(CreateRequestActivity.this, "Đăng yêu cầu thành công! Đang phát sóng tìm thợ...", Toast.LENGTH_LONG).show();
-                Intent intent = new Intent(CreateRequestActivity.this, RequestTrackingActivity.class);
-                intent.putExtra(RequestTrackingActivity.EXTRA_REQUEST_ID, requestId);
-                startActivity(intent);
-                finish();
-            }
-
-            @Override
-            public void onError(Exception exception) {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                setSubmitLoading(false);
-                String msg = exception.getMessage() != null ? exception.getMessage() : "Đăng đơn thất bại";
-                Toast.makeText(CreateRequestActivity.this, msg, Toast.LENGTH_LONG).show();
-            }
-        });
+        viewModel.submitRequest(
+                this,
+                selectedImageUri,
+                description,
+                address,
+                currentLat,
+                currentLng,
+                preselectedCategory
+        );
     }
 
     private String formatCategoryLabel(String categoryCode) {
@@ -565,11 +369,5 @@ public class CreateRequestActivity extends AppCompatActivity {
         binding.progressBarSubmit.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnSubmitRequest.setEnabled(!isLoading);
         binding.btnSubmitRequest.setText(isLoading ? "" : getString(R.string.cta_find_technician_5km));
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdownNow();
     }
 }
