@@ -88,10 +88,12 @@ Fixnow/
 │       │   │   │   ├── auth/         # LoginActivity, RegisterRoleActivity
 │       │   │   │   ├── customer/     # CustomerMain, CreateRequest, RequestTracking, WarrantyHistory, CompleteAndReviewDialog
 │       │   │   │   ├── technician/   # TechnicianMain, NearbyJobAdapter, JobDetailQuote, ActiveJobProgress
-│       │   │   │   └── adapter/      # BaoGiaAdapter, WarrantyHistoryAdapter
+│       │   │   │   ├── adapter/      # BaoGiaAdapter, WarrantyHistoryAdapter
+│       │   │   │   └── viewmodel/    # 10 MVVM ViewModels (Login, RegisterRole, CustomerMain, CreateRequest, RequestTracking, TechnicianMain, JobDetailQuote, ActiveJobProgress, WarrantyHistory, CompleteReview)
 │       │   │   └── utils/            # Constants, LocationHelper, OsmMapHelper, FixBotFeedbackHelper
 │       │   └── res/                  # values/, values-night/, drawable/ (30+ vectors & shapes), layout/, menu/, xml/
-│       └── test/java/com/fixnow/app/ # 11 JUnit4 test suites (40 unit tests)
+│       ├── androidTest/java/com/fixnow/app/ # 5 Espresso UI test suites + ExampleInstrumentedTest
+│       └── test/java/com/fixnow/app/ # 21 JUnit4 test suites (81 unit tests)
 ├── docs/
 │   ├── superpowers/                  # Design specs & Implementation plans
 │   └── ui/                           # fixnow-stitch-design-system.md & stitch-screens/ (5 HTMLs + 5 PNGs)
