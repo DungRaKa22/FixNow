@@ -1,0 +1,200 @@
+package com.fixnow.app.ui.viewmodel;
+
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+
+import com.fixnow.app.data.model.NguoiDung;
+import com.fixnow.app.data.model.YeuCauSuaChua;
+import com.fixnow.app.data.repository.AuthRepository;
+import com.fixnow.app.data.repository.GeoTechnicianRepository;
+import com.fixnow.app.utils.Constants;
+import com.google.firebase.firestore.ListenerRegistration;
+
+import org.junit.Rule;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+public class TechnicianMainViewModelTest {
+
+    @Rule
+    public InstantTaskExecutorRule instantTaskRule = new InstantTaskExecutorRule();
+
+    private static class FakeAuthRepository extends AuthRepository {
+        String uid = "tech_01";
+        int profileCalls = 0;
+        int logoutCalls = 0;
+        NguoiDung profileToReturn;
+        Exception profileError;
+
+        FakeAuthRepository() {
+            super(null, null);
+        }
+
+        @Override
+        public String getCurrentUserId() {
+            return uid;
+        }
+
+        @Override
+        public void getCurrentUserProfile(Callback<NguoiDung> callback) {
+            profileCalls++;
+            if (profileError != null) {
+                callback.onError(profileError);
+            } else {
+                callback.onSuccess(profileToReturn);
+            }
+        }
+
+        @Override
+        public void logout() {
+            logoutCalls++;
+        }
+    }
+
+    private static class FakeGeoTechnicianRepository extends GeoTechnicianRepository {
+        List<String> lastSkills;
+        List<YeuCauSuaChua> jobsToReturn = Collections.emptyList();
+        Exception radarErrorToReturn;
+        Exception onlineStatusError;
+        ActiveJobListener lastActiveJobListener;
+        final List<AtomicBoolean> removedFlags = new ArrayList<>();
+
+        FakeGeoTechnicianRepository() {
+            super(null);
+        }
+
+        @Override
+        public void getNearbyRequests(double techLat, double techLng, List<String> techSkills, Callback<List<YeuCauSuaChua>> callback) {
+            lastSkills = techSkills;
+            if (radarErrorToReturn != null) {
+                callback.onError(radarErrorToReturn);
+            } else {
+                callback.onSuccess(jobsToReturn);
+            }
+        }
+
+        @Override
+        public void updateTechnicianOnlineStatus(String uid, boolean isOnline, double lat, double lng, Callback<Void> callback) {
+            if (onlineStatusError != null) {
+                callback.onError(onlineStatusError);
+            } else {
+                callback.onSuccess(null);
+            }
+        }
+
+        @Override
+        public ListenerRegistration listenToTechnicianActiveJob(String maTho, ActiveJobListener listener) {
+            lastActiveJobListener = listener;
+            AtomicBoolean removed = new AtomicBoolean(false);
+            removedFlags.add(removed);
+            return () -> removed.set(true);
+        }
+    }
+
+    @Test
+    public void testLoadProfileGuardsDuplicatesAndScanNearbyJobsUsesTechSkills() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();
+
+        NguoiDung tech = new NguoiDung();
+        tech.setUid("tech_01");
+        tech.setHoTen("Nguyễn Văn Thợ");
+        tech.setTrangThaiTrucTuyen(true);
+        tech.setKyNang(Arrays.asList(Constants.CAT_DIEN, Constants.CAT_NUOC));
+        authRepo.profileToReturn = tech;
+
+        YeuCauSuaChua job = new YeuCauSuaChua();
+        job.setMaYeuCau("job_1");
+        geoRepo.jobsToReturn = Collections.singletonList(job);
+
+        TechnicianMainViewModel vm = new TechnicianMainViewModel(authRepo, geoRepo);
+        vm.loadTechnicianProfile();
+
+        assertEquals(1, authRepo.profileCalls);
+        assertEquals(tech, vm.getTechnicianProfile().getValue());
+        assertEquals(Boolean.TRUE, vm.getOnlineStatusResult().getValue());
+
+        // Duplicate load skipped on rotation
+        vm.loadTechnicianProfile();
+        assertEquals(1, authRepo.profileCalls);
+
+        vm.scanNearbyJobs(21.036, 105.79);
+        assertFalse(Boolean.TRUE.equals(vm.getIsScanningRadar().getValue()));
+        assertNull(vm.getRadarError().getValue());
+        assertEquals(2, geoRepo.lastSkills.size());
+        assertEquals(1, vm.getNearbyJobs().getValue().size());
+
+        geoRepo.radarErrorToReturn = new Exception("Timeout");
+        vm.scanNearbyJobs(21.036, 105.79);
+        assertFalse(Boolean.TRUE.equals(vm.getIsScanningRadar().getValue()));
+        assertEquals("Timeout", vm.getRadarError().getValue());
+    }
+
+    @Test
+    public void testUpdateOnlineStatusSuccessAndRollbackOnErrorOrMissingProfile() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();
+
+        TechnicianMainViewModel vm = new TechnicianMainViewModel(authRepo, geoRepo);
+
+        // Profile not loaded yet -> reverts status to !isOnline and emits toast
+        vm.updateOnlineStatus(true, 21.03, 105.79);
+        assertEquals(Boolean.FALSE, vm.getOnlineStatusResult().getValue());
+        assertNotNull(vm.getToastMessage().getValue());
+
+        NguoiDung tech = new NguoiDung();
+        tech.setUid("tech_01");
+        tech.setTrangThaiTrucTuyen(false);
+        authRepo.profileToReturn = tech;
+        vm.loadTechnicianProfile();
+
+        vm.updateOnlineStatus(true, 21.03, 105.79);
+        assertEquals(Boolean.TRUE, vm.getOnlineStatusResult().getValue());
+        assertTrue(tech.isTrangThaiTrucTuyen());
+        assertEquals("Đang trực tuyến nhận đơn", vm.getToastMessage().getValue());
+
+        geoRepo.onlineStatusError = new Exception("Lỗi server");
+        vm.updateOnlineStatus(false, 21.03, 105.79);
+        // Reverts back to true
+        assertEquals(Boolean.TRUE, vm.getOnlineStatusResult().getValue());
+        assertEquals("Cập nhật trạng thái thất bại", vm.getToastMessage().getValue());
+    }
+
+    @Test
+    public void testActiveAssignedJobListenerRemovedOnStopAndOnClearedAndLogout() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();
+        NguoiDung tech = new NguoiDung();
+        tech.setUid("tech_01");
+        authRepo.profileToReturn = tech;
+
+        TechnicianMainViewModel vm = new TechnicianMainViewModel(authRepo, geoRepo);
+        vm.loadTechnicianProfile();
+        vm.startListeningActiveAssignedJob();
+
+        YeuCauSuaChua active = new YeuCauSuaChua();
+        active.setMaYeuCau("req_99");
+        geoRepo.lastActiveJobListener.onUpdate(active);
+        assertEquals("req_99", vm.getActiveAssignedJob().getValue().getMaYeuCau());
+
+        vm.stopListeningActiveAssignedJob();
+        assertTrue(geoRepo.removedFlags.get(0).get());
+
+        vm.startListeningActiveAssignedJob();
+        vm.onCleared();
+        assertTrue(geoRepo.removedFlags.get(1).get());
+
+        vm.logout();
+        assertEquals(1, authRepo.logoutCalls);
+    }
+}
