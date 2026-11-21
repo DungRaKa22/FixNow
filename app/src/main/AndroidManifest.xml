@@ -49,11 +49,6 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".ui.customer.CreateRequestActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

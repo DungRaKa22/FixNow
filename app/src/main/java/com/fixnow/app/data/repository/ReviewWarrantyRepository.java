@@ -36,7 +36,25 @@ public class ReviewWarrantyRepository {
     private ReviewWarrantyRepository() {
         this.firestore = FirebaseFirestore.getInstance();
         this.diskExecutor = Executors.newSingleThreadExecutor();
-        this.mainHandler = new Handler(Looper.getMainLooper());
+        Looper mainLooper = Looper.getMainLooper();
+        this.mainHandler = mainLooper != null ? new Handler(mainLooper) : null;
+    }
+
+    protected ReviewWarrantyRepository(FirebaseFirestore firestore) {
+        this.firestore = firestore;
+        this.diskExecutor = Executors.newSingleThreadExecutor();
+        this.mainHandler = null;
+    }
+
+    private void postToMain(Runnable action) {
+        if (action == null) {
+            return;
+        }
+        if (mainHandler == null || Looper.getMainLooper() == null) {
+            action.run();
+        } else {
+            mainHandler.post(action);
+        }
     }
 
     public static ReviewWarrantyRepository getInstance() {
@@ -170,9 +188,9 @@ public class ReviewWarrantyRepository {
                     FixNowDatabase.getInstance(context).baoHanhDao().insert(baoHanh);
                 } catch (Exception ignored) {
                 }
-                mainHandler.post(() -> callback.onSuccess(baoHanh));
+                postToMain(() -> callback.onSuccess(baoHanh));
             });
-        }).addOnFailureListener(e -> mainHandler.post(() -> callback.onError(e)));
+        }).addOnFailureListener(e -> postToMain(() -> callback.onError(e)));
     }
 
     // Tra cứu danh sách bảo hành từ Room Database offline
@@ -182,9 +200,9 @@ public class ReviewWarrantyRepository {
                 List<BaoHanhDanhGia> list = FixNowDatabase.getInstance(context)
                         .baoHanhDao()
                         .getAllByKhachHang(customerId);
-                mainHandler.post(() -> callback.onSuccess(list));
+                postToMain(() -> callback.onSuccess(list));
             } catch (Exception e) {
-                mainHandler.post(() -> callback.onError(e));
+                postToMain(() -> callback.onError(e));
             }
         });
     }
@@ -212,7 +230,7 @@ public class ReviewWarrantyRepository {
                             FixNowDatabase.getInstance(context).baoHanhDao().insertAll(list);
                         } catch (Exception ignored) {
                         }
-                        mainHandler.post(() -> callback.onSuccess(list));
+                        postToMain(() -> callback.onSuccess(list));
                     });
                 })
                 .addOnFailureListener(e -> {

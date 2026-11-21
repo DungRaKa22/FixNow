@@ -1,9 +1,12 @@
 package com.fixnow.app.data.model;
 
+import androidx.annotation.Keep;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+@Keep
 public class YeuCauSuaChua implements Serializable {
     private String maYeuCau;
     private String maKhachHang;
