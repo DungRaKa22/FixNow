@@ -94,6 +94,19 @@ rules_version = '2';
 //   - nhanXet: string | null (optional/nullable, <= 2000 chars)
 //   - ngayHoanThanh: int (required, >= 0)
 //
+// Collection: tho_truc_tuyen
+// Document ID: {techId} (must equal technician's uid; non-PII public presence ONLY — NO email, NO phone)
+// Fields:
+//   - uid: string (required, immutable, == techId, == request.auth.uid on write)
+//   - hoTen: string (required, 1..100 chars)
+//   - kyNang: list<string> (required, <= 5 items, values in ['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG'])
+//   - viDo: number (required, -90..90)
+//   - kinhDo: number (required, -180..180)
+//   - geohash: string | null (optional/nullable, <= 20 chars)
+//   - diemDanhGia: number (required, 0..5)
+//   - trangThaiTrucTuyen: bool (required)
+//   - ngayCapNhat: int (required, >= 0)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -421,6 +434,28 @@ service cloud.firestore {
         isNullableString(data, 'nhanXet', 0, 2000);
     }
 
+    function isValidOnlineTechnician(data, techId) {
+      return hasOnlyAllowedFields([
+          'uid', 'hoTen', 'kyNang', 'viDo', 'kinhDo',
+          'geohash', 'diemDanhGia', 'trangThaiTrucTuyen', 'ngayCapNhat'
+        ]) &&
+        hasRequiredFields([
+          'uid', 'hoTen', 'kyNang', 'viDo', 'kinhDo',
+          'diemDanhGia', 'trangThaiTrucTuyen', 'ngayCapNhat'
+        ]) &&
+        data.uid is string && data.uid == techId && data.uid == request.auth.uid &&
+        isNonEmptyString(data.hoTen, 1, 100) &&
+        data.kyNang is list &&
+        data.kyNang.size() <= 5 &&
+        data.kyNang.hasOnly(['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG']) &&
+        isValidLat(data.viDo) &&
+        isValidLng(data.kinhDo) &&
+        isNullableString(data, 'geohash', 0, 20) &&
+        data.diemDanhGia is number && data.diemDanhGia >= 0.0 && data.diemDanhGia <= 5.0 &&
+        data.trangThaiTrucTuyen is bool &&
+        data.ngayCapNhat is int && data.ngayCapNhat >= 0;
+    }
+
     // ===============================================================
     // Collection: nguoi_dung/{userId}
     // ===============================================================
@@ -606,6 +641,23 @@ service cloud.firestore {
         isValidWarrantyCreation(request.resource.data);
 
       allow update, delete: if false;
+    }
+
+    // ===============================================================
+    // Collection: tho_truc_tuyen/{techId}
+    // ===============================================================
+    // Public non-PII presence collection for live online technician markers on CustomerMainActivity.
+    // Supports GeoFireUtils geohash-range queries (.orderBy("geohash").startAt(...).endAt(...))
+    // from signed-in customers/landlords without exposing email or phone PII from nguoi_dung.
+
+    match /tho_truc_tuyen/{techId} {
+      allow read: if isAuthenticated();
+
+      allow create, update: if isOwner(techId) &&
+        isTechnician() &&
+        isValidOnlineTechnician(request.resource.data, techId);
+
+      allow delete: if isOwner(techId);
     }
 
     // ===============================================================
