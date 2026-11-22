@@ -18,10 +18,12 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.bumptech.glide.Glide;
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.databinding.ActivityTechnicianMainBinding;
 import com.fixnow.app.ui.auth.LoginActivity;
+import com.fixnow.app.ui.profile.ProfileActivity;
 import com.fixnow.app.ui.viewmodel.TechnicianMainViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
@@ -44,6 +46,13 @@ public class TechnicianMainActivity extends AppCompatActivity {
 
     private ObjectAnimator radarAnimator;
     private boolean isUpdatingSwitchProgrammatically = false;
+
+    private final ActivityResultLauncher<Intent> profileLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && !isFinishing() && !isDestroyed()) {
+                    viewModel.loadTechnicianProfile();
+                }
+            });
 
     private final ActivityResultLauncher<String[]> permissionsLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -92,6 +101,8 @@ public class TechnicianMainActivity extends AppCompatActivity {
             viewModel.updateOnlineStatus(isChecked, currentLat, currentLng);
         });
 
+        binding.cardTechAvatar.setOnClickListener(v ->
+                profileLauncher.launch(new Intent(TechnicianMainActivity.this, ProfileActivity.class)));
         binding.btnLogout.setOnClickListener(v -> showLogoutConfirmDialog());
     }
 
@@ -102,6 +113,16 @@ public class TechnicianMainActivity extends AppCompatActivity {
                     : "Thợ Sửa Chữa";
             binding.tvTechName.setText(fullName);
             binding.tvTechAvatarInitials.setText(computeInitials(fullName));
+
+            String avatarUrl = (user != null && user.getAnhDaiDien() != null) ? user.getAnhDaiDien().trim() : "";
+            if (avatarUrl.startsWith("https://") || avatarUrl.startsWith("http://")) {
+                binding.ivTechAvatar.setVisibility(View.VISIBLE);
+                binding.tvTechAvatarInitials.setVisibility(View.GONE);
+                Glide.with(this).load(avatarUrl).circleCrop().into(binding.ivTechAvatar);
+            } else {
+                binding.ivTechAvatar.setVisibility(View.GONE);
+                binding.tvTechAvatarInitials.setVisibility(View.VISIBLE);
+            }
 
             double rating = (user != null && user.getDiemDanhGia() > 0) ? user.getDiemDanhGia() : 5.0;
             int completed = user != null ? user.getSoDonHoanThanh() : 0;

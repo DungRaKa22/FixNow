@@ -18,12 +18,14 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.bumptech.glide.Glide;
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.databinding.ActivityCustomerMainBinding;
 import com.fixnow.app.ui.auth.LoginActivity;
+import com.fixnow.app.ui.profile.ProfileActivity;
 import com.fixnow.app.ui.viewmodel.CustomerMainViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.LocationHelper;
@@ -50,6 +52,13 @@ public class CustomerMainActivity extends AppCompatActivity {
     private String activeRequestId;
     private boolean isUpdatingChipSelection = false;
     private AlertDialog activeAddPropertyDialog;
+
+    private final ActivityResultLauncher<Intent> profileLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && !isFinishing() && !isDestroyed()) {
+                    viewModel.loadUserProfile();
+                }
+            });
 
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -94,6 +103,10 @@ public class CustomerMainActivity extends AppCompatActivity {
         binding.cardCatDieuHoa.setOnClickListener(v -> openCreateRequest(Constants.CAT_DIEU_HOA));
         binding.cardCatMayTinh.setOnClickListener(v -> openCreateRequest(Constants.CAT_MAY_TINH));
         binding.cardCatGiaDung.setOnClickListener(v -> openCreateRequest(Constants.CAT_GIA_DUNG));
+
+        // Profile Avatar CTA
+        binding.cardUserAvatar.setOnClickListener(v ->
+                profileLauncher.launch(new Intent(CustomerMainActivity.this, ProfileActivity.class)));
 
         // Hero AI Scan CTA
         binding.btnQuickAiScan.setOnClickListener(v -> openCreateRequest(null));
@@ -184,6 +197,16 @@ public class CustomerMainActivity extends AppCompatActivity {
             binding.tvUserAvatarInitial.setText(fullName.substring(0, 1).toUpperCase(Locale.getDefault()));
         } else {
             binding.tvUserAvatarInitial.setText("K");
+        }
+
+        String avatarUrl = user.getAnhDaiDien() != null ? user.getAnhDaiDien().trim() : "";
+        if (avatarUrl.startsWith("https://") || avatarUrl.startsWith("http://")) {
+            binding.ivUserAvatar.setVisibility(View.VISIBLE);
+            binding.tvUserAvatarInitial.setVisibility(View.GONE);
+            Glide.with(this).load(avatarUrl).circleCrop().into(binding.ivUserAvatar);
+        } else {
+            binding.ivUserAvatar.setVisibility(View.GONE);
+            binding.tvUserAvatarInitial.setVisibility(View.VISIBLE);
         }
 
         if (Constants.ROLE_CHU_TRO.equals(user.getVaiTro())) {

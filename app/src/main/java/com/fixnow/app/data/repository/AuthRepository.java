@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.util.Patterns;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
@@ -15,7 +16,13 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class AuthRepository {
 
@@ -227,6 +234,122 @@ public class AuthRepository {
             merged.add(normalized);
         }
         return merged;
+    }
+
+    public static List<NhaTro> replaceLandlordProperty(List<NhaTro> existing, int index, NhaTro updated) {
+        List<NhaTro> copy = new ArrayList<>();
+        if (existing != null) {
+            for (NhaTro item : existing) {
+                if (item != null) {
+                    copy.add(item);
+                }
+            }
+        }
+        NhaTro normalized = normalizeLandlordProperty(updated);
+        if (normalized != null && index >= 0 && index < copy.size()) {
+            copy.set(index, normalized);
+        }
+        return copy;
+    }
+
+    @Nullable
+    public static List<NhaTro> removeLandlordProperty(List<NhaTro> existing, int index) {
+        List<NhaTro> copy = new ArrayList<>();
+        if (existing != null) {
+            for (NhaTro item : existing) {
+                if (item != null) {
+                    copy.add(item);
+                }
+            }
+        }
+        if (copy.size() <= 1 || index < 0 || index >= copy.size()) {
+            return null;
+        }
+        copy.remove(index);
+        return copy;
+    }
+
+    public static List<String> normalizeSkillsForRole(@Nullable List<String> skills) {
+        Set<String> allowed = new HashSet<>(Arrays.asList(
+                Constants.CAT_DIEN,
+                Constants.CAT_NUOC,
+                Constants.CAT_DIEU_HOA,
+                Constants.CAT_MAY_TINH,
+                Constants.CAT_GIA_DUNG
+        ));
+        Set<String> deduped = new LinkedHashSet<>();
+        if (skills != null) {
+            for (String skill : skills) {
+                if (skill != null) {
+                    String trimmed = skill.trim();
+                    if (allowed.contains(trimmed)) {
+                        deduped.add(trimmed);
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(deduped);
+    }
+
+    public static Map<String, Object> buildProfileUpdateMap(String role,
+                                                            String hoTen,
+                                                            String soDienThoai,
+                                                            String gioiThieu,
+                                                            @Nullable String anhDaiDien,
+                                                            @Nullable List<String> kyNang,
+                                                            @Nullable List<NhaTro> danhSachNhaTro) {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("hoTen", hoTen != null ? hoTen.trim() : "");
+        updates.put("soDienThoai", soDienThoai != null ? soDienThoai.trim() : "");
+        updates.put("gioiThieu", gioiThieu != null ? gioiThieu.trim() : "");
+        updates.put("anhDaiDien", anhDaiDien != null ? anhDaiDien.trim() : "");
+
+        if (Constants.ROLE_THO.equals(role)) {
+            List<String> normalizedSkills = normalizeSkillsForRole(kyNang);
+            if (!normalizedSkills.isEmpty()) {
+                updates.put("kyNang", normalizedSkills);
+            }
+        } else if (Constants.ROLE_CHU_TRO.equals(role)) {
+            List<NhaTro> normalizedProps = new ArrayList<>();
+            if (danhSachNhaTro != null) {
+                for (NhaTro prop : danhSachNhaTro) {
+                    NhaTro normalized = normalizeLandlordProperty(prop);
+                    if (normalized != null) {
+                        normalizedProps.add(normalized);
+                    }
+                }
+            }
+            if (!normalizedProps.isEmpty()) {
+                updates.put("danhSachNhaTro", normalizedProps);
+            }
+        }
+        return updates;
+    }
+
+    public void updateUserProfile(String uid,
+                                  String role,
+                                  String hoTen,
+                                  String soDienThoai,
+                                  String gioiThieu,
+                                  @Nullable String anhDaiDien,
+                                  @Nullable List<String> kyNang,
+                                  @Nullable List<NhaTro> danhSachNhaTro,
+                                  Callback<Void> callback) {
+        if (callback == null) {
+            return;
+        }
+        if (uid == null || uid.trim().isEmpty()) {
+            callback.onError(new IllegalArgumentException("Uid người dùng không hợp lệ"));
+            return;
+        }
+        Map<String, Object> updates = buildProfileUpdateMap(
+                role, hoTen, soDienThoai, gioiThieu, anhDaiDien, kyNang, danhSachNhaTro
+        );
+        firestore.collection(Constants.COLLECTION_NGUOI_DUNG)
+                .document(uid)
+                .update(updates)
+                .addOnSuccessListener(aVoid -> callback.onSuccess(null))
+                .addOnFailureListener(callback::onError);
     }
 
     // Helper kiểm tra email hợp lệ

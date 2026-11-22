@@ -1,0 +1,330 @@
+package com.fixnow.app.ui.profile;
+
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.bumptech.glide.Glide;
+import com.fixnow.app.R;
+import com.fixnow.app.data.model.NguoiDung;
+import com.fixnow.app.data.model.NhaTro;
+import com.fixnow.app.databinding.ActivityProfileBinding;
+import com.fixnow.app.ui.viewmodel.ProfileViewModel;
+import com.fixnow.app.utils.Constants;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+public class ProfileActivity extends AppCompatActivity {
+
+    private ActivityProfileBinding binding;
+    private ProfileViewModel viewModel;
+    private boolean hasPopulatedForm = false;
+    private AlertDialog propertyDialog;
+
+    private final ActivityResultLauncher<String> avatarPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null && !isFinishing() && !isDestroyed()) {
+                    viewModel.uploadAvatar(this, uri);
+                }
+            });
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityProfileBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        viewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
+
+        setupViews();
+        observeViewModel();
+        if (savedInstanceState == null) {
+            viewModel.loadProfile();
+        }
+    }
+
+    private void setupViews() {
+        binding.toolbarProfile.setNavigationOnClickListener(v -> finish());
+        binding.btnChangeAvatar.setOnClickListener(v -> avatarPickerLauncher.launch("image/*"));
+        binding.btnProfileAddProperty.setOnClickListener(v -> showPropertyEditorDialog(-1, null));
+        binding.btnSaveProfile.setOnClickListener(v -> submitProfileSave());
+    }
+
+    private void observeViewModel() {
+        viewModel.getUserProfile().observe(this, this::bindUserProfile);
+        viewModel.getAvatarUrl().observe(this, this::renderAvatar);
+        viewModel.getLandlordProperties().observe(this, this::renderLandlordPropertiesList);
+        viewModel.getSelectedSkills().observe(this, this::applySelectedSkillChips);
+
+        viewModel.getIsUploadingAvatar().observe(this, uploading -> {
+            boolean busy = Boolean.TRUE.equals(uploading);
+            binding.progressAvatarUpload.setVisibility(busy ? View.VISIBLE : View.GONE);
+            binding.btnChangeAvatar.setEnabled(!busy);
+            binding.btnSaveProfile.setEnabled(!busy && !Boolean.TRUE.equals(viewModel.getIsSaving().getValue()));
+        });
+
+        viewModel.getIsSaving().observe(this, saving -> {
+            boolean busy = Boolean.TRUE.equals(saving);
+            binding.progressSaveProfile.setVisibility(busy ? View.VISIBLE : View.GONE);
+            binding.btnSaveProfile.setEnabled(!busy && !Boolean.TRUE.equals(viewModel.getIsUploadingAvatar().getValue()));
+            binding.btnSaveProfile.setText(busy ? "" : getString(R.string.profile_save_btn));
+        });
+
+        viewModel.getNameError().observe(this, err -> binding.tilProfileName.setError(err));
+        viewModel.getPhoneError().observe(this, err -> binding.tilProfilePhone.setError(err));
+
+        viewModel.getToastMessage().observe(this, msg -> {
+            if (msg != null && !msg.isEmpty()) {
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                viewModel.clearToastMessage();
+            }
+        });
+
+        viewModel.getSaveSuccess().observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                viewModel.clearSaveSuccess();
+                setResult(RESULT_OK);
+                finish();
+            }
+        });
+    }
+
+    private void bindUserProfile(@Nullable NguoiDung user) {
+        if (user == null) {
+            return;
+        }
+        String role = user.getVaiTro();
+        if (Constants.ROLE_THO.equals(role)) {
+            binding.tvProfileRoleBadge.setText(R.string.role_tho);
+            binding.cardProfileTechSkills.setVisibility(View.VISIBLE);
+            binding.cardProfileLandlord.setVisibility(View.GONE);
+        } else if (Constants.ROLE_CHU_TRO.equals(role)) {
+            binding.tvProfileRoleBadge.setText(R.string.role_chu_tro);
+            binding.cardProfileLandlord.setVisibility(View.VISIBLE);
+            binding.cardProfileTechSkills.setVisibility(View.GONE);
+        } else {
+            binding.tvProfileRoleBadge.setText(R.string.role_khach_hang);
+            binding.cardProfileLandlord.setVisibility(View.GONE);
+            binding.cardProfileTechSkills.setVisibility(View.GONE);
+        }
+
+        binding.tvProfileEmail.setText(user.getEmail() != null ? user.getEmail() : "---");
+
+        String name = user.getHoTen() != null ? user.getHoTen().trim() : "";
+        binding.tvProfileAvatarInitial.setText(!name.isEmpty() ? name.substring(0, 1).toUpperCase(Locale.getDefault()) : "F");
+
+        if (!hasPopulatedForm) {
+            hasPopulatedForm = true;
+            binding.etProfileName.setText(name);
+            binding.etProfilePhone.setText(user.getSoDienThoai() != null ? user.getSoDienThoai() : "");
+            binding.etProfileBio.setText(user.getGioiThieu() != null ? user.getGioiThieu() : "");
+        }
+    }
+
+    private void renderAvatar(@Nullable String url) {
+        if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+            binding.ivProfileAvatar.setVisibility(View.VISIBLE);
+            binding.tvProfileAvatarInitial.setVisibility(View.GONE);
+            Glide.with(this)
+                    .load(url)
+                    .circleCrop()
+                    .into(binding.ivProfileAvatar);
+        } else {
+            binding.ivProfileAvatar.setVisibility(View.GONE);
+            binding.tvProfileAvatarInitial.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void applySelectedSkillChips(@Nullable List<String> skills) {
+        List<String> safe = skills != null ? skills : new ArrayList<>();
+        binding.chipSkillDien.setChecked(safe.contains(Constants.CAT_DIEN));
+        binding.chipSkillNuoc.setChecked(safe.contains(Constants.CAT_NUOC));
+        binding.chipSkillDieuHoa.setChecked(safe.contains(Constants.CAT_DIEU_HOA));
+        binding.chipSkillMayTinh.setChecked(safe.contains(Constants.CAT_MAY_TINH));
+        binding.chipSkillGiaDung.setChecked(safe.contains(Constants.CAT_GIA_DUNG));
+    }
+
+    private List<String> collectCheckedSkills() {
+        List<String> selected = new ArrayList<>();
+        if (binding.chipSkillDien.isChecked()) selected.add(Constants.CAT_DIEN);
+        if (binding.chipSkillNuoc.isChecked()) selected.add(Constants.CAT_NUOC);
+        if (binding.chipSkillDieuHoa.isChecked()) selected.add(Constants.CAT_DIEU_HOA);
+        if (binding.chipSkillMayTinh.isChecked()) selected.add(Constants.CAT_MAY_TINH);
+        if (binding.chipSkillGiaDung.isChecked()) selected.add(Constants.CAT_GIA_DUNG);
+        return selected;
+    }
+
+    private void renderLandlordPropertiesList(@Nullable List<NhaTro> properties) {
+        binding.layoutProfilePropertiesList.removeAllViews();
+        if (properties == null || properties.isEmpty()) {
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        int pad = Math.round(10 * density);
+        int gap = Math.round(8 * density);
+        int iconSize = Math.round(36 * density);
+
+        for (int i = 0; i < properties.size(); i++) {
+            final int idx = i;
+            final NhaTro item = properties.get(i);
+            if (item == null) {
+                continue;
+            }
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackgroundColor(ContextCompat.getColor(this, R.color.surface_container_low));
+            row.setPadding(pad, pad, pad, pad);
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            if (i > 0) {
+                rowParams.topMargin = gap;
+            }
+            row.setLayoutParams(rowParams);
+
+            LinearLayout textCol = new LinearLayout(this);
+            textCol.setOrientation(LinearLayout.VERTICAL);
+            textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView tvName = new TextView(this);
+            tvName.setText(item.getTenNhaTro() != null ? item.getTenNhaTro() : "---");
+            tvName.setTextColor(ContextCompat.getColor(this, R.color.on_surface));
+            tvName.setTextSize(14f);
+            tvName.setTypeface(null, android.graphics.Typeface.BOLD);
+            textCol.addView(tvName);
+
+            if (item.getDiaChi() != null && !item.getDiaChi().trim().isEmpty()) {
+                TextView tvAddr = new TextView(this);
+                tvAddr.setText(item.getDiaChi().trim());
+                tvAddr.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+                tvAddr.setTextSize(12f);
+                textCol.addView(tvAddr);
+            }
+
+            ImageButton btnEdit = new ImageButton(this);
+            btnEdit.setLayoutParams(new LinearLayout.LayoutParams(iconSize, iconSize));
+            btnEdit.setBackgroundResource(android.R.color.transparent);
+            btnEdit.setImageResource(R.drawable.ic_edit);
+            btnEdit.setColorFilter(ContextCompat.getColor(this, R.color.primary));
+            btnEdit.setContentDescription("Sửa cơ sở");
+            btnEdit.setOnClickListener(v -> showPropertyEditorDialog(idx, item));
+
+            ImageButton btnDelete = new ImageButton(this);
+            btnDelete.setLayoutParams(new LinearLayout.LayoutParams(iconSize, iconSize));
+            btnDelete.setBackgroundResource(android.R.color.transparent);
+            btnDelete.setImageResource(R.drawable.ic_delete);
+            btnDelete.setColorFilter(ContextCompat.getColor(this, R.color.error));
+            btnDelete.setContentDescription("Xóa cơ sở");
+            btnDelete.setOnClickListener(v -> viewModel.deleteProperty(idx));
+
+            row.addView(textCol);
+            row.addView(btnEdit);
+            row.addView(btnDelete);
+            binding.layoutProfilePropertiesList.addView(row);
+        }
+    }
+
+    private void showPropertyEditorDialog(int editIndex, @Nullable NhaTro existing) {
+        if (propertyDialog != null && propertyDialog.isShowing()) {
+            propertyDialog.dismiss();
+        }
+        float density = getResources().getDisplayMetrics().density;
+        int padH = Math.round(20 * density);
+        int padTop = Math.round(8 * density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(padH, padTop, padH, 0);
+
+        TextInputLayout tilName = new TextInputLayout(this, null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        tilName.setHint(getString(R.string.landlord_property_name_label));
+        TextInputEditText etName = new TextInputEditText(tilName.getContext());
+        etName.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        etName.setSingleLine(true);
+        if (existing != null && existing.getTenNhaTro() != null) {
+            etName.setText(existing.getTenNhaTro());
+        }
+        tilName.addView(etName);
+        container.addView(tilName);
+
+        TextInputLayout tilAddress = new TextInputLayout(this, null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        LinearLayout.LayoutParams addrParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        addrParams.topMargin = Math.round(12 * density);
+        tilAddress.setLayoutParams(addrParams);
+        tilAddress.setHint(getString(R.string.landlord_property_address_label));
+        TextInputEditText etAddress = new TextInputEditText(tilAddress.getContext());
+        etAddress.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS);
+        if (existing != null && existing.getDiaChi() != null) {
+            etAddress.setText(existing.getDiaChi());
+        }
+        tilAddress.addView(etAddress);
+        container.addView(tilAddress);
+
+        int titleRes = editIndex >= 0 ? R.string.profile_edit_property_title : R.string.landlord_dialog_title;
+        propertyDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(titleRes)
+                .setView(container)
+                .setNegativeButton(R.string.forgot_password_cancel, null)
+                .setPositiveButton("Lưu", (d, which) -> {
+                    String propName = etName.getText() != null ? etName.getText().toString().trim() : "";
+                    String propAddr = etAddress.getText() != null ? etAddress.getText().toString().trim() : "";
+                    double lat = existing != null ? existing.getViDo() : 0.0;
+                    double lng = existing != null ? existing.getKinhDo() : 0.0;
+                    String hash = existing != null && existing.getGeohash() != null ? existing.getGeohash() : "";
+                    NhaTro updated = new NhaTro(propName, propAddr, lat, lng, hash);
+                    if (editIndex >= 0) {
+                        viewModel.editProperty(editIndex, updated);
+                    } else {
+                        viewModel.addProperty(updated);
+                    }
+                })
+                .create();
+        propertyDialog.show();
+    }
+
+    private void submitProfileSave() {
+        NguoiDung user = viewModel.getUserProfile().getValue();
+        if (user != null && Constants.ROLE_THO.equals(user.getVaiTro())) {
+            viewModel.setSelectedSkills(collectCheckedSkills());
+        }
+        String name = binding.etProfileName.getText() != null ? binding.etProfileName.getText().toString() : "";
+        String phone = binding.etProfilePhone.getText() != null ? binding.etProfilePhone.getText().toString() : "";
+        String bio = binding.etProfileBio.getText() != null ? binding.etProfileBio.getText().toString() : "";
+        viewModel.saveProfile(name, phone, bio);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (propertyDialog != null && propertyDialog.isShowing()) {
+            propertyDialog.dismiss();
+        }
+        propertyDialog = null;
+        super.onDestroy();
+    }
+}

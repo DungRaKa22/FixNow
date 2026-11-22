@@ -142,4 +142,16 @@
     <string name="forgot_password_message">Nhập email tài khoản FixNow của bạn để nhận liên kết đặt lại mật khẩu.</string>
     <string name="forgot_password_submit">Gửi liên kết</string>
     <string name="forgot_password_cancel">Hủy</string>
+
+    <!-- Profile Management -->
+    <string name="profile_title">Hồ Sơ Cá Nhân</string>
+    <string name="profile_avatar_desc">Ảnh đại diện</string>
+    <string name="profile_change_avatar">Đổi ảnh đại diện</string>
+    <string name="profile_basic_info_title">Thông tin cơ bản</string>
+    <string name="profile_bio_label">Giới thiệu bản thân</string>
+    <string name="profile_landlord_title">Cơ sở / Nhà trọ của tôi</string>
+    <string name="profile_add_property">+ Thêm cơ sở</string>
+    <string name="profile_edit_property_title">Chỉnh sửa cơ sở nhà trọ</string>
+    <string name="profile_skills_title">Kỹ năng chuyên môn</string>
+    <string name="profile_save_btn">LƯU THAY ĐỔI</string>
 </resources>
