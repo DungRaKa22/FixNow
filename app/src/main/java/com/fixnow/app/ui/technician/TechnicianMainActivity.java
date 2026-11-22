@@ -103,6 +103,10 @@ public class TechnicianMainActivity extends AppCompatActivity {
 
         binding.cardTechAvatar.setOnClickListener(v ->
                 profileLauncher.launch(new Intent(TechnicianMainActivity.this, ProfileActivity.class)));
+        binding.btnTechHistory.setOnClickListener(v ->
+                startActivity(new Intent(TechnicianMainActivity.this, TechnicianHistoryActivity.class)));
+        binding.layoutTechInfo.setOnClickListener(v ->
+                startActivity(new Intent(TechnicianMainActivity.this, TechnicianHistoryActivity.class)));
         binding.btnLogout.setOnClickListener(v -> showLogoutConfirmDialog());
     }
 

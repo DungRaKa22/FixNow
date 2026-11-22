@@ -16,6 +16,7 @@ import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -237,5 +238,33 @@ public class ReviewWarrantyRepository {
                     // Fallback tra cứu offline từ Room DB nếu mất mạng
                     getWarrantyHistoryOffline(context, customerId, callback);
                 });
+    }
+
+    // Tải lịch sử các đơn đã hoàn thành của Thợ (sắp xếp giảm dần trên client để không cần Composite Index mới)
+    public void fetchTechnicianCompletedJobs(String techId, Callback<List<BaoHanhDanhGia>> callback) {
+        if (callback == null) {
+            return;
+        }
+        if (techId == null || techId.trim().isEmpty()) {
+            postToMain(() -> callback.onError(new IllegalArgumentException("Mã thợ không hợp lệ")));
+            return;
+        }
+        firestore.collection(Constants.COLLECTION_BAO_HANH)
+                .whereEqualTo("maTho", techId.trim())
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    List<BaoHanhDanhGia> list = new ArrayList<>();
+                    if (queryDocumentSnapshots != null) {
+                        for (DocumentSnapshot doc : queryDocumentSnapshots.getDocuments()) {
+                            BaoHanhDanhGia item = doc.toObject(BaoHanhDanhGia.class);
+                            if (item != null) {
+                                list.add(item);
+                            }
+                        }
+                    }
+                    Collections.sort(list, (a, b) -> Long.compare(b.getNgayHoanThanh(), a.getNgayHoanThanh()));
+                    postToMain(() -> callback.onSuccess(list));
+                })
+                .addOnFailureListener(e -> postToMain(() -> callback.onError(e)));
     }
 }

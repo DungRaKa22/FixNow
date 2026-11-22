@@ -154,4 +154,15 @@
     <string name="profile_edit_property_title">Chỉnh sửa cơ sở nhà trọ</string>
     <string name="profile_skills_title">Kỹ năng chuyên môn</string>
     <string name="profile_save_btn">LƯU THAY ĐỔI</string>
+
+    <!-- Technician History & Earnings -->
+    <string name="tech_history_title">Lịch Sử &amp; Thu Nhập</string>
+    <string name="tech_history_total_revenue">Tổng thu nhập tích lũy</string>
+    <string name="tech_history_monthly_revenue">Thu nhập tháng này</string>
+    <string name="tech_history_completed_jobs">Đơn hoàn thành</string>
+    <string name="tech_history_avg_rating">Đánh giá trung bình</string>
+    <string name="tech_history_filter_all">Tất cả</string>
+    <string name="tech_history_filter_month">Tháng này</string>
+    <string name="tech_history_empty_title">Chưa có đơn hoàn thành</string>
+    <string name="tech_history_empty_subtitle">Các đơn sửa chữa đã được khách nghiệm thu sẽ hiển thị chi tiết thu nhập tại đây.</string>
 </resources>

@@ -148,7 +148,7 @@
                 android:paddingStart="10dp"
                 android:paddingEnd="4dp"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnLogout"
+                app:layout_constraintEnd_toStartOf="@id/btnTechHistory"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <com.google.android.material.materialswitch.MaterialSwitch
@@ -163,6 +163,20 @@
                     android:textStyle="bold"
                     app:switchPadding="6dp" />
             </LinearLayout>
+
+            <!-- History & Earnings Icon Button -->
+            <ImageButton
+                android:id="@+id/btnTechHistory"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/tech_history_title"
+                android:padding="8dp"
+                android:src="@drawable/ic_history"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnLogout"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@color/primary" />
 
             <!-- Logout Icon Button -->
             <ImageButton
