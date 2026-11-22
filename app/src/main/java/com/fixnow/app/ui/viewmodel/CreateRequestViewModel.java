@@ -46,12 +46,17 @@ public class CreateRequestViewModel extends ViewModel {
         void uploadFile(File file, CloudinaryUploader.Callback callback);
     }
 
+    public interface VideoUploader {
+        void uploadVideo(Uri uri, CloudinaryUploader.Callback callback);
+    }
+
     private final AuthRepository authRepository;
     private final RepairRepository repairRepository;
     private final AiDiagnosticService aiDiagnosticService;
     private final ImageEncoder imageEncoder;
     private final ImageFileCompressor imageFileCompressor;
     private final ImageUploader imageUploader;
+    private final VideoUploader videoUploader;
     private final Executor backgroundExecutor;
 
     private final MutableLiveData<NguoiDung> userProfile = new MutableLiveData<>();
@@ -99,6 +104,7 @@ public class CreateRequestViewModel extends ViewModel {
                     );
                 },
                 CloudinaryUploader::uploadFile,
+                CloudinaryUploader::uploadVideo,
                 Executors.newSingleThreadExecutor()
         );
     }
@@ -110,12 +116,33 @@ public class CreateRequestViewModel extends ViewModel {
                                   @NonNull ImageFileCompressor imageFileCompressor,
                                   @NonNull ImageUploader imageUploader,
                                   @NonNull Executor backgroundExecutor) {
+        this(
+                authRepository,
+                repairRepository,
+                aiDiagnosticService,
+                imageEncoder,
+                imageFileCompressor,
+                imageUploader,
+                CloudinaryUploader::uploadVideo,
+                backgroundExecutor
+        );
+    }
+
+    public CreateRequestViewModel(@NonNull AuthRepository authRepository,
+                                  @NonNull RepairRepository repairRepository,
+                                  @NonNull AiDiagnosticService aiDiagnosticService,
+                                  @NonNull ImageEncoder imageEncoder,
+                                  @NonNull ImageFileCompressor imageFileCompressor,
+                                  @NonNull ImageUploader imageUploader,
+                                  @NonNull VideoUploader videoUploader,
+                                  @NonNull Executor backgroundExecutor) {
         this.authRepository = authRepository;
         this.repairRepository = repairRepository;
         this.aiDiagnosticService = aiDiagnosticService;
         this.imageEncoder = imageEncoder;
         this.imageFileCompressor = imageFileCompressor;
         this.imageUploader = imageUploader;
+        this.videoUploader = videoUploader;
         this.backgroundExecutor = backgroundExecutor;
     }
 
@@ -272,6 +299,17 @@ public class CreateRequestViewModel extends ViewModel {
                               double lat,
                               double lng,
                               @Nullable String preselectedCategory) {
+        submitRequest(context, imageUri, description, address, lat, lng, preselectedCategory, null);
+    }
+
+    public void submitRequest(@Nullable Context context,
+                              @Nullable Uri imageUri,
+                              @Nullable String description,
+                              @Nullable String address,
+                              double lat,
+                              double lng,
+                              @Nullable String preselectedCategory,
+                              @Nullable Uri videoUri) {
         String trimmedDesc = description != null ? description.trim() : "";
         String trimmedAddress = address != null ? address.trim() : "";
 
@@ -299,14 +337,14 @@ public class CreateRequestViewModel extends ViewModel {
                 try {
                     File tempFile = imageFileCompressor.compressToTempFile(appContext, imageUri);
                     if (tempFile == null) {
-                        resolveProfileAndCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "");
+                        uploadVideoThenCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "", videoUri);
                         return;
                     }
                     imageUploader.uploadFile(tempFile, new CloudinaryUploader.Callback() {
                         @Override
                         public void onSuccess(String secureUrl, String publicId) {
                             String safeUrl = secureUrl != null ? secureUrl : "";
-                            resolveProfileAndCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, safeUrl);
+                            uploadVideoThenCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, safeUrl, videoUri);
                         }
 
                         @Override
@@ -316,16 +354,51 @@ public class CreateRequestViewModel extends ViewModel {
                         @Override
                         public void onError(String error) {
                             updateLiveData(toastMessage, "Tải ảnh không thành công, tiếp tục đăng đơn...");
-                            resolveProfileAndCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "");
+                            uploadVideoThenCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "", videoUri);
                         }
                     });
                 } catch (Exception e) {
                     updateLiveData(toastMessage, "Tải ảnh không thành công, tiếp tục đăng đơn...");
-                    resolveProfileAndCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "");
+                    uploadVideoThenCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "", videoUri);
                 }
             });
         } else {
-            resolveProfileAndCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "");
+            uploadVideoThenCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "", videoUri);
+        }
+    }
+
+    private void uploadVideoThenCreateRequest(String description,
+                                              String address,
+                                              double lat,
+                                              double lng,
+                                              @Nullable String preselectedCategory,
+                                              String imageUrl,
+                                              @Nullable Uri videoUri) {
+        if (hasSelectedVideo(videoUri)) {
+            try {
+                videoUploader.uploadVideo(videoUri, new CloudinaryUploader.Callback() {
+                    @Override
+                    public void onSuccess(String secureUrl, String publicId) {
+                        String safeVideoUrl = secureUrl != null ? secureUrl : "";
+                        resolveProfileAndCreateRequest(description, address, lat, lng, preselectedCategory, imageUrl, safeVideoUrl);
+                    }
+
+                    @Override
+                    public void onProgress(long bytes, long totalBytes) {
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        updateLiveData(toastMessage, "Tải video không thành công, tiếp tục đăng đơn...");
+                        resolveProfileAndCreateRequest(description, address, lat, lng, preselectedCategory, imageUrl, "");
+                    }
+                });
+            } catch (Exception e) {
+                updateLiveData(toastMessage, "Tải video không thành công, tiếp tục đăng đơn...");
+                resolveProfileAndCreateRequest(description, address, lat, lng, preselectedCategory, imageUrl, "");
+            }
+        } else {
+            resolveProfileAndCreateRequest(description, address, lat, lng, preselectedCategory, imageUrl, "");
         }
     }
 
@@ -334,15 +407,16 @@ public class CreateRequestViewModel extends ViewModel {
                                                 double lat,
                                                 double lng,
                                                 @Nullable String preselectedCategory,
-                                                String imageUrl) {
+                                                String imageUrl,
+                                                String videoUrl) {
         NguoiDung cached = userProfile.getValue();
         if (cached != null) {
-            createFirestoreRequest(cached, description, address, lat, lng, preselectedCategory, imageUrl);
+            createFirestoreRequest(cached, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
             return;
         }
 
         if (authRepository.getCurrentUserId() == null) {
-            createFirestoreRequest(null, description, address, lat, lng, preselectedCategory, imageUrl);
+            createFirestoreRequest(null, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
             return;
         }
 
@@ -352,12 +426,12 @@ public class CreateRequestViewModel extends ViewModel {
                 if (user != null) {
                     updateLiveData(userProfile, user);
                 }
-                createFirestoreRequest(user, description, address, lat, lng, preselectedCategory, imageUrl);
+                createFirestoreRequest(user, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
             }
 
             @Override
             public void onError(Exception exception) {
-                createFirestoreRequest(null, description, address, lat, lng, preselectedCategory, imageUrl);
+                createFirestoreRequest(null, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
             }
         });
     }
@@ -368,7 +442,8 @@ public class CreateRequestViewModel extends ViewModel {
                                         double lat,
                                         double lng,
                                         @Nullable String preselectedCategory,
-                                        String imageUrl) {
+                                        String imageUrl,
+                                        String videoUrl) {
         YeuCauSuaChua req = new YeuCauSuaChua();
         req.setMoTaSuCo(description);
         req.setDiaChiText(address);
@@ -378,6 +453,7 @@ public class CreateRequestViewModel extends ViewModel {
         if (imageUrl != null && !imageUrl.isEmpty()) {
             req.setDanhSachAnh(Collections.singletonList(imageUrl));
         }
+        req.setVideoUrl(videoUrl != null ? videoUrl : "");
 
         KetQuaChanDoanAi currentAi = aiResult.getValue();
         String aiCategory = (currentAi != null && currentAi.getCategoryCode() != null)
@@ -426,6 +502,10 @@ public class CreateRequestViewModel extends ViewModel {
 
     protected boolean hasSelectedImage(@Nullable Uri imageUri) {
         return imageUri != null;
+    }
+
+    protected boolean hasSelectedVideo(@Nullable Uri videoUri) {
+        return videoUri != null;
     }
 
     public void clearToastMessage() {

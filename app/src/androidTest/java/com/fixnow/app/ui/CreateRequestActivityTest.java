@@ -121,6 +121,21 @@ public class CreateRequestActivityTest {
         }
     }
 
+    @Test
+    public void videoAttachmentButtonsAreDisplayed() {
+        Context context = ApplicationProvider.getApplicationContext();
+        Intent intent = new Intent(context, CreateRequestActivity.class);
+
+        try (ActivityScenario<CreateRequestActivity> scenario = ActivityScenario.launch(intent)) {
+            onView(withId(R.id.btnRecordVideo))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()));
+            onView(withId(R.id.btnPickVideo))
+                    .perform(scrollTo())
+                    .check(matches(isDisplayed()));
+        }
+    }
+
     private static Matcher<View> hasTextInputLayoutError() {
         return new BoundedMatcher<View, TextInputLayout>(TextInputLayout.class) {
             @Override
