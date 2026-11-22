@@ -3,6 +3,7 @@ package com.fixnow.app.ui.viewmodel;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
 import com.fixnow.app.data.model.NguoiDung;
+import com.fixnow.app.data.model.OnlineTechnician;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.data.repository.GeoTechnicianRepository;
@@ -66,6 +67,10 @@ public class TechnicianMainViewModelTest {
         List<YeuCauSuaChua> jobsToReturn = Collections.emptyList();
         Exception radarErrorToReturn;
         Exception onlineStatusError;
+        NguoiDung lastOnlineProfileSynced;
+        Boolean lastOnlineFlagSynced;
+        double lastOnlineLatSynced;
+        double lastOnlineLngSynced;
         ActiveJobListener lastActiveJobListener;
         final List<AtomicBoolean> removedFlags = new ArrayList<>();
 
@@ -90,6 +95,15 @@ public class TechnicianMainViewModelTest {
             } else {
                 callback.onSuccess(null);
             }
+        }
+
+        @Override
+        public void updateTechnicianOnlineStatus(NguoiDung techProfile, boolean isOnline, double lat, double lng, Callback<Void> callback) {
+            lastOnlineProfileSynced = techProfile;
+            lastOnlineFlagSynced = isOnline;
+            lastOnlineLatSynced = lat;
+            lastOnlineLngSynced = lng;
+            super.updateTechnicianOnlineStatus(techProfile, isOnline, lat, lng, callback);
         }
 
         @Override
@@ -184,6 +198,9 @@ public class TechnicianMainViewModelTest {
 
         NguoiDung tech = new NguoiDung();
         tech.setUid("tech_01");
+        tech.setHoTen("Nguyễn Văn Thợ");
+        tech.setKyNang(Arrays.asList(Constants.CAT_DIEN, Constants.CAT_NUOC));
+        tech.setDiemDanhGia(4.8);
         tech.setTrangThaiTrucTuyen(false);
         authRepo.profileToReturn = tech;
         vm.loadTechnicianProfile();
@@ -192,6 +209,19 @@ public class TechnicianMainViewModelTest {
         assertEquals(Boolean.TRUE, vm.getOnlineStatusResult().getValue());
         assertTrue(tech.isTrangThaiTrucTuyen());
         assertEquals("Đang trực tuyến nhận đơn", vm.getToastMessage().getValue());
+        assertEquals("Phải truyền đầy đủ NguoiDung để đồng bộ tho_truc_tuyen", tech, geoRepo.lastOnlineProfileSynced);
+        assertEquals(Boolean.TRUE, geoRepo.lastOnlineFlagSynced);
+        assertEquals(21.03, geoRepo.lastOnlineLatSynced, 0.0001);
+        assertEquals(105.79, geoRepo.lastOnlineLngSynced, 0.0001);
+        assertEquals(21.03, tech.getViDo(), 0.0001);
+        assertEquals(105.79, tech.getKinhDo(), 0.0001);
+
+        OnlineTechnician syncedPayload = GeoTechnicianRepository.buildOnlineTechnicianPayload(
+                geoRepo.lastOnlineProfileSynced, true, geoRepo.lastOnlineLatSynced, geoRepo.lastOnlineLngSynced, 1_700_000_000_000L
+        );
+        assertEquals("tech_01", syncedPayload.getUid());
+        assertEquals("Nguyễn Văn Thợ", syncedPayload.getHoTen());
+        assertTrue(syncedPayload.isTrangThaiTrucTuyen());
 
         geoRepo.onlineStatusError = new Exception("Lỗi server");
         vm.updateOnlineStatus(false, 21.03, 105.79);

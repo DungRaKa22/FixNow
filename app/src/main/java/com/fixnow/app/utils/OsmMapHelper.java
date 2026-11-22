@@ -1,6 +1,13 @@
 package com.fixnow.app.utils;
 
+import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
+
+import com.fixnow.app.R;
 
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
@@ -33,6 +40,30 @@ public class OsmMapHelper {
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         if (title != null) marker.setTitle(title);
         if (snippet != null) marker.setSnippet(snippet);
+
+        mapView.getOverlays().add(marker);
+        mapView.invalidate();
+        return marker;
+    }
+
+    public static Marker addTechnicianMarker(MapView mapView, double lat, double lng, String title, String snippet) {
+        if (mapView == null) return null;
+
+        Marker marker = new Marker(mapView);
+        marker.setPosition(new GeoPoint(lat, lng));
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        if (title != null) marker.setTitle(title);
+        if (snippet != null) marker.setSnippet(snippet);
+
+        Context context = mapView.getContext();
+        if (context != null) {
+            Drawable icon = ContextCompat.getDrawable(context, R.drawable.ic_marker_tech);
+            if (icon != null) {
+                Drawable wrapped = DrawableCompat.wrap(icon.mutate());
+                DrawableCompat.setTint(wrapped, ContextCompat.getColor(context, R.color.tertiary_container));
+                marker.setIcon(wrapped);
+            }
+        }
 
         mapView.getOverlays().add(marker);
         mapView.invalidate();

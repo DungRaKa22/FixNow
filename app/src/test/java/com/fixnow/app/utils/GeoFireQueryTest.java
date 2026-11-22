@@ -3,6 +3,8 @@ package com.fixnow.app.utils;
 import com.firebase.geofire.GeoFireUtils;
 import com.firebase.geofire.GeoLocation;
 import com.firebase.geofire.GeoQueryBounds;
+import com.fixnow.app.data.model.NguoiDung;
+import com.fixnow.app.data.model.OnlineTechnician;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.GeoTechnicianRepository;
 
@@ -13,6 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -154,5 +157,118 @@ public class GeoFireQueryTest {
         // Kiểm tra null/empty list không ném ngoại lệ
         assertTrue(GeoTechnicianRepository.filterAndDeduplicateNearbyRequests(
                 null, techLat, techLng, 5.0, Collections.emptyList()).isEmpty());
+    }
+
+    @Test
+    public void testFilterAndDeduplicateOnlineTechnicians() {
+        double centerLat = 21.036237;
+        double centerLng = 105.790583;
+        long now = 1_700_000_000_000L;
+
+        // Thợ hợp lệ ở xa hơn (~2.57 km tại Ba Đình), cập nhật 1 giờ trước
+        OnlineTechnician techFar = new OnlineTechnician(
+                "tech_far", "Trần Văn Xa", Collections.singletonList(Constants.CAT_NUOC),
+                21.0341, 105.8152, "w7er", 4.7, true, now - 60L * 60L * 1000L
+        );
+
+        // Thợ hợp lệ ở gần hơn (~0.27 km), cập nhật 5 phút trước
+        OnlineTechnician techNear = new OnlineTechnician(
+                "tech_near", "Nguyễn Văn Gần", Arrays.asList(Constants.CAT_DIEN, Constants.CAT_DIEU_HOA),
+                21.0385, 105.7915, "w7er", 4.9, true, now - 5L * 60L * 1000L
+        );
+
+        // Bản sao trùng lặp uid của tech_near từ GeoQueryBounds lân cận -> bị khử trùng
+        OnlineTechnician techNearDuplicate = new OnlineTechnician(
+                "tech_near", "Nguyễn Văn Gần", Collections.singletonList(Constants.CAT_DIEN),
+                21.0385, 105.7915, "w7er", 4.9, true, now - 5L * 60L * 1000L
+        );
+
+        // Thợ đang ngoại tuyến -> bị loại
+        OnlineTechnician techOffline = new OnlineTechnician(
+                "tech_offline", "Thợ Ngoại Tuyến", Collections.singletonList(Constants.CAT_DIEN),
+                21.0370, 105.7910, "w7er", 4.5, false, now - 1000L
+        );
+
+        // Thợ cũ quá 24 giờ (> ONLINE_FRESHNESS_WINDOW_MS) -> bị loại
+        OnlineTechnician techStale = new OnlineTechnician(
+                "tech_stale", "Thợ Quá Hạn", Collections.singletonList(Constants.CAT_DIEN),
+                21.0370, 105.7910, "w7er", 4.8, true, now - GeoTechnicianRepository.ONLINE_FRESHNESS_WINDOW_MS - 1L
+        );
+
+        // Thợ vượt bán kính 5km (> 10 km) -> bị loại
+        OnlineTechnician techTooFar = new OnlineTechnician(
+                "tech_too_far", "Thợ Ngoài Bán Kính", Collections.singletonList(Constants.CAT_DIEN),
+                21.1200, 105.8500, "w7es", 5.0, true, now - 1000L
+        );
+
+        // Thợ tọa độ không hợp lệ (0, 0) -> bị loại
+        OnlineTechnician techZeroCoords = new OnlineTechnician(
+                "tech_zero", "Thợ Chưa Có GPS", Collections.singletonList(Constants.CAT_DIEN),
+                0.0, 0.0, "", 4.0, true, now - 1000L
+        );
+
+        List<OnlineTechnician> raw = Arrays.asList(
+                techFar,
+                techOffline,
+                techStale,
+                techNear,
+                techTooFar,
+                techNearDuplicate,
+                techZeroCoords,
+                null
+        );
+
+        List<OnlineTechnician> filtered = GeoTechnicianRepository.filterAndDeduplicateOnlineTechnicians(
+                raw, centerLat, centerLng, Constants.DEFAULT_SEARCH_RADIUS_KM, now
+        );
+
+        assertEquals("Chỉ giữ 2 thợ hợp lệ sau khi khử trùng và lọc", 2, filtered.size());
+        assertEquals("Thợ gần nhất phải đứng đầu", "tech_near", filtered.get(0).getUid());
+        assertEquals("Thợ xa hơn đứng thứ hai", "tech_far", filtered.get(1).getUid());
+
+        // Kiểm tra null/empty/radius <= 0 an toàn
+        assertTrue(GeoTechnicianRepository.filterAndDeduplicateOnlineTechnicians(
+                null, centerLat, centerLng, 5.0, now).isEmpty());
+        assertTrue(GeoTechnicianRepository.filterAndDeduplicateOnlineTechnicians(
+                raw, centerLat, centerLng, 0.0, now).isEmpty());
+    }
+
+    @Test
+    public void testBuildOnlineTechnicianPayloadCompleteAndNonPii() {
+        NguoiDung techProfile = new NguoiDung();
+        techProfile.setUid("tech_sync_01");
+        techProfile.setHoTen("Lê Văn Thợ");
+        techProfile.setEmail("secret@example.com");
+        techProfile.setSoDienThoai("0999888777");
+        techProfile.setKyNang(Arrays.asList(Constants.CAT_DIEN, Constants.CAT_NUOC));
+        techProfile.setDiemDanhGia(4.85);
+        techProfile.setViDo(21.036237);
+        techProfile.setKinhDo(105.790583);
+
+        long now = 1_700_000_123_456L;
+        OnlineTechnician online = GeoTechnicianRepository.buildOnlineTechnicianPayload(
+                techProfile, true, 21.0385, 105.7915, now
+        );
+        assertEquals("tech_sync_01", online.getUid());
+        assertEquals("Lê Văn Thợ", online.getHoTen());
+        assertEquals(2, online.getKyNang().size());
+        assertEquals(21.0385, online.getViDo(), 0.0001);
+        assertEquals(105.7915, online.getKinhDo(), 0.0001);
+        assertNotNull(online.getGeohash());
+        assertFalse(online.getGeohash().isEmpty());
+        assertEquals(4.85, online.getDiemDanhGia(), 0.001);
+        assertTrue(online.isTrangThaiTrucTuyen());
+        assertEquals(now, online.getNgayCapNhat());
+
+        // Khi offline vẫn giữ đủ toàn bộ trường bắt buộc với trangThaiTrucTuyen = false
+        OnlineTechnician offline = GeoTechnicianRepository.buildOnlineTechnicianPayload(
+                techProfile, false, 0.0, 0.0, now + 5000L
+        );
+        assertEquals("tech_sync_01", offline.getUid());
+        assertEquals("Lê Văn Thợ", offline.getHoTen());
+        assertEquals(21.036237, offline.getViDo(), 0.0001);
+        assertEquals(105.790583, offline.getKinhDo(), 0.0001);
+        assertFalse(offline.isTrangThaiTrucTuyen());
+        assertEquals(now + 5000L, offline.getNgayCapNhat());
     }
 }
