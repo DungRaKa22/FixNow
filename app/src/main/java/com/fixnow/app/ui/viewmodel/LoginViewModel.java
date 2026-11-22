@@ -22,6 +22,9 @@ public class LoginViewModel extends ViewModel {
     private final MutableLiveData<String> emailError = new MutableLiveData<>();
     private final MutableLiveData<String> passwordError = new MutableLiveData<>();
     private final MutableLiveData<String> toastMessage = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isResettingPassword = new MutableLiveData<>(false);
+    private final MutableLiveData<String> resetEmailError = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> resetEmailSent = new MutableLiveData<>(false);
 
     public LoginViewModel() {
         this(AuthRepository.getInstance());
@@ -49,6 +52,18 @@ public class LoginViewModel extends ViewModel {
 
     public LiveData<String> getToastMessage() {
         return toastMessage;
+    }
+
+    public LiveData<Boolean> getIsResettingPassword() {
+        return isResettingPassword;
+    }
+
+    public LiveData<String> getResetEmailError() {
+        return resetEmailError;
+    }
+
+    public LiveData<Boolean> getResetEmailSent() {
+        return resetEmailSent;
     }
 
     public boolean isUserLoggedIn() {
@@ -115,6 +130,45 @@ public class LoginViewModel extends ViewModel {
                 updateLiveData(toastMessage, msg);
             }
         });
+    }
+
+    public void sendPasswordReset(String rawEmail) {
+        String trimmedEmail = rawEmail != null ? rawEmail.trim() : "";
+        updateLiveData(resetEmailError, null);
+        updateLiveData(resetEmailSent, false);
+
+        if (!AuthRepository.isValidEmail(trimmedEmail)) {
+            updateLiveData(resetEmailError, "Vui lòng nhập email hợp lệ");
+            return;
+        }
+
+        if (Boolean.TRUE.equals(isResettingPassword.getValue())) {
+            return;
+        }
+
+        updateLiveData(isResettingPassword, true);
+        authRepository.sendPasswordResetEmail(trimmedEmail, new AuthRepository.Callback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                updateLiveData(isResettingPassword, false);
+                updateLiveData(resetEmailSent, true);
+                updateLiveData(toastMessage, "Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư!");
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                updateLiveData(isResettingPassword, false);
+                String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
+                        ? exception.getMessage()
+                        : "Không thể gửi email đặt lại mật khẩu";
+                updateLiveData(toastMessage, msg);
+            }
+        });
+    }
+
+    public void clearResetState() {
+        updateLiveData(resetEmailError, null);
+        updateLiveData(resetEmailSent, false);
     }
 
     public void clearErrors() {

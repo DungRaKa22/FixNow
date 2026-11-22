@@ -99,6 +99,15 @@ public class LoginActivityTest {
         }
     }
 
+    @Test
+    public void forgotPasswordLink_opensResetDialog() {
+        try (ActivityScenario<LoginActivity> scenario = ActivityScenario.launch(LoginActivity.class)) {
+            onView(withId(R.id.tvForgotPassword)).perform(scrollTo(), click());
+            onView(withText(R.string.forgot_password_title)).check(matches(isDisplayed()));
+            onView(withText(R.string.forgot_password_submit)).check(matches(isDisplayed()));
+        }
+    }
+
     private static Matcher<View> hasTilError(boolean expectedHasError) {
         return new BoundedMatcher<View, TextInputLayout>(TextInputLayout.class) {
             @Override

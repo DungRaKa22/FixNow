@@ -135,4 +135,11 @@
     <string name="review_chip_skilled">Tay nghề giỏi</string>
     <string name="review_chip_fair_price">Giá đúng cam kết</string>
     <string name="review_chip_clean">Dọn dẹp sạch sẽ</string>
+
+    <!-- Forgot Password -->
+    <string name="forgot_password_prompt">Quên mật khẩu?</string>
+    <string name="forgot_password_title">Đặt lại mật khẩu</string>
+    <string name="forgot_password_message">Nhập email tài khoản FixNow của bạn để nhận liên kết đặt lại mật khẩu.</string>
+    <string name="forgot_password_submit">Gửi liên kết</string>
+    <string name="forgot_password_cancel">Hủy</string>
 </resources>

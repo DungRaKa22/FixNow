@@ -24,17 +24,37 @@ public class LoginViewModelTest {
         boolean loggedIn = false;
         int getCurrentUserProfileCalls = 0;
         int loginWithEmailCalls = 0;
+        int resetCalls = 0;
         String lastEmail;
         String lastPassword;
+        String lastResetEmail;
         NguoiDung profileResult;
         Exception profileError;
         NguoiDung loginResult;
         Exception loginError;
+        Exception resetError;
         boolean deferCallbacks = false;
+        boolean deferResetCallback = false;
         Callback<NguoiDung> pendingLoginCallback;
+        Callback<Void> pendingResetCallback;
 
         FakeAuthRepository() {
             super(null, null);
+        }
+
+        @Override
+        public void sendPasswordResetEmail(String email, Callback<Void> callback) {
+            resetCalls++;
+            lastResetEmail = email;
+            if (deferResetCallback) {
+                pendingResetCallback = callback;
+                return;
+            }
+            if (resetError != null) {
+                callback.onError(resetError);
+            } else {
+                callback.onSuccess(null);
+            }
         }
 
         @Override
@@ -168,5 +188,53 @@ public class LoginViewModelTest {
         assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
         assertNull(vm.getLoginSuccessUser().getValue());
         assertEquals("Sai mật khẩu", vm.getToastMessage().getValue());
+    }
+
+    @Test
+    public void sendPasswordReset_invalidOrBlankEmail_setsErrorAndDoesNotCallRepo() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        LoginViewModel vm = new LoginViewModel(repo);
+
+        vm.sendPasswordReset("   ");
+        assertEquals("Vui lòng nhập email hợp lệ", vm.getResetEmailError().getValue());
+        assertEquals(0, repo.resetCalls);
+
+        vm.sendPasswordReset("khong-hop-le");
+        assertEquals("Vui lòng nhập email hợp lệ", vm.getResetEmailError().getValue());
+        assertEquals(0, repo.resetCalls);
+    }
+
+    @Test
+    public void sendPasswordReset_validEmail_trimsAndEmitsSuccessAndPreventsDoubleSubmit() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        repo.deferResetCallback = true;
+        LoginViewModel vm = new LoginViewModel(repo);
+
+        vm.sendPasswordReset("  khach@fixnow.vn  ");
+        vm.sendPasswordReset("khach@fixnow.vn");
+        assertEquals(1, repo.resetCalls);
+        assertEquals("khach@fixnow.vn", repo.lastResetEmail);
+        assertEquals(Boolean.TRUE, vm.getIsResettingPassword().getValue());
+
+        repo.pendingResetCallback.onSuccess(null);
+        assertEquals(Boolean.FALSE, vm.getIsResettingPassword().getValue());
+        assertEquals(Boolean.TRUE, vm.getResetEmailSent().getValue());
+        assertEquals("Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư!", vm.getToastMessage().getValue());
+
+        vm.clearResetState();
+        assertNull(vm.getResetEmailError().getValue());
+        assertEquals(Boolean.FALSE, vm.getResetEmailSent().getValue());
+    }
+
+    @Test
+    public void sendPasswordReset_repoError_clearsLoadingAndEmitsErrorToast() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        repo.resetError = new Exception("Email không tồn tại");
+        LoginViewModel vm = new LoginViewModel(repo);
+
+        vm.sendPasswordReset("unknown@fixnow.vn");
+        assertEquals(Boolean.FALSE, vm.getIsResettingPassword().getValue());
+        assertFalse(Boolean.TRUE.equals(vm.getResetEmailSent().getValue()));
+        assertEquals("Email không tồn tại", vm.getToastMessage().getValue());
     }
 }

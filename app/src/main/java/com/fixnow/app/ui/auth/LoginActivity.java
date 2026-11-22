@@ -2,10 +2,15 @@ package com.fixnow.app.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
@@ -15,12 +20,17 @@ import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.databinding.ActivityLoginBinding;
 import com.fixnow.app.ui.viewmodel.LoginViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 public class LoginActivity extends AppCompatActivity {
 
     private ActivityLoginBinding binding;
     private LoginViewModel viewModel;
+    private AlertDialog forgotPasswordDialog;
+    private TextInputLayout forgotEmailLayout;
+    private Button forgotSubmitButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +63,7 @@ public class LoginActivity extends AppCompatActivity {
         binding.tabLogin.setOnClickListener(v -> binding.etEmail.requestFocus());
         binding.tabRegister.setOnClickListener(v -> openRegisterScreen());
         binding.tvGoToRegister.setOnClickListener(v -> openRegisterScreen());
+        binding.tvForgotPassword.setOnClickListener(v -> showForgotPasswordDialog());
     }
 
     private void observeViewModel() {
@@ -77,6 +88,27 @@ public class LoginActivity extends AppCompatActivity {
                 if (!isFinishing() && !isDestroyed()) {
                     navigateToHome(user);
                 }
+            }
+        });
+
+        viewModel.getResetEmailError().observe(this, error -> {
+            if (forgotEmailLayout != null) {
+                forgotEmailLayout.setError(error);
+            }
+        });
+
+        viewModel.getIsResettingPassword().observe(this, resetting -> {
+            if (forgotSubmitButton != null) {
+                boolean busy = Boolean.TRUE.equals(resetting);
+                forgotSubmitButton.setEnabled(!busy);
+                forgotSubmitButton.setText(busy ? "Đang gửi..." : getString(R.string.forgot_password_submit));
+            }
+        });
+
+        viewModel.getResetEmailSent().observe(this, sent -> {
+            if (Boolean.TRUE.equals(sent)) {
+                dismissForgotPasswordDialog();
+                viewModel.clearResetState();
             }
         });
     }
@@ -109,11 +141,87 @@ public class LoginActivity extends AppCompatActivity {
         finish();
     }
 
+    private void showForgotPasswordDialog() {
+        dismissForgotPasswordDialog();
+        viewModel.clearResetState();
+
+        int padH = Math.round(20 * getResources().getDisplayMetrics().density);
+        int padTop = Math.round(8 * getResources().getDisplayMetrics().density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(padH, padTop, padH, 0);
+
+        TextInputLayout tilResetEmail = new TextInputLayout(
+                this,
+                null,
+                com.google.android.material.R.attr.textInputOutlinedStyle
+        );
+        tilResetEmail.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        tilResetEmail.setHint(getString(R.string.email_label));
+
+        TextInputEditText etResetEmail = new TextInputEditText(tilResetEmail.getContext());
+        etResetEmail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        etResetEmail.setSingleLine(true);
+        if (binding.etEmail.getText() != null) {
+            etResetEmail.setText(binding.etEmail.getText().toString().trim());
+        }
+        tilResetEmail.addView(etResetEmail);
+        container.addView(tilResetEmail);
+
+        forgotEmailLayout = tilResetEmail;
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.forgot_password_title)
+                .setMessage(R.string.forgot_password_message)
+                .setView(container)
+                .setNegativeButton(R.string.forgot_password_cancel, (d, which) -> viewModel.clearResetState())
+                .setPositiveButton(R.string.forgot_password_submit, null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            forgotSubmitButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (forgotSubmitButton != null) {
+                forgotSubmitButton.setOnClickListener(v -> {
+                    String enteredEmail = etResetEmail.getText() != null ? etResetEmail.getText().toString() : "";
+                    viewModel.sendPasswordReset(enteredEmail);
+                });
+            }
+        });
+        dialog.setOnDismissListener(d -> {
+            forgotPasswordDialog = null;
+            forgotEmailLayout = null;
+            forgotSubmitButton = null;
+        });
+
+        forgotPasswordDialog = dialog;
+        dialog.show();
+    }
+
+    private void dismissForgotPasswordDialog() {
+        if (forgotPasswordDialog != null && forgotPasswordDialog.isShowing()) {
+            forgotPasswordDialog.dismiss();
+        }
+        forgotPasswordDialog = null;
+        forgotEmailLayout = null;
+        forgotSubmitButton = null;
+    }
+
+    @Override
+    protected void onDestroy() {
+        dismissForgotPasswordDialog();
+        super.onDestroy();
+    }
+
     private void setLoading(boolean isLoading) {
         binding.progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnLogin.setEnabled(!isLoading);
         binding.tabRegister.setEnabled(!isLoading);
         binding.tvGoToRegister.setEnabled(!isLoading);
+        binding.tvForgotPassword.setEnabled(!isLoading);
         binding.btnLogin.setText(isLoading ? "" : getString(R.string.btn_login));
     }
 }

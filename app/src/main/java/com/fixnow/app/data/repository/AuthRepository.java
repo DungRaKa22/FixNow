@@ -65,6 +65,20 @@ public class AuthRepository {
         signOut();
     }
 
+    public void sendPasswordResetEmail(String email, Callback<Void> callback) {
+        if (callback == null) {
+            return;
+        }
+        String trimmedEmail = email != null ? email.trim() : "";
+        if (!isValidEmail(trimmedEmail)) {
+            callback.onError(new IllegalArgumentException("Vui lòng nhập email hợp lệ"));
+            return;
+        }
+        auth.sendPasswordResetEmail(trimmedEmail)
+                .addOnSuccessListener(aVoid -> callback.onSuccess(null))
+                .addOnFailureListener(callback::onError);
+    }
+
     public void loginWithEmail(String email, String password, Callback<NguoiDung> callback) {
         if (!isValidEmail(email)) {
             callback.onError(new IllegalArgumentException("Email không đúng định dạng"));
