@@ -25,6 +25,8 @@ import com.fixnow.app.databinding.ActivityTechnicianMainBinding;
 import com.fixnow.app.ui.auth.LoginActivity;
 import com.fixnow.app.ui.profile.ProfileActivity;
 import com.fixnow.app.ui.viewmodel.TechnicianMainViewModel;
+import com.fixnow.app.utils.AlertFeedbackHelper;
+import com.fixnow.app.utils.AlertTransitionDetector;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
@@ -46,6 +48,9 @@ public class TechnicianMainActivity extends AppCompatActivity {
 
     private ObjectAnimator radarAnimator;
     private boolean isUpdatingSwitchProgrammatically = false;
+    private final AlertTransitionDetector alertTransitionDetector = new AlertTransitionDetector();
+    private AlertFeedbackHelper alertFeedbackHelper;
+    private boolean skipInitialPlaceholderNearbyJobs = true;
 
     private final ActivityResultLauncher<Intent> profileLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -71,6 +76,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
         binding = ActivityTechnicianMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        alertFeedbackHelper = new AlertFeedbackHelper(this);
         viewModel = new ViewModelProvider(this).get(TechnicianMainViewModel.class);
 
         setupUI();
@@ -290,6 +296,29 @@ public class TechnicianMainActivity extends AppCompatActivity {
                 }
             }
         }
+
+        if (skipInitialPlaceholderNearbyJobs) {
+            skipInitialPlaceholderNearbyJobs = false;
+            if (jobs == null || jobs.isEmpty()) {
+                return;
+            }
+        }
+        if (alertTransitionDetector.onNearbyJobsUpdated(extractJobIds(jobs))
+                && alertFeedbackHelper != null) {
+            alertFeedbackHelper.playQuoteAlert();
+        }
+    }
+
+    private List<String> extractJobIds(@Nullable List<YeuCauSuaChua> jobs) {
+        List<String> jobIds = new ArrayList<>();
+        if (jobs != null) {
+            for (YeuCauSuaChua job : jobs) {
+                if (job != null && job.getMaYeuCau() != null) {
+                    jobIds.add(job.getMaYeuCau());
+                }
+            }
+        }
+        return jobIds;
     }
 
     private void startRadarPulse() {
@@ -304,6 +333,13 @@ public class TechnicianMainActivity extends AppCompatActivity {
     }
 
     private void renderActiveAssignedJob(@Nullable YeuCauSuaChua job) {
+        String jobId = job != null ? job.getMaYeuCau() : null;
+        String status = job != null ? job.getTrangThai() : null;
+        if (alertTransitionDetector.onActiveJobUpdated(jobId, status)
+                && alertFeedbackHelper != null) {
+            alertFeedbackHelper.playSuccessAlert();
+        }
+
         if (job != null) {
             binding.cardActiveJob.setVisibility(View.VISIBLE);
             binding.tvActiveJobDesc.setText("Đơn #" + job.getMaYeuCau() + ": " +
@@ -355,6 +391,10 @@ public class TechnicianMainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (alertFeedbackHelper != null) {
+            alertFeedbackHelper.release();
+            alertFeedbackHelper = null;
+        }
         stopRadarPulse();
         if (binding.mapViewTechnician != null) {
             binding.mapViewTechnician.onDetach();

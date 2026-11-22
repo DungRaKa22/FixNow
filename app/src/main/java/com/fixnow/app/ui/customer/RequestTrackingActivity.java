@@ -24,6 +24,8 @@ import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityRequestTrackingBinding;
 import com.fixnow.app.ui.adapter.BaoGiaAdapter;
 import com.fixnow.app.ui.viewmodel.RequestTrackingViewModel;
+import com.fixnow.app.utils.AlertFeedbackHelper;
+import com.fixnow.app.utils.AlertTransitionDetector;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
@@ -32,6 +34,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.osmdroid.util.GeoPoint;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -50,6 +53,9 @@ public class RequestTrackingActivity extends AppCompatActivity
     private ObjectAnimator radarPulseAnimator;
     private boolean isReviewDialogShown = false;
     private boolean isMapInitialized = false;
+    private final AlertTransitionDetector alertTransitionDetector = new AlertTransitionDetector();
+    private AlertFeedbackHelper alertFeedbackHelper;
+    private boolean skipInitialPlaceholderQuotes = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +74,7 @@ public class RequestTrackingActivity extends AppCompatActivity
             return;
         }
 
+        alertFeedbackHelper = new AlertFeedbackHelper(this);
         viewModel = new ViewModelProvider(this).get(RequestTrackingViewModel.class);
 
         initViews();
@@ -116,6 +123,10 @@ public class RequestTrackingActivity extends AppCompatActivity
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (alertFeedbackHelper != null) {
+            alertFeedbackHelper.release();
+            alertFeedbackHelper = null;
+        }
         if (isMapInitialized && binding != null && binding.mapViewTracking != null) {
             binding.mapViewTracking.onDetach();
         }
@@ -142,6 +153,10 @@ public class RequestTrackingActivity extends AppCompatActivity
         viewModel.getRequest().observe(this, request -> {
             if (request != null) {
                 currentRequest = request;
+                if (alertTransitionDetector.onRequestStatusUpdated(request.getTrangThai())
+                        && alertFeedbackHelper != null) {
+                    alertFeedbackHelper.playSuccessAlert();
+                }
                 updateRequestUI(request);
             }
         });
@@ -151,6 +166,22 @@ public class RequestTrackingActivity extends AppCompatActivity
                     ? currentRequest.getChanDoanAi().getEstimatedMaxPrice() : 0;
             quoteAdapter.updateQuotes(quotations, aiMaxPrice);
             updateQuotesVisibility(quotations);
+
+            if (skipInitialPlaceholderQuotes) {
+                skipInitialPlaceholderQuotes = false;
+                if (quotations == null || quotations.isEmpty()) {
+                    return;
+                }
+            }
+
+            boolean hasNewQuote = alertTransitionDetector.onQuotesUpdated(extractQuoteIds(quotations));
+            String status = currentRequest != null && currentRequest.getTrangThai() != null
+                    ? currentRequest.getTrangThai()
+                    : Constants.STATUS_CHO_BAO_GIA;
+            if (hasNewQuote && Constants.STATUS_CHO_BAO_GIA.equals(status)
+                    && alertFeedbackHelper != null) {
+                alertFeedbackHelper.playQuoteAlert();
+            }
         });
 
         viewModel.getIsProcessing().observe(this, processing ->
@@ -480,6 +511,18 @@ public class RequestTrackingActivity extends AppCompatActivity
                 .setPositiveButton("Hủy yêu cầu", (dialog, which) -> viewModel.cancelRequest(requestId))
                 .setNegativeButton("Giữ lại", null)
                 .show();
+    }
+
+    private List<String> extractQuoteIds(List<BaoGia> quotations) {
+        List<String> quoteIds = new ArrayList<>();
+        if (quotations != null) {
+            for (BaoGia quote : quotations) {
+                if (quote != null && quote.getMaBaoGia() != null) {
+                    quoteIds.add(quote.getMaBaoGia());
+                }
+            }
+        }
+        return quoteIds;
     }
 
     private String formatCategoryLabel(String categoryCode) {
