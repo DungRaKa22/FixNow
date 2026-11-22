@@ -1,0 +1,51 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "yeu_cau_sua_chua",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "maKhachHang",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "trangThai",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ngayTao",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "yeu_cau_sua_chua",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "maThoDuocChon",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "trangThai",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "bao_hanh_danh_gia",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "maKhachHang",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ngayHoanThanh",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
