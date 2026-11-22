@@ -165,4 +165,8 @@
     <string name="tech_history_filter_month">Tháng này</string>
     <string name="tech_history_empty_title">Chưa có đơn hoàn thành</string>
     <string name="tech_history_empty_subtitle">Các đơn sửa chữa đã được khách nghiệm thu sẽ hiển thị chi tiết thu nhập tại đây.</string>
+
+    <!-- Warranty Actions -->
+    <string name="cta_call_warranty_tech">Gọi thợ</string>
+    <string name="cta_rebook_repair">Đặt sửa lại</string>
 </resources>

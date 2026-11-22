@@ -96,6 +96,21 @@ public class CreateRequestActivityTest {
     }
 
     @Test
+    public void launchWithPrefillDescriptionExtra_populatesDescriptionInput() {
+        Context context = ApplicationProvider.getApplicationContext();
+        String expected = "[Yêu cầu bảo hành #BH-REQ-1 - Thợ: Hùng] Sự cố tái diễn: Chập aptomat";
+        Intent intent = new Intent(context, CreateRequestActivity.class);
+        intent.putExtra(CreateRequestActivity.EXTRA_CATEGORY, Constants.CAT_DIEN);
+        intent.putExtra(CreateRequestActivity.EXTRA_PREFILL_DESCRIPTION, expected);
+
+        try (ActivityScenario<CreateRequestActivity> scenario = ActivityScenario.launch(intent)) {
+            onView(withId(R.id.etDescription))
+                    .perform(scrollTo())
+                    .check(matches(allOf(isDisplayed(), withText(expected))));
+        }
+    }
+
+    @Test
     public void launchWithoutCategoryExtra_hidesSelectedCategoryBadge() {
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, CreateRequestActivity.class);

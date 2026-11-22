@@ -1,12 +1,14 @@
 package com.fixnow.app.ui.adapter;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -27,8 +29,54 @@ import java.util.concurrent.TimeUnit;
 
 public class WarrantyHistoryAdapter extends RecyclerView.Adapter<WarrantyHistoryAdapter.WarrantyViewHolder> {
 
+    public interface OnWarrantyActionListener {
+        void onCallTechnician(BaoHanhDanhGia item);
+        void onRequestWarrantyAgain(BaoHanhDanhGia item, boolean isWarrantyValid);
+    }
+
     private final List<BaoHanhDanhGia> items = new ArrayList<>();
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", new Locale("vi", "VN"));
+    @Nullable
+    private final OnWarrantyActionListener actionListener;
+
+    public WarrantyHistoryAdapter() {
+        this(null);
+    }
+
+    public WarrantyHistoryAdapter(@Nullable OnWarrantyActionListener actionListener) {
+        this.actionListener = actionListener;
+    }
+
+    public static String buildWarrantyReRequestDescription(@Nullable BaoHanhDanhGia item, boolean isWarrantyValid) {
+        String code = (item != null && item.getMaHoSo() != null && !item.getMaHoSo().trim().isEmpty())
+                ? "#" + item.getMaHoSo().trim()
+                : "";
+        String tech = (item != null && item.getTenTho() != null && !item.getTenTho().trim().isEmpty())
+                ? item.getTenTho().trim()
+                : "";
+        String summary = (item != null && item.getTomTatSuCo() != null && !item.getTomTatSuCo().trim().isEmpty())
+                ? item.getTomTatSuCo().trim()
+                : "Sự cố cần kiểm tra lại";
+
+        StringBuilder sb = new StringBuilder();
+        if (isWarrantyValid) {
+            sb.append("[Yêu cầu bảo hành");
+            if (!code.isEmpty()) {
+                sb.append(" ").append(code);
+            }
+            if (!tech.isEmpty()) {
+                sb.append(" - Thợ: ").append(tech);
+            }
+            sb.append("] Sự cố tái diễn: ").append(summary);
+        } else {
+            sb.append("[Đặt sửa lại");
+            if (!code.isEmpty()) {
+                sb.append(" từ ").append(code);
+            }
+            sb.append("] ").append(summary);
+        }
+        return sb.toString();
+    }
 
     public void submitList(List<BaoHanhDanhGia> list) {
         this.items.clear();
@@ -154,6 +202,36 @@ public class WarrantyHistoryAdapter extends RecyclerView.Adapter<WarrantyHistory
             } else {
                 binding.tvTermsPreview.setText("Bảo hành theo cam kết điện tử FixNow.");
             }
+
+            String techPhone = item.getSoDienThoaiTho() != null ? item.getSoDienThoaiTho().trim() : "";
+            if (!techPhone.isEmpty()) {
+                binding.btnCallWarrantyTech.setVisibility(View.VISIBLE);
+                binding.btnCallWarrantyTech.setOnClickListener(v -> {
+                    if (actionListener != null) {
+                        actionListener.onCallTechnician(item);
+                    }
+                });
+            } else {
+                binding.btnCallWarrantyTech.setVisibility(View.GONE);
+                binding.btnCallWarrantyTech.setOnClickListener(null);
+            }
+
+            if (isValid) {
+                binding.btnRequestWarranty.setText(R.string.cta_re_warranty);
+                binding.btnRequestWarranty.setBackgroundTintList(ColorStateList.valueOf(tealAccent));
+                binding.btnRequestWarranty.setTextColor(ContextCompat.getColor(context, R.color.on_primary));
+            } else {
+                binding.btnRequestWarranty.setText(R.string.cta_rebook_repair);
+                binding.btnRequestWarranty.setBackgroundTintList(
+                        ColorStateList.valueOf(ContextCompat.getColor(context, R.color.surface_container_high))
+                );
+                binding.btnRequestWarranty.setTextColor(ContextCompat.getColor(context, R.color.primary));
+            }
+            binding.btnRequestWarranty.setOnClickListener(v -> {
+                if (actionListener != null) {
+                    actionListener.onRequestWarrantyAgain(item, isValid);
+                }
+            });
         }
 
         private int computeRemainingPercent(BaoHanhDanhGia item, long now, boolean isValid) {

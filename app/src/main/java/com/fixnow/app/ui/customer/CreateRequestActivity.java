@@ -38,6 +38,7 @@ public class CreateRequestActivity extends AppCompatActivity {
     public static final String EXTRA_ADDRESS = "extra_address";
     public static final String EXTRA_LAT = "extra_lat";
     public static final String EXTRA_LNG = "extra_lng";
+    public static final String EXTRA_PREFILL_DESCRIPTION = "extra_prefill_description";
 
     private static final String KEY_PENDING_CAMERA_URI = "pending_camera_uri";
     private static final String KEY_SELECTED_IMAGE_URI = "selected_image_uri";
@@ -117,7 +118,7 @@ public class CreateRequestActivity extends AppCompatActivity {
             }
         }
 
-        readIntentExtras();
+        readIntentExtras(savedInstanceState == null);
         setupListeners();
         observeViewModel();
         viewModel.preloadUserProfile();
@@ -150,7 +151,7 @@ public class CreateRequestActivity extends AppCompatActivity {
         scanPulseAnimator = null;
     }
 
-    private void readIntentExtras() {
+    private void readIntentExtras(boolean isFirstCreation) {
         Intent intent = getIntent();
         preselectedCategory = intent.getStringExtra(EXTRA_CATEGORY);
         if (preselectedCategory != null && !preselectedCategory.trim().isEmpty()) {
@@ -161,8 +162,13 @@ public class CreateRequestActivity extends AppCompatActivity {
         }
 
         String extraAddress = intent.getStringExtra(EXTRA_ADDRESS);
-        if (extraAddress != null && !extraAddress.trim().isEmpty()) {
+        if (isFirstCreation && extraAddress != null && !extraAddress.trim().isEmpty()) {
             binding.etAddress.setText(extraAddress.trim());
+        }
+
+        String prefillDescription = intent.getStringExtra(EXTRA_PREFILL_DESCRIPTION);
+        if (isFirstCreation && prefillDescription != null && !prefillDescription.trim().isEmpty()) {
+            binding.etDescription.setText(prefillDescription.trim());
         }
 
         double extraLat = intent.getDoubleExtra(EXTRA_LAT, 0.0);

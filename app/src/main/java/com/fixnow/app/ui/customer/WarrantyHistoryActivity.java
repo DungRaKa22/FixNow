@@ -1,5 +1,8 @@
 package com.fixnow.app.ui.customer;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -38,9 +41,44 @@ public class WarrantyHistoryActivity extends AppCompatActivity {
     private void initViews() {
         binding.toolbarWarranty.setNavigationOnClickListener(v -> finish());
 
-        adapter = new WarrantyHistoryAdapter();
+        adapter = new WarrantyHistoryAdapter(new WarrantyHistoryAdapter.OnWarrantyActionListener() {
+            @Override
+            public void onCallTechnician(BaoHanhDanhGia item) {
+                dialTechnician(item != null ? item.getSoDienThoaiTho() : null);
+            }
+
+            @Override
+            public void onRequestWarrantyAgain(BaoHanhDanhGia item, boolean isWarrantyValid) {
+                if (item == null) {
+                    return;
+                }
+                Intent intent = new Intent(WarrantyHistoryActivity.this, CreateRequestActivity.class);
+                if (item.getChuyenMon() != null && !item.getChuyenMon().trim().isEmpty()) {
+                    intent.putExtra(CreateRequestActivity.EXTRA_CATEGORY, item.getChuyenMon().trim());
+                }
+                intent.putExtra(
+                        CreateRequestActivity.EXTRA_PREFILL_DESCRIPTION,
+                        WarrantyHistoryAdapter.buildWarrantyReRequestDescription(item, isWarrantyValid)
+                );
+                startActivity(intent);
+            }
+        });
         binding.rvWarrantyHistory.setLayoutManager(new LinearLayoutManager(this));
         binding.rvWarrantyHistory.setAdapter(adapter);
+    }
+
+    private void dialTechnician(String rawPhone) {
+        String phone = rawPhone != null ? rawPhone.trim() : "";
+        if (phone.isEmpty()) {
+            Toast.makeText(this, "Không có số điện thoại thợ cho phiếu này", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone));
+            startActivity(dialIntent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "Thiết bị không hỗ trợ gọi điện: " + phone, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void observeViewModel() {

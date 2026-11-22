@@ -1,7 +1,9 @@
 package com.fixnow.app.data.repository;
 
+import com.fixnow.app.data.local.FixNowDatabase;
 import com.fixnow.app.data.model.BaoHanhDanhGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
+import com.fixnow.app.ui.adapter.WarrantyHistoryAdapter;
 import com.fixnow.app.utils.Constants;
 
 import org.junit.Test;
@@ -80,10 +82,47 @@ public class ReviewWarrantyTransactionTest {
         assertEquals("USER-KHACH", entity.getMaKhachHang());
         assertEquals("USER-THO", entity.getMaTho());
         assertEquals("Nguyễn Văn Hùng", entity.getTenTho());
+        assertEquals("0908889999", entity.getSoDienThoaiTho());
         assertEquals(250000, entity.getGiaCuoiCung());
         assertEquals(3, entity.getSoThangBaoHanh());
         assertEquals(5.0f, entity.getSoSaoDanhGia(), 0.01f);
         assertEquals("Thợ sửa rất tận tình, quạt chạy êm ru!", entity.getNhanXet());
         assertTrue(entity.getNgayHetHanBaoHanh() > now);
+
+        req.setSoDienThoaiTho(null);
+        BaoHanhDanhGia entityNullPhone = ReviewWarrantyRepository.buildBaoHanhEntity(req, 5.0f, "", now);
+        assertEquals("", entityNullPhone.getSoDienThoaiTho());
+    }
+
+    @Test
+    public void testBuildWarrantyReRequestDescription_activeExpiredAndNullFields() {
+        BaoHanhDanhGia item = new BaoHanhDanhGia();
+        item.setMaHoSo("BH-REQ-1");
+        item.setTenTho("Nguyễn Văn Hùng");
+        item.setTomTatSuCo("Chập aptomat phòng khách");
+
+        String activeDesc = WarrantyHistoryAdapter.buildWarrantyReRequestDescription(item, true);
+        assertTrue(activeDesc.contains("#BH-REQ-1"));
+        assertTrue(activeDesc.contains("Nguyễn Văn Hùng"));
+        assertTrue(activeDesc.contains("Chập aptomat phòng khách"));
+        assertTrue(activeDesc.startsWith("[Yêu cầu bảo hành"));
+
+        String expiredDesc = WarrantyHistoryAdapter.buildWarrantyReRequestDescription(item, false);
+        assertTrue(expiredDesc.contains("#BH-REQ-1"));
+        assertTrue(expiredDesc.contains("Chập aptomat phòng khách"));
+        assertTrue(expiredDesc.startsWith("[Đặt sửa lại"));
+
+        BaoHanhDanhGia emptyItem = new BaoHanhDanhGia();
+        emptyItem.setMaHoSo("");
+        String safeDesc = WarrantyHistoryAdapter.buildWarrantyReRequestDescription(emptyItem, true);
+        assertNotNull(safeDesc);
+        assertFalse(safeDesc.contains("null"));
+    }
+
+    @Test
+    public void testFixNowDatabaseMigration1To2Exists() {
+        assertNotNull(FixNowDatabase.MIGRATION_1_2);
+        assertEquals(1, FixNowDatabase.MIGRATION_1_2.startVersion);
+        assertEquals(2, FixNowDatabase.MIGRATION_1_2.endVersion);
     }
 }

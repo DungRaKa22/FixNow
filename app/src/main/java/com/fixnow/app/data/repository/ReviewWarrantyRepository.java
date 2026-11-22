@@ -113,12 +113,14 @@ public class ReviewWarrantyRepository {
         if (request.getChanDoanAi() != null && request.getChanDoanAi().getDetectedIssue() != null) {
             tomTat = request.getChanDoanAi().getDetectedIssue();
         }
+        String techPhone = request.getSoDienThoaiTho() != null ? request.getSoDienThoaiTho().trim() : "";
         return new BaoHanhDanhGia(
                 maHoSo,
                 request.getMaYeuCau(),
                 request.getMaKhachHang(),
                 request.getMaThoDuocChon(),
                 request.getTenThoDuocChon(),
+                techPhone,
                 request.getChuyenMon(),
                 tomTat,
                 request.getGiaCuoiCung(),

@@ -21,6 +21,7 @@ public class BaoHanhDanhGia implements Serializable {
     private String maKhachHang;
     private String maTho;
     private String tenTho;
+    private String soDienThoaiTho;
     private String chuyenMon;
     private String tomTatSuCo;
     private long giaCuoiCung;
@@ -42,11 +43,23 @@ public class BaoHanhDanhGia implements Serializable {
                           String tenTho, String chuyenMon, String tomTatSuCo, long giaCuoiCung,
                           List<String> danhSachAnhSauSua, int soThangBaoHanh, String dieuKhoanBaoHanh,
                           long ngayHetHanBaoHanh, float soSaoDanhGia, String nhanXet, long ngayHoanThanh) {
+        this(maHoSo, maYeuCau, maKhachHang, maTho, tenTho, "", chuyenMon, tomTatSuCo, giaCuoiCung,
+                danhSachAnhSauSua, soThangBaoHanh, dieuKhoanBaoHanh, ngayHetHanBaoHanh,
+                soSaoDanhGia, nhanXet, ngayHoanThanh);
+    }
+
+    @androidx.room.Ignore
+    public BaoHanhDanhGia(@NonNull String maHoSo, String maYeuCau, String maKhachHang, String maTho,
+                          String tenTho, String soDienThoaiTho, String chuyenMon, String tomTatSuCo,
+                          long giaCuoiCung, List<String> danhSachAnhSauSua, int soThangBaoHanh,
+                          String dieuKhoanBaoHanh, long ngayHetHanBaoHanh, float soSaoDanhGia,
+                          String nhanXet, long ngayHoanThanh) {
         this.maHoSo = maHoSo;
         this.maYeuCau = maYeuCau;
         this.maKhachHang = maKhachHang;
         this.maTho = maTho;
         this.tenTho = tenTho;
+        this.soDienThoaiTho = soDienThoaiTho;
         this.chuyenMon = chuyenMon;
         this.tomTatSuCo = tomTatSuCo;
         this.giaCuoiCung = giaCuoiCung;
@@ -98,6 +111,14 @@ public class BaoHanhDanhGia implements Serializable {
 
     public void setTenTho(String tenTho) {
         this.tenTho = tenTho;
+    }
+
+    public String getSoDienThoaiTho() {
+        return soDienThoaiTho;
+    }
+
+    public void setSoDienThoaiTho(String soDienThoaiTho) {
+        this.soDienThoaiTho = soDienThoaiTho;
     }
 
     public String getChuyenMon() {
