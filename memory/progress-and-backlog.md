@@ -1,11 +1,11 @@
 # Tiến Độ Thực Hiện & Danh Mục Việc Còn Lại (Progress & Backlog)
 
-**Cập nhật lần cuối**: `2026-11-21`  
+**Cập nhật lần cuối**: `2026-11-22`  
 **Trạng thái Build & Test hiện tại**:
-* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`21 test suites`, `81 tests`, `0 failures`, `0 skipped`).
-* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,074,999 bytes).
-* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,498,569 bytes).
-* `./gradlew assembleDebugAndroidTest --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` — 629,767 bytes; chưa chạy trên thiết bị do chưa gắn emulator/máy thật).
+* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`23 test suites`, `99 tests`, `0 failures`, `0 skipped`).
+* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,089,879 bytes).
+* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,536,957 bytes).
+* `./gradlew assembleDebugAndroidTest --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` — 638,367 bytes; 7 bộ Espresso UI Tests, chưa chạy trên thiết bị do chưa gắn emulator/máy thật).
 
 ---
 
@@ -38,31 +38,28 @@
 - [x] **Tách 10 `ViewModel` chuẩn MVVM**: Đưa toàn bộ gọi Repository, `FirebaseFirestore` listener, `ExecutorService`, nén/upload ảnh & chẩn đoán AI vào 10 lớp trong `com.fixnow.app.ui.viewmodel.*` (`LoginViewModel`, `RegisterRoleViewModel`, `CustomerMainViewModel`, `CreateRequestViewModel`, `RequestTrackingViewModel`, `TechnicianMainViewModel`, `JobDetailQuoteViewModel`, `ActiveJobProgressViewModel`, `WarrantyHistoryViewModel`, `CompleteReviewViewModel`), kèm 10 bộ Unit Test (36 test mới) dùng `InstantTaskExecutorRule`.
 - [x] **Dọn dẹp template thừa**: Đã xóa `MainActivity.java`, `activity_main.xml` và khai báo `.MainActivity` khỏi `AndroidManifest.xml`.
 - [x] **ProGuard / R8 cho bản Release**: Đã gắn `@Keep` cho toàn bộ 6 POJO (`data/model/*`), tạo `app/proguard-rules.pro`, cập nhật `app/src/main/keepRules/rules.keep` và bật `isMinifyEnabled = true` + `isShrinkResources = true` trong `release` (kiểm chứng trực tiếp qua `./gradlew assembleRelease` và `mapping.txt`).
-- [x] **Kiểm thử giao diện Espresso (`app/src/androidTest/`)**: Đã bổ sung 5 bộ Espresso Instrumentation Tests (`LoginActivityTest`, `RegisterRoleActivityTest`, `CreateRequestActivityTest`, `JobDetailQuoteActivityTest`, `WarrantyHistoryActivityTest`), biên dịch đóng gói thành công `./gradlew assembleDebugAndroidTest`.
+- [x] **Kiểm thử giao diện Espresso (`app/src/androidTest/`)**: Đã bổ sung 7 bộ Espresso Instrumentation Tests (`LoginActivityTest`, `RegisterRoleActivityTest`, `CreateRequestActivityTest`, `JobDetailQuoteActivityTest`, `WarrantyHistoryActivityTest`, `ProfileActivityTest`, `TechnicianHistoryActivityTest`), biên dịch đóng gói thành công `./gradlew assembleDebugAndroidTest`.
+
+### Giai đoạn D — Cấu hình Local Nhóm 1 & Nhóm 2 Phần 3 (Tài khoản, Lịch sử Thợ & Bảo hành mở rộng)
+- [x] **Nhóm 1 (Local Config & Rules/Indexes)**: Đã nạp `GEMINI_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` vào `local.properties` và tạo sẵn `firebase.json`, `firestore.indexes.json`, `firestore.rules` (do `firestore-rules-author` soạn & cập nhật).
+- [x] **Quên mật khẩu (`LoginActivity` + `LoginViewModel` + `AuthRepository`)**: Thêm nút *"Quên mật khẩu?"*, hộp thoại nhập email điền sẵn và gọi `FirebaseAuth.sendPasswordResetEmail`.
+- [x] **Quản lý Hồ sơ cá nhân & Ảnh đại diện (`ProfileActivity` + `ProfileViewModel`)**: Cho phép cả 3 vai trò sửa tên, SĐT, giới thiệu, đổi ảnh đại diện Cloudinary (hiển thị thật bằng `Glide` trên Avatar của `CustomerMainActivity` & `TechnicianMainActivity`), `CHU_TRO` thêm/sửa/xóa cơ sở nhà trọ (giữ tối thiểu 1 cơ sở), `THO` cập nhật chuyên môn `kyNang` (giữ tối thiểu 1 kỹ năng).
+- [x] **Lịch sử đơn & Thống kê thu nhập Thợ (`TechnicianHistoryActivity` + `TechnicianHistoryViewModel`)**: Truy vấn `bao_hanh_danh_gia` theo `maTho` và sắp xếp trên client (không phát sinh Composite Index mới), hiển thị tổng thu nhập, thu nhập tháng hiện tại, số đơn hoàn thành, điểm sao trung bình và bộ lọc *Tất cả / Tháng này*.
+- [x] **Sổ bảo hành mở rộng (`BaoHanhDanhGia.soDienThoaiTho`, Room `MIGRATION_1_2`)**: Lưu SĐT thợ vào phiếu bảo hành (kèm cập nhật 1 trường nullable trong `firestore.rules`), nâng `FixNowDatabase` v1 → v2 giữ nguyên cache offline, bổ sung nút **Gọi thợ** (`ACTION_DIAL`) và **Yêu cầu bảo hành lại / Đặt sửa lại** mở `CreateRequestActivity` điền sẵn chuyên môn & mô tả tham chiếu.
 
 ---
 
 ## 2. Danh Sách Những Phần Chưa Làm Tới (Backlog)
 
-### Ưu tiên 1 — Cấu hình Môi trường & Firebase Cloud (Bắt buộc khi chạy Live)
-- [ ] **Điền API Keys vào `local.properties`**: Thêm `GEMINI_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` (và `OPENAI_API_KEY` nếu muốn bật tầng fallback thứ 2).
-- [ ] **Cấu hình Firebase Console & File Rules/Indexes**:
-  - Bật Sign-in provider **Email/Password** trên Firebase Authentication (`fixnow-f5dd2`).
-  - Tạo 2 **Firestore Composite Indexes** (hoặc thêm file `firestore.indexes.json` để deploy qua Firebase CLI):
-    1. Collection `yeu_cau_sua_chua`: `maKhachHang` (ASC) + `trangThai` (ASC) + `ngayTao` (DESC) — phục vụ banner đơn đang xử lý tại `CustomerMainActivity` / `RepairRepository.listenToCustomerActiveRequest`.
-    2. Collection `bao_hanh_danh_gia`: `maKhachHang` (ASC) + `ngayHoanThanh` (DESC) — phục vụ đồng bộ bảo hành tại `ReviewWarrantyRepository.syncWarrantyRecords`.
-  - Viết và deploy **`firestore.rules`** phân quyền chặt theo `request.auth.uid` (chỉ chủ đơn được chốt/nghiệm thu đơn của mình, thợ chỉ gửi báo giá & cập nhật tọa độ trên đơn được giao).
-- [ ] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Hiện `adb devices` chưa gắn máy thật/AVD; cần chạy kiểm thử Espresso thực tế trên máy Android trước khi phát hành.
+### Ưu tiên 1 — Hoàn tất xuất bản Firebase Console & Chạy Live trên thiết bị
+- [ ] **Publish `firestore.rules` mới nhất lên Firebase Console (`fixnow-f5dd2`)**: Copy file `firestore.rules` (đã cập nhật thêm `soDienThoaiTho` cho `bao_hanh_danh_gia`) dán vào `Firestore → Rules → Publish` trước khi test luồng nghiệm thu live.
+- [ ] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Hiện `adb devices` chưa gắn máy thật/AVD; cần chạy kiểm thử Espresso & test end-to-end thực tế trên máy Android trước khi phát hành.
 
-### Ưu tiên 2 — Tính năng phụ & Trải nghiệm mở rộng (Phase 2 / Nice-to-have)
-- [ ] **Quay, tải lên & phát Video sự cố (`videoUrl` + `ExoPlayer`)**: Thư viện `media3-exoplayer` và trường `videoUrl` trong `YeuCauSuaChua` đã khai báo sẵn, nhưng UI tạo đơn và xem chi tiết đơn của thợ hiện mới nối luồng ảnh tĩnh (`JPEG`), chưa gắn nút quay/chọn video ngắn và khung phát `PlayerView`.
-- [ ] **Hiển thị Marker các Thợ đang trực tuyến trên bản đồ Trang chủ Khách**: `CustomerMainActivity` hiện vẽ vị trí khách/khu trọ và vòng bán kính 5 km, chưa truy vấn `nguoi_dung` (`vaiTro == "THO"` & `trangThaiTrucTuyen == true`) để hiển thị mật độ thợ thực tế trên bản đồ.
-- [ ] **Âm báo / Rung nhẹ (Sound & Haptic) trong phiên trực tuyến**: Bổ sung rung nhẹ hoặc chuông thông báo ngắn khi có báo giá mới đổ về `RequestTrackingActivity` hoặc khi đơn chuyển sang `CHO_NGHIEM_THU`.
-- [ ] **Quản lý Hồ sơ cá nhân, Lịch sử đơn của Thợ & Nút "Yêu cầu bảo hành lại"**:
-  - Màn hình chỉnh sửa thông tin cá nhân (đổi SĐT, cập nhật ảnh đại diện `anhDaiDien`, sửa/xóa khu trọ của `CHU_TRO`, cập nhật chuyên môn `kyNang` của `THO`).
-  - Màn hình lịch sử các đơn đã hoàn thành & thống kê thu nhập dành riêng cho vai trò `THO`.
-  - Luồng bấm *"Yêu cầu bảo hành lại"* trực tiếp từ thẻ bảo hành trong `WarrantyHistoryActivity` để tạo nhanh yêu cầu bảo hành gửi tới thợ cũ, và lưu `soDienThoaiTho` vào `BaoHanhDanhGia` để gọi trực tiếp từ sổ bảo hành.
-  - Tính năng *Quên mật khẩu* (`FirebaseAuth.sendPasswordResetEmail`) và đăng nhập MXH (Google/Zalo) nếu mở rộng ngoài Email/Password.
+### Ưu tiên 2 — Các Phần Độc Lập Còn Lại (Phase 2)
+- [ ] **Phần 1 — Âm báo / Rung nhẹ (Sound & Haptic) trong phiên trực tuyến**: Bổ sung rung nhẹ hoặc chuông thông báo ngắn khi có báo giá mới đổ về `RequestTrackingActivity` hoặc khi đơn chuyển sang `CHO_NGHIEM_THU`.
+- [ ] **Phần 2 — Quay, tải lên & phát Video sự cố (`videoUrl` + `ExoPlayer`)**: Nối luồng quay/chọn video ngắn tải lên Cloudinary và khung phát `PlayerView` (`media3-exoplayer` đã có sẵn trong `app/build.gradle.kts`).
+- [ ] **Phần 4 — Hiển thị Marker các Thợ đang trực tuyến trên bản đồ Trang chủ Khách**: Cần thiết kế thêm collection công khai tối giản (không lộ email/SĐT) và cập nhật `firestore.rules` + `CustomerMainActivity`.
+- [ ] **Mở rộng đăng nhập MXH (Google/Zalo)** *(tùy chọn sau khi cần vượt ngoài Email/Password)*.
 
 ### Ưu tiên 3 — Phát Hành APK Release Chính Thức (Signing)
 - [ ] **Cấu hình `signingConfigs` cho bản Release**: Hiện `./gradlew assembleRelease` đóng gói R8 thành công ra `app-release-unsigned.apk`; khi xuất bản Play Store hoặc cài bản Release chính thức cần thêm keystore ký APK.
