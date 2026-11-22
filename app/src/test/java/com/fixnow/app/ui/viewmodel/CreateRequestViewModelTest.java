@@ -4,6 +4,7 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import androidx.lifecycle.Observer;
 
 import com.fixnow.app.data.model.KetQuaChanDoanAi;
 import com.fixnow.app.data.model.NguoiDung;
@@ -19,6 +20,7 @@ import org.junit.Test;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.AbstractExecutorService;
@@ -321,5 +323,99 @@ public class CreateRequestViewModelTest {
         // onCleared shuts down ExecutorService
         vm.onCleared();
         assertTrue(executor.isShutdown());
+    }
+
+    @Test
+    public void testVideoSizeAllowedBoundaryValues() {
+        assertFalse(CloudinaryUploader.isVideoSizeAllowed(-1L));
+        assertFalse(CloudinaryUploader.isVideoSizeAllowed(0L));
+        assertTrue(CloudinaryUploader.isVideoSizeAllowed(1L));
+        assertTrue(CloudinaryUploader.isVideoSizeAllowed(CloudinaryUploader.MAX_VIDEO_SIZE_BYTES));
+        assertFalse(CloudinaryUploader.isVideoSizeAllowed(CloudinaryUploader.MAX_VIDEO_SIZE_BYTES + 1L));
+    }
+
+    @Test
+    public void testSubmitRequestWithVideoSetsVideoUrl() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeRepairRepository repairRepo = new FakeRepairRepository();
+        TrackingInlineExecutorService executor = new TrackingInlineExecutorService();
+        String expectedVideoUrl = "https://res.cloudinary.com/fixnow/video/upload/v1/incident.mp4";
+
+        CreateRequestViewModel vm = new CreateRequestViewModel(
+                authRepo,
+                repairRepo,
+                (b64, d, cb) -> {},
+                (ctx, uri) -> "b64",
+                (ctx, uri) -> new File("upload.jpg"),
+                (file, cb) -> cb.onSuccess("https://cdn.fixnow.vn/img.jpg", "pub_1"),
+                (uri, cb) -> cb.onSuccess(expectedVideoUrl, "vid_1"),
+                executor
+        ) {
+            @Override
+            protected boolean hasSelectedImage(@Nullable Uri imageUri) {
+                return true;
+            }
+
+            @Override
+            protected boolean hasSelectedVideo(@Nullable Uri videoUri) {
+                return true;
+            }
+        };
+
+        vm.submitRequest(null, null, "Máy lạnh kêu to", "12 Cầu Giấy", 21.03, 105.79, Constants.CAT_DIEU_HOA, null);
+
+        assertFalse(Boolean.TRUE.equals(vm.getIsSubmitting().getValue()));
+        assertEquals(1, repairRepo.createCalls);
+        assertEquals("req_new_1", vm.getCreatedRequestId().getValue());
+        assertEquals(expectedVideoUrl, repairRepo.capturedRequest.getVideoUrl());
+        assertEquals(Collections.singletonList("https://cdn.fixnow.vn/img.jpg"),
+                repairRepo.capturedRequest.getDanhSachAnh());
+    }
+
+    @Test
+    public void testSubmitRequestWithVideoUploadFailureEmitsToastAndSubmitsEmptyVideoUrl() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeRepairRepository repairRepo = new FakeRepairRepository();
+        TrackingInlineExecutorService executor = new TrackingInlineExecutorService();
+
+        CreateRequestViewModel vm = new CreateRequestViewModel(
+                authRepo,
+                repairRepo,
+                (b64, d, cb) -> {},
+                (ctx, uri) -> "b64",
+                (ctx, uri) -> new File("upload.jpg"),
+                (file, cb) -> {},
+                (uri, cb) -> cb.onError("Network error"),
+                executor
+        ) {
+            @Override
+            protected boolean hasSelectedImage(@Nullable Uri imageUri) {
+                return false;
+            }
+
+            @Override
+            protected boolean hasSelectedVideo(@Nullable Uri videoUri) {
+                return true;
+            }
+        };
+
+        List<String> emittedToasts = new ArrayList<>();
+        Observer<String> toastObserver = msg -> {
+            if (msg != null) {
+                emittedToasts.add(msg);
+            }
+        };
+        vm.getToastMessage().observeForever(toastObserver);
+        try {
+            vm.submitRequest(null, null, "Rò rỉ ống nước", "99 Xuân Thủy", 21.03, 105.79, Constants.CAT_NUOC, null);
+        } finally {
+            vm.getToastMessage().removeObserver(toastObserver);
+        }
+
+        assertFalse(Boolean.TRUE.equals(vm.getIsSubmitting().getValue()));
+        assertEquals(1, repairRepo.createCalls);
+        assertEquals("req_new_1", vm.getCreatedRequestId().getValue());
+        assertEquals("", repairRepo.capturedRequest.getVideoUrl());
+        assertTrue(emittedToasts.contains("Tải video không thành công, tiếp tục đăng đơn..."));
     }
 }

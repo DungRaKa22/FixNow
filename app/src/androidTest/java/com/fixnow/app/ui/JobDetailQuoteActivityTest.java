@@ -6,6 +6,7 @@ import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
@@ -15,6 +16,7 @@ import android.content.Intent;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
+import androidx.test.espresso.matcher.ViewMatchers.Visibility;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.fixnow.app.R;
@@ -89,7 +91,26 @@ public class JobDetailQuoteActivityTest {
         }
     }
 
+    @Test
+    public void videoCardIsGoneWhenVideoUrlIsNullOrEmpty() {
+        Intent nullVideoIntent = buildJobIntent(null);
+        try (ActivityScenario<JobDetailQuoteActivity> scenario = ActivityScenario.launch(nullVideoIntent)) {
+            onView(withId(R.id.cardJobVideo))
+                    .check(matches(withEffectiveVisibility(Visibility.GONE)));
+        }
+
+        Intent emptyVideoIntent = buildJobIntent("");
+        try (ActivityScenario<JobDetailQuoteActivity> scenario = ActivityScenario.launch(emptyVideoIntent)) {
+            onView(withId(R.id.cardJobVideo))
+                    .check(matches(withEffectiveVisibility(Visibility.GONE)));
+        }
+    }
+
     private static Intent buildJobIntent() {
+        return buildJobIntent(null);
+    }
+
+    private static Intent buildJobIntent(String videoUrl) {
         KetQuaChanDoanAi aiResult = new KetQuaChanDoanAi(
                 true,
                 Constants.CAT_DIEN,
@@ -108,6 +129,7 @@ public class JobDetailQuoteActivityTest {
         job.setMoTaSuCo("Aptomat nhảy liên tục khi bật điều hòa");
         job.setDiaChiText("123 Xuân Thủy, Cầu Giấy, Hà Nội");
         job.setChanDoanAi(aiResult);
+        job.setVideoUrl(videoUrl);
         job.setTrangThai(Constants.STATUS_CHO_BAO_GIA);
 
         Intent intent = new Intent(ApplicationProvider.getApplicationContext(), JobDetailQuoteActivity.class);

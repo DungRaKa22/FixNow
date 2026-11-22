@@ -7,9 +7,13 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.media3.common.MediaItem;
+import androidx.media3.exoplayer.ExoPlayer;
 
 import com.bumptech.glide.Glide;
 import com.fixnow.app.R;
@@ -19,7 +23,12 @@ import com.fixnow.app.databinding.ActivityJobDetailQuoteBinding;
 import com.fixnow.app.ui.viewmodel.JobDetailQuoteViewModel;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 
+import java.util.Locale;
+
 public class JobDetailQuoteActivity extends AppCompatActivity {
+
+    private static final String KEY_PLAYBACK_POSITION = "key_playback_position";
+    private static final String KEY_PLAY_WHEN_READY = "key_play_when_ready";
 
     private ActivityJobDetailQuoteBinding binding;
     private JobDetailQuoteViewModel viewModel;
@@ -27,11 +36,21 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
     private YeuCauSuaChua job;
     private double distanceKm = 1.0;
 
+    private ExoPlayer exoPlayer;
+    private long playbackPosition = 0L;
+    private boolean playWhenReady = false;
+    private String validVideoUrl;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityJobDetailQuoteBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        if (savedInstanceState != null) {
+            playbackPosition = savedInstanceState.getLong(KEY_PLAYBACK_POSITION, 0L);
+            playWhenReady = savedInstanceState.getBoolean(KEY_PLAY_WHEN_READY, false);
+        }
 
         job = (YeuCauSuaChua) getIntent().getSerializableExtra("job");
         distanceKm = getIntent().getDoubleExtra("distanceKm", 1.0);
@@ -54,6 +73,65 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (validVideoUrl != null) {
+            initializePlayer();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        releasePlayer();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (exoPlayer != null) {
+            playbackPosition = Math.max(0L, exoPlayer.getCurrentPosition());
+            playWhenReady = exoPlayer.getPlayWhenReady();
+        }
+        outState.putLong(KEY_PLAYBACK_POSITION, playbackPosition);
+        outState.putBoolean(KEY_PLAY_WHEN_READY, playWhenReady);
+    }
+
+    private void initializePlayer() {
+        if (exoPlayer != null || validVideoUrl == null || binding == null) {
+            return;
+        }
+        exoPlayer = new ExoPlayer.Builder(this).build();
+        binding.playerJobVideo.setPlayer(exoPlayer);
+        exoPlayer.setMediaItem(MediaItem.fromUri(validVideoUrl));
+        exoPlayer.setPlayWhenReady(playWhenReady);
+        exoPlayer.seekTo(playbackPosition);
+        exoPlayer.prepare();
+    }
+
+    private void releasePlayer() {
+        if (exoPlayer != null) {
+            playbackPosition = Math.max(0L, exoPlayer.getCurrentPosition());
+            playWhenReady = exoPlayer.getPlayWhenReady();
+            if (binding != null) {
+                binding.playerJobVideo.setPlayer(null);
+            }
+            exoPlayer.release();
+            exoPlayer = null;
+        }
+    }
+
+    public static boolean isValidVideoUrl(@Nullable String url) {
+        if (url == null) {
+            return false;
+        }
+        String trimmed = url.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        return (lower.startsWith("https://") && trimmed.length() > "https://".length())
+                || (lower.startsWith("http://") && trimmed.length() > "http://".length());
+    }
+
     private void populateJobDetails() {
         NearbyJobAdapter.bindCategoryBadge(
                 binding.cardCategoryBadge,
@@ -73,6 +151,14 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
                     .into(binding.ivJobDetailImage);
         } else {
             binding.cardJobPhoto.setVisibility(View.GONE);
+        }
+
+        if (isValidVideoUrl(job.getVideoUrl())) {
+            validVideoUrl = job.getVideoUrl().trim();
+            binding.cardJobVideo.setVisibility(View.VISIBLE);
+        } else {
+            validVideoUrl = null;
+            binding.cardJobVideo.setVisibility(View.GONE);
         }
 
         if (job.getChanDoanAi() != null && job.getChanDoanAi().getEstimatedMaxPrice() > 0) {

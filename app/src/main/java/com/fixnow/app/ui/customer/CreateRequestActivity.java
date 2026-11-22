@@ -2,11 +2,16 @@ package com.fixnow.app.ui.customer;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.view.View;
 import android.widget.Toast;
 
@@ -20,6 +25,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.KetQuaChanDoanAi;
+import com.fixnow.app.data.remote.media.CloudinaryUploader;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityCreateRequestBinding;
 import com.fixnow.app.ui.viewmodel.CreateRequestViewModel;
@@ -31,6 +37,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class CreateRequestActivity extends AppCompatActivity {
 
@@ -42,12 +49,17 @@ public class CreateRequestActivity extends AppCompatActivity {
 
     private static final String KEY_PENDING_CAMERA_URI = "pending_camera_uri";
     private static final String KEY_SELECTED_IMAGE_URI = "selected_image_uri";
+    private static final String KEY_PENDING_CAMERA_VIDEO_URI = "pending_camera_video_uri";
+    private static final String KEY_SELECTED_VIDEO_URI = "selected_video_uri";
+    private static final int MAX_VIDEO_DURATION_SECONDS = 15;
 
     private ActivityCreateRequestBinding binding;
     private CreateRequestViewModel viewModel;
 
     private Uri selectedImageUri;
     private Uri pendingCameraImageUri;
+    private Uri selectedVideoUri;
+    private Uri pendingCameraVideoUri;
     private String preselectedCategory;
 
     private double currentLat = LocationHelper.DEFAULT_LAT;
@@ -82,6 +94,43 @@ public class CreateRequestActivity extends AppCompatActivity {
                 }
             });
 
+    private final ActivityResultLauncher<String> pickVideoLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null && !isFinishing() && !isDestroyed()) {
+                    handleVideoSelected(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> recordVideoLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Uri capturedUri = null;
+                if (pendingCameraVideoUri != null && resolveUriFileSize(pendingCameraVideoUri) > 0) {
+                    capturedUri = pendingCameraVideoUri;
+                } else if (result.getData() != null && result.getData().getData() != null) {
+                    capturedUri = result.getData().getData();
+                } else if (pendingCameraVideoUri != null) {
+                    capturedUri = pendingCameraVideoUri;
+                }
+                if (capturedUri != null) {
+                    handleVideoSelected(capturedUri);
+                }
+            });
+
+    private final ActivityResultLauncher<String> videoCameraPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (Boolean.TRUE.equals(isGranted)) {
+                    launchVideoCapture();
+                } else {
+                    Toast.makeText(this, R.string.perm_camera_denied, Toast.LENGTH_LONG).show();
+                }
+            });
+
     private final ActivityResultLauncher<String[]> runtimePermissionsLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 if (isFinishing() || isDestroyed()) {
@@ -109,12 +158,19 @@ public class CreateRequestActivity extends AppCompatActivity {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 pendingCameraImageUri = savedInstanceState.getParcelable(KEY_PENDING_CAMERA_URI, Uri.class);
                 selectedImageUri = savedInstanceState.getParcelable(KEY_SELECTED_IMAGE_URI, Uri.class);
+                pendingCameraVideoUri = savedInstanceState.getParcelable(KEY_PENDING_CAMERA_VIDEO_URI, Uri.class);
+                selectedVideoUri = savedInstanceState.getParcelable(KEY_SELECTED_VIDEO_URI, Uri.class);
             } else {
                 pendingCameraImageUri = savedInstanceState.getParcelable(KEY_PENDING_CAMERA_URI);
                 selectedImageUri = savedInstanceState.getParcelable(KEY_SELECTED_IMAGE_URI);
+                pendingCameraVideoUri = savedInstanceState.getParcelable(KEY_PENDING_CAMERA_VIDEO_URI);
+                selectedVideoUri = savedInstanceState.getParcelable(KEY_SELECTED_VIDEO_URI);
             }
             if (selectedImageUri != null) {
                 showSelectedImagePreview(selectedImageUri);
+            }
+            if (selectedVideoUri != null) {
+                showSelectedVideoState(resolveUriFileSize(selectedVideoUri));
             }
         }
 
@@ -133,6 +189,12 @@ public class CreateRequestActivity extends AppCompatActivity {
         }
         if (selectedImageUri != null) {
             outState.putParcelable(KEY_SELECTED_IMAGE_URI, selectedImageUri);
+        }
+        if (pendingCameraVideoUri != null) {
+            outState.putParcelable(KEY_PENDING_CAMERA_VIDEO_URI, pendingCameraVideoUri);
+        }
+        if (selectedVideoUri != null) {
+            outState.putParcelable(KEY_SELECTED_VIDEO_URI, selectedVideoUri);
         }
     }
 
@@ -185,6 +247,10 @@ public class CreateRequestActivity extends AppCompatActivity {
 
         binding.btnPickGallery.setOnClickListener(v -> galleryLauncher.launch("image/*"));
         binding.btnCapturePhoto.setOnClickListener(v -> handleCapturePhotoClicked());
+
+        binding.btnRecordVideo.setOnClickListener(v -> handleRecordVideoClicked());
+        binding.btnPickVideo.setOnClickListener(v -> pickVideoLauncher.launch("video/*"));
+        binding.btnRemoveVideo.setOnClickListener(v -> clearSelectedVideo());
 
         binding.btnAiDiagnose.setOnClickListener(v -> performAiDiagnosis());
         binding.btnSubmitRequest.setOnClickListener(v -> performSubmitRequest());
@@ -295,6 +361,91 @@ public class CreateRequestActivity extends AppCompatActivity {
         binding.layoutPlaceholder.setVisibility(View.GONE);
     }
 
+    private void handleRecordVideoClicked() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            launchVideoCapture();
+        } else {
+            videoCameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchVideoCapture() {
+        try {
+            File videoFile = File.createTempFile("fixnow_vid_", ".mp4", getCacheDir());
+            pendingCameraVideoUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    videoFile
+            );
+            Intent intent = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
+            intent.putExtra(MediaStore.EXTRA_DURATION_LIMIT, MAX_VIDEO_DURATION_SECONDS);
+            intent.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 0);
+            intent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraVideoUri);
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            recordVideoLauncher.launch(intent);
+        } catch (ActivityNotFoundException | IOException | IllegalArgumentException | SecurityException e) {
+            Toast.makeText(this, R.string.video_open_camera_error, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void handleVideoSelected(Uri uri) {
+        long sizeBytes = resolveUriFileSize(uri);
+        if (!CloudinaryUploader.isVideoSizeAllowed(sizeBytes)) {
+            Toast.makeText(this, R.string.video_too_large_error, Toast.LENGTH_LONG).show();
+            return;
+        }
+        this.selectedVideoUri = uri;
+        showSelectedVideoState(sizeBytes);
+    }
+
+    private void showSelectedVideoState(long sizeBytes) {
+        if (sizeBytes > 0) {
+            String sizeLabel = String.format(Locale.US, "%.1f MB", sizeBytes / (1024.0 * 1024.0));
+            binding.tvSelectedVideoStatus.setText(getString(R.string.video_attached_status, sizeLabel));
+        } else {
+            binding.tvSelectedVideoStatus.setText(R.string.video_attached_status_unknown);
+        }
+        binding.layoutSelectedVideoRow.setVisibility(View.VISIBLE);
+    }
+
+    private void clearSelectedVideo() {
+        selectedVideoUri = null;
+        binding.layoutSelectedVideoRow.setVisibility(View.GONE);
+    }
+
+    private long resolveUriFileSize(Uri uri) {
+        if (uri == null) {
+            return -1L;
+        }
+        try (Cursor cursor = getContentResolver().query(
+                uri,
+                new String[]{OpenableColumns.SIZE},
+                null,
+                null,
+                null
+        )) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
+                    long size = cursor.getLong(sizeIndex);
+                    if (size > 0) {
+                        return size;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall through to AssetFileDescriptor fallback
+        }
+        try (AssetFileDescriptor afd = getContentResolver().openAssetFileDescriptor(uri, "r")) {
+            if (afd != null && afd.getLength() > 0) {
+                return afd.getLength();
+            }
+        } catch (Exception ignored) {
+            // Ignore unreadable file descriptor
+        }
+        return -1L;
+    }
+
     private void performAiDiagnosis() {
         String description = binding.etDescription.getText() != null
                 ? binding.etDescription.getText().toString().trim()
@@ -342,7 +493,8 @@ public class CreateRequestActivity extends AppCompatActivity {
                 address,
                 currentLat,
                 currentLng,
-                preselectedCategory
+                preselectedCategory,
+                selectedVideoUri
         );
     }
 

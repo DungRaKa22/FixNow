@@ -169,4 +169,16 @@
     <!-- Warranty Actions -->
     <string name="cta_call_warranty_tech">Gọi thợ</string>
     <string name="cta_rebook_repair">Đặt sửa lại</string>
+
+    <!-- Video Attachment -->
+    <string name="video_section_title">Video sự cố (tùy chọn, tối đa 15 giây)</string>
+    <string name="video_section_subtitle">Quay hoặc chọn clip ngắn giúp thợ chẩn đoán chính xác hơn</string>
+    <string name="cta_record_video">Quay video</string>
+    <string name="cta_pick_video">Chọn video</string>
+    <string name="cta_remove_video">Xóa</string>
+    <string name="video_attached_status">Đã đính kèm video (%1$s)</string>
+    <string name="video_attached_status_unknown">Đã đính kèm video sự cố</string>
+    <string name="video_too_large_error">Video vượt quá 25MB. Vui lòng quay tối đa 15 giây hoặc chọn video nhẹ hơn.</string>
+    <string name="video_open_camera_error">Không thể mở Camera quay video, vui lòng chọn video từ Thư viện</string>
+    <string name="video_job_detail_title">Video mô tả sự cố từ khách hàng</string>
 </resources>
