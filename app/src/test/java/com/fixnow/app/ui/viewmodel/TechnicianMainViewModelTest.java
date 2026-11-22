@@ -141,6 +141,36 @@ public class TechnicianMainViewModelTest {
     }
 
     @Test
+    public void testReloadTechnicianProfileForcesRefreshWithUpdatedSkills() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();
+
+        NguoiDung tech = new NguoiDung();
+        tech.setUid("tech_01");
+        tech.setHoTen("Thợ Cũ");
+        tech.setKyNang(Collections.singletonList(Constants.CAT_DIEN));
+        authRepo.profileToReturn = tech;
+
+        TechnicianMainViewModel vm = new TechnicianMainViewModel(authRepo, geoRepo);
+        vm.loadTechnicianProfile();
+        assertEquals(1, authRepo.profileCalls);
+
+        NguoiDung updatedTech = new NguoiDung();
+        updatedTech.setUid("tech_01");
+        updatedTech.setHoTen("Thợ Mới");
+        updatedTech.setAnhDaiDien("https://res.cloudinary.com/xquu0iex/tech.jpg");
+        updatedTech.setKyNang(Arrays.asList(Constants.CAT_DIEN, Constants.CAT_DIEU_HOA));
+        authRepo.profileToReturn = updatedTech;
+
+        vm.reloadTechnicianProfile();
+
+        assertEquals(2, authRepo.profileCalls);
+        assertEquals("Thợ Mới", vm.getTechnicianProfile().getValue().getHoTen());
+        vm.scanNearbyJobs(21.036, 105.79);
+        assertEquals(Arrays.asList(Constants.CAT_DIEN, Constants.CAT_DIEU_HOA), geoRepo.lastSkills);
+    }
+
+    @Test
     public void testUpdateOnlineStatusSuccessAndRollbackOnErrorOrMissingProfile() {
         FakeAuthRepository authRepo = new FakeAuthRepository();
         FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();

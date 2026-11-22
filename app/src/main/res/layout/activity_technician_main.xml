@@ -7,192 +7,199 @@
     android:background="@color/background"
     tools:context=".ui.technician.TechnicianMainActivity">
 
-    <!-- Top App Bar: Avatar, Verified Badge, Online Switch Pill, Logout -->
+    <!-- Top App Bar: Row 1 (Avatar, Verified Badge & Stats, History, Logout) + Row 2 (Online Switch Strip) -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface"
         app:elevation="2dp">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
+            android:paddingVertical="10dp">
 
-            <!-- Circular Initials Avatar -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardTechAvatar"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                app:cardBackgroundColor="@color/surface_container"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/primary"
-                app:strokeWidth="1.5dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                <!-- Circular Initials / Glide Avatar -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTechAvatar"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    app:cardBackgroundColor="@color/surface_container"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/primary"
+                    app:strokeWidth="1.5dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <TextView
+                            android:id="@+id/tvTechAvatarInitials"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="TH"
+                            android:textColor="@color/primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:id="@+id/ivTechAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/profile_avatar_desc"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone" />
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Tech Name, Verified Pill & Stats -->
+                <LinearLayout
+                    android:id="@+id/layoutTechInfo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
                     <TextView
-                        android:id="@+id/tvTechAvatarInitials"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="TH"
+                        android:id="@+id/tvTechName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Thợ Sửa Chữa"
                         android:textColor="@color/primary"
-                        android:textSize="15sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
-
-                    <ImageView
-                        android:id="@+id/ivTechAvatar"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="@string/profile_avatar_desc"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Tech Name, Verified Pill & Stats -->
-            <LinearLayout
-                android:id="@+id/layoutTechInfo"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="8dp"
-                android:orientation="vertical"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/layoutOnlinePill"
-                app:layout_constraintStart_toEndOf="@id/cardTechAvatar"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <TextView
-                    android:id="@+id/tvTechName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Thợ Sửa Chữa"
-                    android:textColor="@color/primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_pill_success"
+                        android:layout_marginTop="3dp"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp">
+                        android:orientation="horizontal">
 
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_shield_check"
-                            app:tint="@color/pill_success_fg" />
-
-                        <TextView
-                            android:id="@+id/tvVerifiedPartnerBadge"
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:text="@string/badge_verified_partner"
-                            android:textColor="@color/pill_success_fg"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:background="@drawable/bg_pill_success"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp">
+
+                            <ImageView
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_shield_check"
+                                app:tint="@color/pill_success_fg" />
+
+                            <TextView
+                                android:id="@+id/tvVerifiedPartnerBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:text="@string/badge_verified_partner"
+                                android:textColor="@color/pill_success_fg"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
+                            android:layout_marginStart="6dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_star_filled"
+                            app:tint="@color/secondary_container" />
+
+                        <TextView
+                            android:id="@+id/tvTechStats"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="5.0 • 0 đơn"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
+                </LinearLayout>
 
-                    <ImageView
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
-                        android:layout_marginStart="6dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_star_filled"
-                        app:tint="@color/secondary_container" />
+                <!-- History & Earnings Icon Button -->
+                <ImageButton
+                    android:id="@+id/btnTechHistory"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/tech_history_title"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_history"
+                    app:tint="@color/primary" />
 
-                    <TextView
-                        android:id="@+id/tvTechStats"
+                <!-- Logout Icon Button -->
+                <ImageButton
+                    android:id="@+id/btnLogout"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/nav_logout"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_logout"
+                    app:tint="@color/primary" />
+            </LinearLayout>
+
+            <!-- Secondary Compact Row: Online Radar Switch -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Trạng thái nhận đơn 5km"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/layoutOnlinePill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_success"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="4dp">
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchOnline"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="5.0 • 0 đơn"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                        android:layout_height="34dp"
+                        android:checked="true"
+                        android:minHeight="0dp"
+                        android:text="Trực tuyến"
+                        android:textColor="@color/pill_success_fg"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:switchPadding="6dp" />
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- Online Pill Switch -->
-            <LinearLayout
-                android:id="@+id/layoutOnlinePill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:background="@drawable/bg_pill_success"
-                android:gravity="center_vertical"
-                android:paddingStart="10dp"
-                android:paddingEnd="4dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnTechHistory"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchOnline"
-                    android:layout_width="wrap_content"
-                    android:layout_height="34dp"
-                    android:checked="true"
-                    android:minHeight="0dp"
-                    android:text="Trực tuyến"
-                    android:textColor="@color/pill_success_fg"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    app:switchPadding="6dp" />
-            </LinearLayout>
-
-            <!-- History & Earnings Icon Button -->
-            <ImageButton
-                android:id="@+id/btnTechHistory"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/tech_history_title"
-                android:padding="8dp"
-                android:src="@drawable/ic_history"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnLogout"
-                app:layout_constraintTop_toTopOf="parent"
-                app:tint="@color/primary" />
-
-            <!-- Logout Icon Button -->
-            <ImageButton
-                android:id="@+id/btnLogout"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/nav_logout"
-                android:padding="8dp"
-                android:src="@drawable/ic_logout"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:tint="@color/primary" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
     <!-- Main Content: MapView + Floating Radar Banner + Bottom Sheet Card -->

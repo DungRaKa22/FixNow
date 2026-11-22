@@ -50,7 +50,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<Intent> profileLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && !isFinishing() && !isDestroyed()) {
-                    viewModel.loadTechnicianProfile();
+                    viewModel.reloadTechnicianProfile();
                 }
             });
 

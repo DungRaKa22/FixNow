@@ -122,6 +122,41 @@ public class CustomerMainViewModelTest {
     }
 
     @Test
+    public void testReloadUserProfileForcesRefreshAndReconcilesRemovedProperty() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeRepairRepository repairRepo = new FakeRepairRepository();
+
+        NhaTro prop1 = new NhaTro("Trọ A", "10 Xuân Thủy", 21.0, 105.7, "");
+        NhaTro prop2 = new NhaTro("Trọ B", "20 Cầu Giấy", 21.01, 105.79, "");
+        NguoiDung landlord = new NguoiDung();
+        landlord.setUid("cust_01");
+        landlord.setHoTen("Chủ Trọ Nam");
+        landlord.setVaiTro(Constants.ROLE_CHU_TRO);
+        landlord.setDanhSachNhaTro(Arrays.asList(prop1, prop2));
+        authRepo.profileToReturn = landlord;
+
+        CustomerMainViewModel vm = new CustomerMainViewModel(authRepo, repairRepo);
+        vm.loadUserProfile();
+        vm.selectProperty(prop2);
+
+        NguoiDung updated = new NguoiDung();
+        updated.setUid("cust_01");
+        updated.setHoTen("Chủ Trọ Nam Mới");
+        updated.setAnhDaiDien("https://res.cloudinary.com/xquu0iex/new.jpg");
+        updated.setVaiTro(Constants.ROLE_CHU_TRO);
+        updated.setDanhSachNhaTro(Collections.singletonList(new NhaTro("Trọ A Mới", "10 Xuân Thủy", 21.0, 105.7, "")));
+        authRepo.profileToReturn = updated;
+
+        vm.reloadUserProfile();
+
+        assertEquals(2, authRepo.profileCalls);
+        assertEquals("Chủ Trọ Nam Mới", vm.getUserProfile().getValue().getHoTen());
+        assertEquals("https://res.cloudinary.com/xquu0iex/new.jpg", vm.getUserProfile().getValue().getAnhDaiDien());
+        assertEquals(1, vm.getLandlordProperties().getValue().size());
+        assertEquals("Trọ A Mới", vm.getSelectedProperty().getValue().getTenNhaTro());
+    }
+
+    @Test
     public void testCustomerProfileClearsPropertiesAndSelection() {
         FakeAuthRepository authRepo = new FakeAuthRepository();
         FakeRepairRepository repairRepo = new FakeRepairRepository();

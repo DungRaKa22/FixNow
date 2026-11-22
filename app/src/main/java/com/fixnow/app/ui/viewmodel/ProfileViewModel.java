@@ -245,6 +245,12 @@ public class ProfileViewModel extends ViewModel {
     }
 
     public void saveProfile(@Nullable String rawName, @Nullable String rawPhone, @Nullable String rawBio) {
+        NguoiDung current = userProfile.getValue();
+        if (current == null || Boolean.TRUE.equals(isLoading.getValue())) {
+            updateLiveData(toastMessage, "Đang tải hồ sơ, vui lòng thử lại");
+            return;
+        }
+
         String trimmedName = rawName != null ? rawName.trim() : "";
         String trimmedPhone = rawPhone != null ? rawPhone.trim() : "";
         String trimmedBio = rawBio != null ? rawBio.trim() : "";
@@ -265,11 +271,10 @@ public class ProfileViewModel extends ViewModel {
             return;
         }
 
-        NguoiDung current = userProfile.getValue();
-        String uid = current != null && current.getUid() != null && !current.getUid().trim().isEmpty()
+        String uid = current.getUid() != null && !current.getUid().trim().isEmpty()
                 ? current.getUid()
                 : authRepository.getCurrentUserId();
-        String role = current != null && current.getVaiTro() != null
+        String role = current.getVaiTro() != null
                 ? current.getVaiTro()
                 : Constants.ROLE_KHACH_HANG;
 

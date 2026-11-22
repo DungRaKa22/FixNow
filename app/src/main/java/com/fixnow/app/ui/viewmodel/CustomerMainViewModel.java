@@ -78,7 +78,15 @@ public class CustomerMainViewModel extends ViewModel {
     }
 
     public void loadUserProfile() {
-        if (isLoadingProfile || userProfile.getValue() != null) {
+        loadUserProfile(false);
+    }
+
+    public void reloadUserProfile() {
+        loadUserProfile(true);
+    }
+
+    private void loadUserProfile(boolean forceRefresh) {
+        if (isLoadingProfile || (!forceRefresh && userProfile.getValue() != null)) {
             return;
         }
         isLoadingProfile = true;
@@ -93,7 +101,11 @@ public class CustomerMainViewModel extends ViewModel {
                 if (Constants.ROLE_CHU_TRO.equals(user.getVaiTro())) {
                     List<NhaTro> valid = filterValidProperties(user.getDanhSachNhaTro());
                     updateLiveData(landlordProperties, valid);
-                    if (selectedProperty.getValue() == null) {
+                    NhaTro currentSelected = selectedProperty.getValue();
+                    NhaTro matched = findMatchingProperty(valid, currentSelected);
+                    if (matched != null) {
+                        updateLiveData(selectedProperty, matched);
+                    } else {
                         updateLiveData(selectedProperty, valid.isEmpty() ? null : valid.get(0));
                     }
                 } else {
@@ -107,6 +119,26 @@ public class CustomerMainViewModel extends ViewModel {
                 isLoadingProfile = false;
             }
         });
+    }
+
+    @Nullable
+    private static NhaTro findMatchingProperty(List<NhaTro> properties, @Nullable NhaTro target) {
+        if (properties == null || target == null) {
+            return null;
+        }
+        String targetName = target.getTenNhaTro() != null ? target.getTenNhaTro().trim() : "";
+        String targetAddr = target.getDiaChi() != null ? target.getDiaChi().trim() : "";
+        for (NhaTro candidate : properties) {
+            if (candidate == null) {
+                continue;
+            }
+            String candName = candidate.getTenNhaTro() != null ? candidate.getTenNhaTro().trim() : "";
+            String candAddr = candidate.getDiaChi() != null ? candidate.getDiaChi().trim() : "";
+            if (targetName.equals(candName) && targetAddr.equals(candAddr)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     public void selectProperty(@Nullable NhaTro property) {

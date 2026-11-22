@@ -2,9 +2,9 @@
 
 **Cập nhật lần cuối**: `2026-11-22`  
 **Trạng thái Build & Test hiện tại**:
-* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`23 test suites`, `99 tests`, `0 failures`, `0 skipped`).
+* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`23 test suites`, `102 tests`, `0 failures`, `0 skipped`).
 * `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,089,879 bytes).
-* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,536,957 bytes).
+* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,536,973 bytes).
 * `./gradlew assembleDebugAndroidTest --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` — 638,367 bytes; 7 bộ Espresso UI Tests, chưa chạy trên thiết bị do chưa gắn emulator/máy thật).
 
 ---

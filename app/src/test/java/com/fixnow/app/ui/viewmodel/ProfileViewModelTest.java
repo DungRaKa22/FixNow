@@ -205,4 +205,15 @@ public class ProfileViewModelTest {
         assertEquals("Trọ A Nâng Cấp", repo.lastProperties.get(0).getTenNhaTro());
         assertTrue(Boolean.TRUE.equals(vm.getSaveSuccess().getValue()));
     }
+
+    @Test
+    public void saveProfile_beforeProfileLoaded_blocksSaveAndDoesNotOverwriteAvatarOrRole() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        ProfileViewModel vm = new ProfileViewModel(repo, (ctx, uri) -> null, (f, cb) -> {}, Runnable::run);
+
+        vm.saveProfile("Nguyễn Văn A", "0901234567", "Bio");
+
+        assertEquals(0, repo.updateCalls);
+        assertEquals("Đang tải hồ sơ, vui lòng thử lại", vm.getToastMessage().getValue());
+    }
 }

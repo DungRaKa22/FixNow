@@ -56,7 +56,7 @@ public class CustomerMainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<Intent> profileLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && !isFinishing() && !isDestroyed()) {
-                    viewModel.loadUserProfile();
+                    viewModel.reloadUserProfile();
                 }
             });
 

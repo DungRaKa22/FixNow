@@ -78,7 +78,15 @@ public class TechnicianMainViewModel extends ViewModel {
     }
 
     public void loadTechnicianProfile() {
-        if (isLoadingProfile || technicianProfile.getValue() != null) {
+        loadTechnicianProfile(false);
+    }
+
+    public void reloadTechnicianProfile() {
+        loadTechnicianProfile(true);
+    }
+
+    private void loadTechnicianProfile(boolean forceRefresh) {
+        if (isLoadingProfile || (!forceRefresh && technicianProfile.getValue() != null)) {
             return;
         }
         isLoadingProfile = true;

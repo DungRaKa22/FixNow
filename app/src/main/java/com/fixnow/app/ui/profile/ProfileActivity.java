@@ -71,23 +71,27 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void observeViewModel() {
-        viewModel.getUserProfile().observe(this, this::bindUserProfile);
+        viewModel.getUserProfile().observe(this, user -> {
+            bindUserProfile(user);
+            updateActionButtonsState();
+        });
         viewModel.getAvatarUrl().observe(this, this::renderAvatar);
         viewModel.getLandlordProperties().observe(this, this::renderLandlordPropertiesList);
         viewModel.getSelectedSkills().observe(this, this::applySelectedSkillChips);
 
+        viewModel.getIsLoading().observe(this, loading -> updateActionButtonsState());
+
         viewModel.getIsUploadingAvatar().observe(this, uploading -> {
             boolean busy = Boolean.TRUE.equals(uploading);
             binding.progressAvatarUpload.setVisibility(busy ? View.VISIBLE : View.GONE);
-            binding.btnChangeAvatar.setEnabled(!busy);
-            binding.btnSaveProfile.setEnabled(!busy && !Boolean.TRUE.equals(viewModel.getIsSaving().getValue()));
+            updateActionButtonsState();
         });
 
         viewModel.getIsSaving().observe(this, saving -> {
             boolean busy = Boolean.TRUE.equals(saving);
             binding.progressSaveProfile.setVisibility(busy ? View.VISIBLE : View.GONE);
-            binding.btnSaveProfile.setEnabled(!busy && !Boolean.TRUE.equals(viewModel.getIsUploadingAvatar().getValue()));
             binding.btnSaveProfile.setText(busy ? "" : getString(R.string.profile_save_btn));
+            updateActionButtonsState();
         });
 
         viewModel.getNameError().observe(this, err -> binding.tilProfileName.setError(err));
@@ -306,6 +310,15 @@ public class ProfileActivity extends AppCompatActivity {
                 })
                 .create();
         propertyDialog.show();
+    }
+
+    private void updateActionButtonsState() {
+        boolean hasProfile = viewModel.getUserProfile().getValue() != null;
+        boolean loading = Boolean.TRUE.equals(viewModel.getIsLoading().getValue());
+        boolean uploading = Boolean.TRUE.equals(viewModel.getIsUploadingAvatar().getValue());
+        boolean saving = Boolean.TRUE.equals(viewModel.getIsSaving().getValue());
+        binding.btnChangeAvatar.setEnabled(hasProfile && !loading && !uploading && !saving);
+        binding.btnSaveProfile.setEnabled(hasProfile && !loading && !uploading && !saving);
     }
 
     private void submitProfileSave() {
