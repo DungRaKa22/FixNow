@@ -2,10 +2,10 @@
 
 **Cập nhật lần cuối**: `2026-11-22`  
 **Trạng thái Build & Test hiện tại**:
-* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`23 test suites`, `102 tests`, `0 failures`, `0 skipped`).
-* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,089,879 bytes).
-* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,536,973 bytes).
-* `./gradlew assembleDebugAndroidTest --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` — 638,367 bytes; 7 bộ Espresso UI Tests, chưa chạy trên thiết bị do chưa gắn emulator/máy thật).
+* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`24 test suites`, `121 tests`, `0 failures`, `0 skipped`).
+* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,095,536 bytes).
+* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,635,485 bytes; toàn bộ 7 `@Keep` POJOs giữ nguyên không bị obfuscate).
+* `./gradlew assembleDebugAndroidTest --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` — 638,769 bytes; 7 bộ Espresso UI Tests, chưa chạy trên thiết bị do chưa gắn emulator/máy thật).
 
 ---
 
@@ -47,18 +47,20 @@
 - [x] **Lịch sử đơn & Thống kê thu nhập Thợ (`TechnicianHistoryActivity` + `TechnicianHistoryViewModel`)**: Truy vấn `bao_hanh_danh_gia` theo `maTho` và sắp xếp trên client (không phát sinh Composite Index mới), hiển thị tổng thu nhập, thu nhập tháng hiện tại, số đơn hoàn thành, điểm sao trung bình và bộ lọc *Tất cả / Tháng này*.
 - [x] **Sổ bảo hành mở rộng (`BaoHanhDanhGia.soDienThoaiTho`, Room `MIGRATION_1_2`)**: Lưu SĐT thợ vào phiếu bảo hành (kèm cập nhật 1 trường nullable trong `firestore.rules`), nâng `FixNowDatabase` v1 → v2 giữ nguyên cache offline, bổ sung nút **Gọi thợ** (`ACTION_DIAL`) và **Yêu cầu bảo hành lại / Đặt sửa lại** mở `CreateRequestActivity` điền sẵn chuyên môn & mô tả tham chiếu.
 
+### Giai đoạn E — Hoàn Tất Toàn Bộ Nhóm 2 (Phần 1, 2 & 4 qua Swarm)
+- [x] **Phần 1 — Âm báo & Rung nhẹ tùy chỉnh (`Sound & Haptic`)**: Tự tổng hợp 2 file `.wav` PCM 16-bit 44.1kHz (`res/raw/sfx_fixnow_quote.wav` & `sfx_fixnow_success.wav`), tạo `AlertTransitionDetector` (12 unit tests) + `AlertFeedbackHelper` (`SoundPool` + `Vibrator`/`VibratorManager` API 24–34 tôn trọng chế độ chuông/rung/im lặng) gắn vào `RequestTrackingActivity` & `TechnicianMainActivity`.
+- [x] **Phần 2 — Quay, tải lên & phát Video sự cố (`videoUrl` + `ExoPlayer`)**: Thêm `CloudinaryUploader.uploadVideo` (`resource_type=video`, kiểm tra `<= 25MB`), dải đính kèm quay (tối đa 15s) / chọn video trên `CreateRequestActivity` + `CreateRequestViewModel`, và khung phát `PlayerView` (`ExoPlayer`, lifecycle `onStart`/`onStop`) trên `JobDetailQuoteActivity`.
+- [x] **Phần 4 — Marker Thợ trực tuyến trên bản đồ Khách (`tho_truc_tuyen`)**: Thêm `@Keep OnlineTechnician` (9 trường công khai phi-PII, không email/SĐT), đồng bộ nguyên tử qua `WriteBatch` trong `GeoTechnicianRepository`, quét bán kính 5 km theo `geohash` *(0 Composite Index mới)* + lọc freshness 24h, vẽ marker `ic_marker_tech` + badge đếm số thợ trên `CustomerMainActivity`, và bổ sung `match /tho_truc_tuyen/{techId}` vào `firestore.rules` qua `firestore-rules-author`.
+
 ---
 
 ## 2. Danh Sách Những Phần Chưa Làm Tới (Backlog)
 
 ### Ưu tiên 1 — Hoàn tất xuất bản Firebase Console & Chạy Live trên thiết bị
-- [ ] **Publish `firestore.rules` mới nhất lên Firebase Console (`fixnow-f5dd2`)**: Copy file `firestore.rules` (đã cập nhật thêm `soDienThoaiTho` cho `bao_hanh_danh_gia`) dán vào `Firestore → Rules → Publish` trước khi test luồng nghiệm thu live.
+- [ ] **Publish `firestore.rules` mới nhất lên Firebase Console (`fixnow-f5dd2`)**: Copy file `firestore.rules` (đã cập nhật cả `soDienThoaiTho` cho `bao_hanh_danh_gia` và collection phi-PII `tho_truc_tuyen`) dán vào `Firestore → Rules → Publish` trước khi test live trên máy thật.
 - [ ] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Hiện `adb devices` chưa gắn máy thật/AVD; cần chạy kiểm thử Espresso & test end-to-end thực tế trên máy Android trước khi phát hành.
 
-### Ưu tiên 2 — Các Phần Độc Lập Còn Lại (Phase 2)
-- [ ] **Phần 1 — Âm báo / Rung nhẹ (Sound & Haptic) trong phiên trực tuyến**: Bổ sung rung nhẹ hoặc chuông thông báo ngắn khi có báo giá mới đổ về `RequestTrackingActivity` hoặc khi đơn chuyển sang `CHO_NGHIEM_THU`.
-- [ ] **Phần 2 — Quay, tải lên & phát Video sự cố (`videoUrl` + `ExoPlayer`)**: Nối luồng quay/chọn video ngắn tải lên Cloudinary và khung phát `PlayerView` (`media3-exoplayer` đã có sẵn trong `app/build.gradle.kts`).
-- [ ] **Phần 4 — Hiển thị Marker các Thợ đang trực tuyến trên bản đồ Trang chủ Khách**: Cần thiết kế thêm collection công khai tối giản (không lộ email/SĐT) và cập nhật `firestore.rules` + `CustomerMainActivity`.
+### Ưu tiên 2 — Mở Rộng Tùy Chọn (Ngoài MVP/Phase 2)
 - [ ] **Mở rộng đăng nhập MXH (Google/Zalo)** *(tùy chọn sau khi cần vượt ngoài Email/Password)*.
 
 ### Ưu tiên 3 — Phát Hành APK Release Chính Thức (Signing)
