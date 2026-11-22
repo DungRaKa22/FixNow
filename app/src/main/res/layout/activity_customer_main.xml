@@ -693,10 +693,34 @@
                 app:strokeColor="@color/outline_variant"
                 app:strokeWidth="1dp">
 
-                <org.osmdroid.views.MapView
-                    android:id="@+id/mapViewCustomer"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent">
+
+                    <org.osmdroid.views.MapView
+                        android:id="@+id/mapViewCustomer"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <TextView
+                        android:id="@+id/tvOnlineTechCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:layout_margin="10dp"
+                        android:background="@drawable/bg_pill_success"
+                        android:elevation="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:paddingStart="10dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="5dp"
+                        android:text="Đang quét thợ trực tuyến quanh 5km..."
+                        android:textColor="@color/pill_success_fg"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>

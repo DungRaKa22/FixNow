@@ -19,9 +19,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
+import com.firebase.geofire.GeoFireUtils;
+import com.firebase.geofire.GeoLocation;
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
+import com.fixnow.app.data.model.OnlineTechnician;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.databinding.ActivityCustomerMainBinding;
 import com.fixnow.app.ui.auth.LoginActivity;
@@ -36,6 +39,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -48,6 +52,13 @@ public class CustomerMainActivity extends AppCompatActivity {
     private double currentLat = LocationHelper.DEFAULT_LAT;
     private double currentLng = LocationHelper.DEFAULT_LNG;
     private boolean hasDeviceLocation = false;
+
+    private double mapCenterLat = LocationHelper.DEFAULT_LAT;
+    private double mapCenterLng = LocationHelper.DEFAULT_LNG;
+    private String mapCenterTitle = "Vị trí của bạn";
+    private String mapCenterSnippet = "Khách hàng";
+    private List<OnlineTechnician> latestOnlineTechnicians = Collections.emptyList();
+    private boolean hasTriggeredOnlineTechScan = false;
 
     private String activeRequestId;
     private boolean isUpdatingChipSelection = false;
@@ -79,8 +90,8 @@ public class CustomerMainActivity extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(CustomerMainViewModel.class);
 
         setupUI();
-        initLocationAndMap();
         observeViewModel();
+        initLocationAndMap();
         viewModel.loadUserProfile();
     }
 
@@ -149,6 +160,7 @@ public class CustomerMainActivity extends AppCompatActivity {
         viewModel.getUserProfile().observe(this, this::renderUserProfile);
         viewModel.getLandlordProperties().observe(this, this::renderLandlordProperties);
         viewModel.getSelectedProperty().observe(this, this::applySelectedProperty);
+        viewModel.getNearbyOnlineTechnicians().observe(this, this::renderNearbyOnlineTechnicians);
 
         viewModel.getActiveRequest().observe(this, req -> {
             if (req != null && req.getMaYeuCau() != null && !req.getMaYeuCau().isEmpty()) {
@@ -283,10 +295,110 @@ public class CustomerMainActivity extends AppCompatActivity {
         if (binding == null || binding.mapViewCustomer == null) {
             return;
         }
+        this.mapCenterLat = lat;
+        this.mapCenterLng = lng;
+        this.mapCenterTitle = title;
+        this.mapCenterSnippet = snippet;
+        this.latestOnlineTechnicians = Collections.emptyList();
+        this.hasTriggeredOnlineTechScan = true;
+
+        binding.tvOnlineTechCount.setText("Đang quét thợ trực tuyến quanh 5km...");
+        redrawMapOverlays();
+        viewModel.loadNearbyOnlineTechnicians(lat, lng);
+    }
+
+    private void renderNearbyOnlineTechnicians(@Nullable List<OnlineTechnician> technicians) {
+        if (binding == null || !hasTriggeredOnlineTechScan) {
+            return;
+        }
+        this.latestOnlineTechnicians = technicians != null ? technicians : Collections.emptyList();
+        redrawMapOverlays();
+
+        int count = this.latestOnlineTechnicians.size();
+        if (count > 0) {
+            binding.tvOnlineTechCount.setText("Có " + count + " thợ trực tuyến quanh 5km");
+        } else {
+            binding.tvOnlineTechCount.setText("Chưa có thợ trực tuyến quanh 5km");
+        }
+    }
+
+    private void redrawMapOverlays() {
+        if (binding == null || binding.mapViewCustomer == null) {
+            return;
+        }
         OsmMapHelper.clearOverlays(binding.mapViewCustomer);
-        OsmMapHelper.setupMapView(binding.mapViewCustomer, lat, lng, 14.5);
-        OsmMapHelper.addRadiusCircle(binding.mapViewCustomer, lat, lng, Constants.DEFAULT_SEARCH_RADIUS_KM * 1000.0);
-        OsmMapHelper.addMarker(binding.mapViewCustomer, lat, lng, title, snippet);
+        OsmMapHelper.setupMapView(binding.mapViewCustomer, mapCenterLat, mapCenterLng, 14.5);
+        OsmMapHelper.addRadiusCircle(binding.mapViewCustomer, mapCenterLat, mapCenterLng,
+                Constants.DEFAULT_SEARCH_RADIUS_KM * 1000.0);
+        OsmMapHelper.addMarker(binding.mapViewCustomer, mapCenterLat, mapCenterLng,
+                mapCenterTitle, mapCenterSnippet);
+
+        GeoLocation centerLoc = new GeoLocation(mapCenterLat, mapCenterLng);
+        for (OnlineTechnician tech : latestOnlineTechnicians) {
+            if (tech == null) {
+                continue;
+            }
+            String name = (tech.getHoTen() != null && !tech.getHoTen().trim().isEmpty())
+                    ? tech.getHoTen().trim()
+                    : "FixNow";
+            String ratingText = String.format(Locale.US, "%.1f", tech.getDiemDanhGia());
+            String markerTitle = "Thợ " + name + " (★ " + ratingText + ")";
+
+            double distanceKm = GeoFireUtils.getDistanceBetween(
+                    centerLoc,
+                    new GeoLocation(tech.getViDo(), tech.getKinhDo())
+            ) / 1000.0;
+            String distanceText = String.format(Locale.US, "%.1f km", distanceKm);
+            String skillsText = formatTechnicianSkills(tech.getKyNang());
+            String markerSnippet = skillsText.isEmpty()
+                    ? "Cách khoảng " + distanceText
+                    : skillsText + " • Cách " + distanceText;
+
+            OsmMapHelper.addTechnicianMarker(
+                    binding.mapViewCustomer,
+                    tech.getViDo(),
+                    tech.getKinhDo(),
+                    markerTitle,
+                    markerSnippet
+            );
+        }
+    }
+
+    private String formatTechnicianSkills(@Nullable List<String> skills) {
+        if (skills == null || skills.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String skill : skills) {
+            String label = mapCategoryToDisplayName(skill);
+            if (!label.isEmpty()) {
+                if (sb.length() > 0) {
+                    sb.append(", ");
+                }
+                sb.append(label);
+            }
+        }
+        return sb.toString();
+    }
+
+    private String mapCategoryToDisplayName(@Nullable String code) {
+        if (code == null) {
+            return "";
+        }
+        switch (code) {
+            case Constants.CAT_DIEN:
+                return "Điện";
+            case Constants.CAT_NUOC:
+                return "Nước";
+            case Constants.CAT_DIEU_HOA:
+                return "Điều hòa";
+            case Constants.CAT_MAY_TINH:
+                return "Máy tính";
+            case Constants.CAT_GIA_DUNG:
+                return "Gia dụng";
+            default:
+                return code;
+        }
     }
 
     private void renderLandlordProperties(List<NhaTro> properties) {

@@ -8,6 +8,7 @@ public final class Constants {
 
     // Collections Firestore
     public static final String COLLECTION_NGUOI_DUNG = "nguoi_dung";
+    public static final String COLLECTION_THO_TRUC_TUYEN = "tho_truc_tuyen";
     public static final String COLLECTION_YEU_CAU = "yeu_cau_sua_chua";
     public static final String SUB_COLLECTION_BAO_GIA = "bao_gia";
     public static final String COLLECTION_BAO_HANH = "bao_hanh_danh_gia";

@@ -151,7 +151,7 @@ public class TechnicianMainViewModel extends ViewModel {
         }
 
         geoRepository.updateTechnicianOnlineStatus(
-                tech.getUid(),
+                tech,
                 isOnline,
                 lat,
                 lng,
@@ -159,6 +159,11 @@ public class TechnicianMainViewModel extends ViewModel {
                     @Override
                     public void onSuccess(Void result) {
                         tech.setTrangThaiTrucTuyen(isOnline);
+                        if (lat != 0.0 || lng != 0.0) {
+                            tech.setViDo(lat);
+                            tech.setKinhDo(lng);
+                            tech.setGeohash(RepairRepository.computeGeoHash(lat, lng));
+                        }
                         updateLiveData(onlineStatusResult, isOnline);
                         updateLiveData(toastMessage, isOnline ? "Đang trực tuyến nhận đơn" : "Đã chuyển ngoại tuyến");
                     }

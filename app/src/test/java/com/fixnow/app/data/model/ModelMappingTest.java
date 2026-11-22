@@ -6,11 +6,19 @@ import com.google.gson.Gson;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -26,6 +34,7 @@ public class ModelMappingTest {
     @Test
     public void testConstants() {
         assertEquals("nguoi_dung", Constants.COLLECTION_NGUOI_DUNG);
+        assertEquals("tho_truc_tuyen", Constants.COLLECTION_THO_TRUC_TUYEN);
         assertEquals("yeu_cau_sua_chua", Constants.COLLECTION_YEU_CAU);
         assertEquals("bao_gia", Constants.SUB_COLLECTION_BAO_GIA);
         assertEquals("bao_hanh_danh_gia", Constants.COLLECTION_BAO_HANH);
@@ -173,5 +182,68 @@ public class ModelMappingTest {
         assertEquals("warranty_001", deserialized.getMaHoSo());
         assertEquals(6, deserialized.getSoThangBaoHanh());
         assertEquals(5.0f, deserialized.getSoSaoDanhGia(), 0.01f);
+    }
+
+    @Test
+    public void testOnlineTechnicianMappingNoPiiAndKeepAnnotation() throws Exception {
+        OnlineTechnician empty = new OnlineTechnician();
+        assertNotNull("kyNang phải được khởi tạo non-null", empty.getKyNang());
+        assertTrue(empty.getKyNang().isEmpty());
+
+        long now = 1_700_000_000_000L;
+        OnlineTechnician tech = new OnlineTechnician(
+                "tech_007",
+                "Phạm Văn Thợ",
+                Arrays.asList(Constants.CAT_DIEN, Constants.CAT_DIEU_HOA),
+                21.036237,
+                105.790583,
+                "w7er2",
+                4.9,
+                true,
+                now
+        );
+
+        String json = gson.toJson(tech);
+        assertNotNull(json);
+        assertFalse("Không được chứa PII email", json.contains("email"));
+        assertFalse("Không được chứa PII soDienThoai", json.contains("soDienThoai"));
+
+        OnlineTechnician deserialized = gson.fromJson(json, OnlineTechnician.class);
+        assertEquals("tech_007", deserialized.getUid());
+        assertEquals("Phạm Văn Thợ", deserialized.getHoTen());
+        assertEquals(Arrays.asList(Constants.CAT_DIEN, Constants.CAT_DIEU_HOA), deserialized.getKyNang());
+        assertEquals(21.036237, deserialized.getViDo(), 0.0001);
+        assertEquals(105.790583, deserialized.getKinhDo(), 0.0001);
+        assertEquals("w7er2", deserialized.getGeohash());
+        assertEquals(4.9, deserialized.getDiemDanhGia(), 0.001);
+        assertTrue(deserialized.isTrangThaiTrucTuyen());
+        assertEquals(now, deserialized.getNgayCapNhat());
+
+        // Verify exact non-PII field set (no email, no phone)
+        Set<String> fieldNames = new HashSet<>();
+        for (Field field : OnlineTechnician.class.getDeclaredFields()) {
+            if (!field.isSynthetic()) {
+                fieldNames.add(field.getName());
+            }
+        }
+        Set<String> expectedFields = new HashSet<>(Arrays.asList(
+                "uid", "hoTen", "kyNang", "viDo", "kinhDo",
+                "geohash", "diemDanhGia", "trangThaiTrucTuyen", "ngayCapNhat"
+        ));
+        assertEquals("OnlineTechnician chỉ được chứa đúng 9 trường không PII", expectedFields, fieldNames);
+
+        // Verify @androidx.annotation.Keep (RetentionPolicy.CLASS) is retained in bytecode
+        try (InputStream is = OnlineTechnician.class.getResourceAsStream("OnlineTechnician.class")) {
+            assertNotNull("OnlineTechnician.class phải đọc được", is);
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            byte[] chunk = new byte[1024];
+            int read;
+            while ((read = is.read(chunk)) != -1) {
+                buffer.write(chunk, 0, read);
+            }
+            String bytecode = new String(buffer.toByteArray(), StandardCharsets.ISO_8859_1);
+            assertTrue("OnlineTechnician phải có annotation @Keep",
+                    bytecode.contains("Landroidx/annotation/Keep;"));
+        }
     }
 }

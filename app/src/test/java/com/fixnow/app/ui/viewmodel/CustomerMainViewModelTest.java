@@ -4,8 +4,10 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
+import com.fixnow.app.data.model.OnlineTechnician;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.AuthRepository;
+import com.fixnow.app.data.repository.GeoTechnicianRepository;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.utils.Constants;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -227,6 +229,89 @@ public class CustomerMainViewModelTest {
         assertEquals(2, repairRepo.listenCalls);
         vm.onCleared();
         assertTrue(repairRepo.removedFlags.get(1).get());
+    }
+
+    private static class FakeGeoTechnicianRepository extends GeoTechnicianRepository {
+        int nearbyOnlineCalls = 0;
+        double lastLat;
+        double lastLng;
+        double lastRadiusKm;
+        boolean deferCallbacks = false;
+        final List<Callback<List<OnlineTechnician>>> pendingCallbacks = new ArrayList<>();
+        List<OnlineTechnician> onlineTechsToReturn = Collections.emptyList();
+        Exception onlineTechError;
+
+        FakeGeoTechnicianRepository() {
+            super(null);
+        }
+
+        @Override
+        public void getNearbyOnlineTechnicians(
+                double centerLat,
+                double centerLng,
+                double radiusKm,
+                Callback<List<OnlineTechnician>> callback) {
+            nearbyOnlineCalls++;
+            lastLat = centerLat;
+            lastLng = centerLng;
+            lastRadiusKm = radiusKm;
+            if (deferCallbacks) {
+                pendingCallbacks.add(callback);
+                return;
+            }
+            if (onlineTechError != null) {
+                callback.onError(onlineTechError);
+            } else {
+                callback.onSuccess(onlineTechsToReturn);
+            }
+        }
+    }
+
+    @Test
+    public void testLoadNearbyOnlineTechniciansUpdatesLiveDataAndIgnoresStaleResponses() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeRepairRepository repairRepo = new FakeRepairRepository();
+        FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();
+
+        OnlineTechnician tech1 = new OnlineTechnician(
+                "t1", "Nguyễn Văn A", Collections.singletonList(Constants.CAT_DIEN),
+                21.038, 105.791, "w7er", 4.9, true, 1_700_000_000_000L
+        );
+        OnlineTechnician tech2 = new OnlineTechnician(
+                "t2", "Trần Văn B", Collections.singletonList(Constants.CAT_NUOC),
+                21.040, 105.795, "w7er", 4.7, true, 1_700_000_000_000L
+        );
+
+        CustomerMainViewModel vm = new CustomerMainViewModel(authRepo, repairRepo, geoRepo);
+        geoRepo.onlineTechsToReturn = Arrays.asList(tech1, tech2);
+
+        vm.loadNearbyOnlineTechnicians(21.036237, 105.790583);
+        assertEquals(1, geoRepo.nearbyOnlineCalls);
+        assertEquals(Constants.DEFAULT_SEARCH_RADIUS_KM, geoRepo.lastRadiusKm, 0.001);
+        assertEquals(2, vm.getNearbyOnlineTechnicians().getValue().size());
+        assertEquals("t1", vm.getNearbyOnlineTechnicians().getValue().get(0).getUid());
+
+        // Out-of-order response guard (generation token)
+        geoRepo.deferCallbacks = true;
+        vm.loadNearbyOnlineTechnicians(21.01, 105.78); // request #1 (stale)
+        vm.loadNearbyOnlineTechnicians(21.05, 105.81); // request #2 (latest)
+        assertEquals(2, geoRepo.pendingCallbacks.size());
+
+        // Latest completes first
+        geoRepo.pendingCallbacks.get(1).onSuccess(Collections.singletonList(tech2));
+        assertEquals(1, vm.getNearbyOnlineTechnicians().getValue().size());
+        assertEquals("t2", vm.getNearbyOnlineTechnicians().getValue().get(0).getUid());
+
+        // Stale completes second -> MUST be ignored
+        geoRepo.pendingCallbacks.get(0).onSuccess(Arrays.asList(tech1, tech2));
+        assertEquals(1, vm.getNearbyOnlineTechnicians().getValue().size());
+        assertEquals("t2", vm.getNearbyOnlineTechnicians().getValue().get(0).getUid());
+
+        // Error clears list cleanly without crashing
+        geoRepo.deferCallbacks = false;
+        geoRepo.onlineTechError = new Exception("Mạng không ổn định");
+        vm.loadNearbyOnlineTechnicians(21.05, 105.81);
+        assertTrue(vm.getNearbyOnlineTechnicians().getValue().isEmpty());
     }
 
     @Test

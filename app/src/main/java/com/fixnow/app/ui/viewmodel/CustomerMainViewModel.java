@@ -10,8 +10,10 @@ import androidx.lifecycle.ViewModel;
 
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
+import com.fixnow.app.data.model.OnlineTechnician;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.AuthRepository;
+import com.fixnow.app.data.repository.GeoTechnicianRepository;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.utils.Constants;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -19,6 +21,7 @@ import com.google.firebase.firestore.ListenerRegistration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * ViewModel cho màn hình chính Khách hàng / Chủ trọ ({@code CustomerMainActivity}).
@@ -27,26 +30,37 @@ public class CustomerMainViewModel extends ViewModel {
 
     private final AuthRepository authRepository;
     private final RepairRepository repairRepository;
+    @Nullable
+    private final GeoTechnicianRepository geoRepository;
 
     private final MutableLiveData<NguoiDung> userProfile = new MutableLiveData<>();
     private final MutableLiveData<List<NhaTro>> landlordProperties = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<NhaTro> selectedProperty = new MutableLiveData<>();
     private final MutableLiveData<YeuCauSuaChua> activeRequest = new MutableLiveData<>();
+    private final MutableLiveData<List<OnlineTechnician>> nearbyOnlineTechnicians = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<Boolean> isSavingProperty = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> propertyAddedEvent = new MutableLiveData<>();
     private final MutableLiveData<String> toastMessage = new MutableLiveData<>();
 
+    private final AtomicInteger onlineTechGeneration = new AtomicInteger(0);
     private ListenerRegistration activeRequestListener;
     private boolean isLoadingProfile = false;
 
     public CustomerMainViewModel() {
-        this(AuthRepository.getInstance(), RepairRepository.getInstance());
+        this(AuthRepository.getInstance(), RepairRepository.getInstance(), GeoTechnicianRepository.getInstance());
     }
 
     public CustomerMainViewModel(@NonNull AuthRepository authRepository,
                                  @NonNull RepairRepository repairRepository) {
+        this(authRepository, repairRepository, null);
+    }
+
+    public CustomerMainViewModel(@NonNull AuthRepository authRepository,
+                                 @NonNull RepairRepository repairRepository,
+                                 @Nullable GeoTechnicianRepository geoRepository) {
         this.authRepository = authRepository;
         this.repairRepository = repairRepository;
+        this.geoRepository = geoRepository;
     }
 
     public LiveData<NguoiDung> getUserProfile() {
@@ -63,6 +77,10 @@ public class CustomerMainViewModel extends ViewModel {
 
     public LiveData<YeuCauSuaChua> getActiveRequest() {
         return activeRequest;
+    }
+
+    public LiveData<List<OnlineTechnician>> getNearbyOnlineTechnicians() {
+        return nearbyOnlineTechnicians;
     }
 
     public LiveData<Boolean> getIsSavingProperty() {
@@ -221,6 +239,36 @@ public class CustomerMainViewModel extends ViewModel {
     public void stopListeningActiveRequest() {
         RepairRepository.safeRemoveListener(activeRequestListener);
         activeRequestListener = null;
+    }
+
+    public void loadNearbyOnlineTechnicians(double lat, double lng) {
+        final int token = onlineTechGeneration.incrementAndGet();
+        if (geoRepository == null) {
+            return;
+        }
+        geoRepository.getNearbyOnlineTechnicians(
+                lat,
+                lng,
+                Constants.DEFAULT_SEARCH_RADIUS_KM,
+                new GeoTechnicianRepository.Callback<List<OnlineTechnician>>() {
+                    @Override
+                    public void onSuccess(List<OnlineTechnician> technicians) {
+                        if (onlineTechGeneration.get() != token) {
+                            return;
+                        }
+                        updateLiveData(nearbyOnlineTechnicians,
+                                technicians != null ? technicians : Collections.emptyList());
+                    }
+
+                    @Override
+                    public void onError(Exception exception) {
+                        if (onlineTechGeneration.get() != token) {
+                            return;
+                        }
+                        updateLiveData(nearbyOnlineTechnicians, Collections.emptyList());
+                    }
+                }
+        );
     }
 
     @Nullable
