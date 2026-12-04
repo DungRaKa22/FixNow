@@ -5,7 +5,7 @@
 * `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`26 test suites`, `132 tests`, `0 failures`, `0 skipped`).
 * `./gradlew connectedDebugAndroidTest --console=plain`: **PASS 100%** trên `Pixel_4a(AVD) - 17` (`16/16 tests`, `0 failures`, `0 skipped`, Espresso `3.7.0`).
 * `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,095,536 bytes).
-* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,635,485 bytes; toàn bộ 7 `@Keep` POJOs giữ nguyên không bị obfuscate).
+* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL & SIGNED** qua R8 minify, shrinkResources & APK Signature Scheme v2 (`app/build/outputs/apk/release/app-release.apk` — 9,163,845 bytes; `apksigner verify` PASS).
 
 ---
 
@@ -69,4 +69,4 @@
 - [ ] **Mở rộng đăng nhập MXH (Google/Zalo)** *(tùy chọn sau khi cần vượt ngoài Email/Password)*.
 
 ### Ưu tiên 3 — Phát Hành APK Release Chính Thức (Signing)
-- [ ] **Cấu hình `signingConfigs` cho bản Release**: Hiện `./gradlew assembleRelease` đóng gói R8 thành công ra `app-release-unsigned.apk`; khi xuất bản Play Store hoặc cài bản Release chính thức cần thêm keystore ký APK.
+- [x] **Cấu hình `signingConfigs` cho bản Release**: Đã tạo `keystore/fixnow-release.jks` (gitignored, đọc thông tin khóa an toàn từ `local.properties`), cấu hình `signingConfigs` có điều kiện trong `app/build.gradle.kts`, xuất và kiểm chứng thành công `app/build/outputs/apk/release/app-release.apk` (~9.16 MB, APK Signature Scheme v2).

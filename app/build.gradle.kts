@@ -16,6 +16,11 @@ val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY") ?: (project.fin
 val openaiApiKey = localProperties.getProperty("OPENAI_API_KEY") ?: (project.findProperty("OPENAI_API_KEY") as? String) ?: ""
 val cloudinaryCloudName = localProperties.getProperty("CLOUDINARY_CLOUD_NAME") ?: (project.findProperty("CLOUDINARY_CLOUD_NAME") as? String) ?: "fixnow"
 val cloudinaryUploadPreset = localProperties.getProperty("CLOUDINARY_UPLOAD_PRESET") ?: (project.findProperty("CLOUDINARY_UPLOAD_PRESET") as? String) ?: "fixnow_unsigned"
+val releaseStoreFilePath = localProperties.getProperty("RELEASE_STORE_FILE") ?: ""
+val releaseStorePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD") ?: ""
+val releaseKeyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS") ?: ""
+val releaseKeyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD") ?: ""
+val hasReleaseSigning = releaseStoreFilePath.isNotBlank() && rootProject.file(releaseStoreFilePath).exists()
 
 android {
     namespace = "com.fixnow.app"
@@ -36,8 +41,24 @@ android {
         buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"$cloudinaryUploadPreset\"")
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFilePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
