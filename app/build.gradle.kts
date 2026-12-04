@@ -16,6 +16,7 @@ val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY") ?: (project.fin
 val openaiApiKey = localProperties.getProperty("OPENAI_API_KEY") ?: (project.findProperty("OPENAI_API_KEY") as? String) ?: ""
 val cloudinaryCloudName = localProperties.getProperty("CLOUDINARY_CLOUD_NAME") ?: (project.findProperty("CLOUDINARY_CLOUD_NAME") as? String) ?: "fixnow"
 val cloudinaryUploadPreset = localProperties.getProperty("CLOUDINARY_UPLOAD_PRESET") ?: (project.findProperty("CLOUDINARY_UPLOAD_PRESET") as? String) ?: "fixnow_unsigned"
+val googleWebClientId = localProperties.getProperty("GOOGLE_WEB_CLIENT_ID") ?: (project.findProperty("GOOGLE_WEB_CLIENT_ID") as? String) ?: ""
 val releaseStoreFilePath = localProperties.getProperty("RELEASE_STORE_FILE") ?: ""
 val releaseStorePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD") ?: ""
 val releaseKeyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS") ?: ""
@@ -39,6 +40,7 @@ android {
         buildConfigField("String", "OPENAI_API_KEY", "\"$openaiApiKey\"")
         buildConfigField("String", "CLOUDINARY_CLOUD_NAME", "\"$cloudinaryCloudName\"")
         buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"$cloudinaryUploadPreset\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     signingConfigs {
@@ -97,10 +99,13 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime:2.8.7")
     implementation("androidx.lifecycle:lifecycle-common-java8:2.8.7")
 
-    // Firebase (BOM 33.5.1)
+    // Firebase (BOM 33.5.1) & Google Sign-In Credential Manager
     implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     // GeoFire & Location
     implementation("com.firebase:geofire-android-common:3.2.0")

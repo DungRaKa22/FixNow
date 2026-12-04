@@ -31,12 +31,16 @@
     public <init>(...);
 }
 
-# Firebase Firestore & Auth & Google Play Services
+# Firebase Firestore & Auth & Google Play Services & Credential Manager
 -keep class com.google.firebase.** { *; }
 -keepclassmembers class com.google.firebase.** { *; }
 -keep class com.google.android.gms.** { *; }
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
+-dontwarn androidx.credentials.**
+-dontwarn com.google.android.libraries.identity.googleid.**
 
 # Gson
 -keep class com.google.gson.** { *; }

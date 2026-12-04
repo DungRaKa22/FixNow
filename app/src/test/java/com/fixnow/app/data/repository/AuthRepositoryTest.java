@@ -160,4 +160,157 @@ public class AuthRepositoryTest {
         assertTrue(landlordMap.containsKey("danhSachNhaTro"));
         assertFalse(landlordMap.containsKey("kyNang"));
     }
+
+    @Test
+    public void testSanitizeAvatarUrlAndDisplayNameAndPhoneBounds() {
+        assertEquals("", AuthRepository.sanitizeAvatarUrl(null));
+        assertEquals("", AuthRepository.sanitizeAvatarUrl("   "));
+        assertEquals("", AuthRepository.sanitizeAvatarUrl("content://media/external/images/1"));
+        assertEquals("", AuthRepository.sanitizeAvatarUrl("file:///sdcard/avatar.png"));
+        assertEquals("https://lh3.googleusercontent.com/a/avatar",
+                AuthRepository.sanitizeAvatarUrl("  https://lh3.googleusercontent.com/a/avatar  "));
+        assertEquals("http://example.com/pic.jpg",
+                AuthRepository.sanitizeAvatarUrl("http://example.com/pic.jpg"));
+
+        StringBuilder tooLongUrl = new StringBuilder("https://example.com/");
+        while (tooLongUrl.length() <= 1001) {
+            tooLongUrl.append('a');
+        }
+        assertEquals("", AuthRepository.sanitizeAvatarUrl(tooLongUrl.toString()));
+
+        assertEquals("", AuthRepository.sanitizeDisplayName(null));
+        assertEquals("", AuthRepository.sanitizeDisplayName("   "));
+        assertEquals("Trần Minh", AuthRepository.sanitizeDisplayName("  Trần Minh  "));
+        StringBuilder longName = new StringBuilder();
+        for (int i = 0; i < 135; i++) {
+            longName.append('N');
+        }
+        String sanitizedLongName = AuthRepository.sanitizeDisplayName(longName.toString());
+        assertEquals(100, sanitizedLongName.length());
+
+        assertFalse(AuthRepository.isValidPhone(null));
+        assertFalse(AuthRepository.isValidPhone("   "));
+        assertTrue(AuthRepository.isValidPhone("0909123456"));
+        assertTrue(AuthRepository.isValidPhone("  +84 909 123 456  "));
+        assertFalse(AuthRepository.isValidPhone("012345678901234567891")); // 21 chars
+    }
+
+    @Test
+    public void testGoogleAuthOutcomeFactories() {
+        NguoiDung user = new NguoiDung();
+        user.setUid("u_existing");
+        AuthRepository.GoogleAuthOutcome existingOutcome = AuthRepository.GoogleAuthOutcome.existing(user);
+        assertTrue(existingOutcome.isExistingUser());
+        assertEquals(user, existingOutcome.getExistingUser());
+        assertNull(existingOutcome.getPendingGoogleUser());
+
+        AuthRepository.PendingGoogleUser pending = new AuthRepository.PendingGoogleUser(
+                "u_new", "new@gmail.com", "  Minh Google  ", "content://bad/avatar"
+        );
+        assertEquals("u_new", pending.getUid());
+        assertEquals("new@gmail.com", pending.getEmail());
+        assertEquals("Minh Google", pending.getDisplayName());
+        assertEquals("", pending.getPhotoUrl());
+
+        AuthRepository.GoogleAuthOutcome onboardingOutcome = AuthRepository.GoogleAuthOutcome.needsOnboarding(pending);
+        assertFalse(onboardingOutcome.isExistingUser());
+        assertNull(onboardingOutcome.getExistingUser());
+        assertEquals(pending, onboardingOutcome.getPendingGoogleUser());
+    }
+
+    @Test
+    public void testCompleteGoogleRegistrationRejectsUnauthenticatedAndInvalidFields() {
+        // 1. Chưa đăng nhập (currentUser == null) -> từ chối ngay
+        AuthRepository unauthRepo = new AuthRepository(null, null);
+        NguoiDung validProfile = new NguoiDung();
+        validProfile.setHoTen("Nguyễn B");
+        validProfile.setSoDienThoai("0901112222");
+        validProfile.setVaiTro(Constants.ROLE_KHACH_HANG);
+
+        final Exception[] unauthErr = new Exception[1];
+        unauthRepo.completeGoogleRegistration(validProfile, new AuthRepository.Callback<NguoiDung>() {
+            @Override
+            public void onSuccess(NguoiDung result) {
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                unauthErr[0] = exception;
+            }
+        });
+        assertNotNull(unauthErr[0]);
+
+        // 2. Có phiên Google hợp lệ nhưng thiếu SĐT hoặc SĐT > 20 ký tự -> từ chối
+        final NguoiDung[] persisted = new NguoiDung[1];
+        AuthRepository stubRepo = new AuthRepository(null, null) {
+            @Override
+            public PendingGoogleUser getPendingGoogleUser() {
+                return new PendingGoogleUser(
+                        "google_uid_1",
+                        "google.user@gmail.com",
+                        "Google Display Name",
+                        "https://lh3.googleusercontent.com/a/photo123"
+                );
+            }
+
+            @Override
+            protected void persistNewUserProfile(String uid, NguoiDung profile, Callback<NguoiDung> callback) {
+                persisted[0] = profile;
+                callback.onSuccess(profile);
+            }
+        };
+
+        NguoiDung missingPhone = new NguoiDung();
+        missingPhone.setHoTen("Nguyễn B");
+        missingPhone.setSoDienThoai("   ");
+        missingPhone.setVaiTro(Constants.ROLE_KHACH_HANG);
+
+        final Exception[] phoneErr = new Exception[1];
+        stubRepo.completeGoogleRegistration(missingPhone, new AuthRepository.Callback<NguoiDung>() {
+            @Override
+            public void onSuccess(NguoiDung result) {
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                phoneErr[0] = exception;
+            }
+        });
+        assertNotNull(phoneErr[0]);
+        assertNull(persisted[0]);
+
+        // 3. KHACH_HANG với tên > 100 ký tự, avatar lỗi và cố tình bật trangThaiTrucTuyen=true
+        // -> tự cắt tên về 100, rơi về photoUrl Google hợp lệ, ép trangThaiTrucTuyen=false
+        StringBuilder overlongName = new StringBuilder();
+        for (int i = 0; i < 120; i++) {
+            overlongName.append('K');
+        }
+        NguoiDung customer = new NguoiDung();
+        customer.setHoTen(overlongName.toString());
+        customer.setSoDienThoai(" 0988777666 ");
+        customer.setAnhDaiDien("content://invalid");
+        customer.setVaiTro(Constants.ROLE_KHACH_HANG);
+        customer.setTrangThaiTrucTuyen(true);
+
+        stubRepo.completeGoogleRegistration(customer, new AuthRepository.Callback<NguoiDung>() {
+            @Override
+            public void onSuccess(NguoiDung result) {
+            }
+
+            @Override
+            public void onError(Exception exception) {
+            }
+        });
+
+        assertNotNull(persisted[0]);
+        assertEquals("google_uid_1", persisted[0].getUid());
+        assertEquals("google.user@gmail.com", persisted[0].getEmail());
+        assertEquals(100, persisted[0].getHoTen().length());
+        assertEquals("0988777666", persisted[0].getSoDienThoai());
+        assertEquals("https://lh3.googleusercontent.com/a/photo123", persisted[0].getAnhDaiDien());
+        assertFalse(persisted[0].isTrangThaiTrucTuyen());
+        assertEquals(0.0, persisted[0].getDiemDanhGia(), 0.0001);
+        assertEquals(0, persisted[0].getSoDonHoanThanh());
+        assertTrue(persisted[0].getNgayTao() > 0);
+    }
 }

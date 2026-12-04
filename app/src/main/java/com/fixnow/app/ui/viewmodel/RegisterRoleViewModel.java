@@ -3,6 +3,7 @@ package com.fixnow.app.ui.viewmodel;
 import android.os.Looper;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -36,6 +37,10 @@ public class RegisterRoleViewModel extends ViewModel {
     private final MutableLiveData<String> emailError = new MutableLiveData<>();
     private final MutableLiveData<String> passwordError = new MutableLiveData<>();
     private final MutableLiveData<String> propertyNameError = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isGoogleOnboardingMode = new MutableLiveData<>(false);
+
+    private String prefillName = "";
+    private String prefillAvatarUrl = "";
 
     public RegisterRoleViewModel() {
         this(AuthRepository.getInstance());
@@ -85,6 +90,33 @@ public class RegisterRoleViewModel extends ViewModel {
         return propertyNameError;
     }
 
+    public LiveData<Boolean> getIsGoogleOnboardingMode() {
+        return isGoogleOnboardingMode;
+    }
+
+    public void enableGoogleOnboardingMode(@Nullable String prefillName,
+                                           @Nullable String prefillAvatarUrl) {
+        this.prefillName = AuthRepository.sanitizeDisplayName(prefillName);
+        this.prefillAvatarUrl = AuthRepository.sanitizeAvatarUrl(prefillAvatarUrl);
+        updateLiveData(isGoogleOnboardingMode, true);
+        updateLiveData(emailError, null);
+        updateLiveData(passwordError, null);
+    }
+
+    @NonNull
+    public String getPrefillAvatarUrl() {
+        return prefillAvatarUrl;
+    }
+
+    @NonNull
+    public String getPrefillName() {
+        return prefillName;
+    }
+
+    public void cancelGoogleOnboarding() {
+        authRepository.signOut();
+    }
+
     public void selectRole(String role) {
         String normalizedRole = role != null ? role : Constants.ROLE_KHACH_HANG;
         updateLiveData(selectedRole, normalizedRole);
@@ -120,41 +152,62 @@ public class RegisterRoleViewModel extends ViewModel {
             return;
         }
 
-        if (!AuthRepository.isValidEmail(trimmedEmail)) {
-            updateLiveData(emailError, "Vui lòng nhập email hợp lệ");
+        if (!AuthRepository.isValidPhone(trimmedPhone)) {
+            updateLiveData(phoneError, "Vui lòng nhập số điện thoại hợp lệ (tối đa 20 ký tự)");
             return;
         }
 
-        if (!AuthRepository.isValidPassword(rawPassword)) {
-            updateLiveData(passwordError, "Mật khẩu phải từ 6 ký tự trở lên");
-            return;
+        boolean googleMode = Boolean.TRUE.equals(isGoogleOnboardingMode.getValue());
+        if (!googleMode) {
+            if (!AuthRepository.isValidEmail(trimmedEmail)) {
+                updateLiveData(emailError, "Vui lòng nhập email hợp lệ");
+                return;
+            }
+
+            if (!AuthRepository.isValidPassword(rawPassword)) {
+                updateLiveData(passwordError, "Mật khẩu phải từ 6 ký tự trở lên");
+                return;
+            }
         }
 
         NguoiDung profile = new NguoiDung();
-        profile.setHoTen(trimmedFullName);
+        profile.setHoTen(AuthRepository.sanitizeDisplayName(trimmedFullName));
         profile.setSoDienThoai(trimmedPhone);
-        profile.setEmail(trimmedEmail);
+        if (googleMode) {
+            profile.setAnhDaiDien(AuthRepository.sanitizeAvatarUrl(prefillAvatarUrl));
+        } else {
+            profile.setEmail(trimmedEmail);
+        }
 
         String role = selectedRole.getValue() != null ? selectedRole.getValue() : Constants.ROLE_KHACH_HANG;
         if (Constants.ROLE_THO.equals(role)) {
             profile.setVaiTro(Constants.ROLE_THO);
             profile.setTrangThaiTrucTuyen(true);
 
-            if (skills == null || skills.isEmpty()) {
+            List<String> normalizedSkills = AuthRepository.normalizeSkillsForRole(skills);
+            if (normalizedSkills.isEmpty()) {
                 updateLiveData(toastMessage, "Thợ sửa chữa phải chọn ít nhất 1 chuyên môn kỹ năng");
                 return;
             }
-            profile.setKyNang(new ArrayList<>(skills));
+            profile.setKyNang(normalizedSkills);
         } else if (Constants.ROLE_CHU_TRO.equals(role)) {
             profile.setVaiTro(Constants.ROLE_CHU_TRO);
+            profile.setTrangThaiTrucTuyen(false);
             if (trimmedPropName.isEmpty()) {
                 updateLiveData(propertyNameError, "Vui lòng nhập tên nhà trọ");
                 return;
             }
-            NhaTro nhaTro = new NhaTro(trimmedPropName, trimmedPropAddr, 0.0, 0.0, "");
+            String safePropName = trimmedPropName.length() > 100
+                    ? trimmedPropName.substring(0, 100)
+                    : trimmedPropName;
+            String safePropAddr = trimmedPropAddr.length() > 300
+                    ? trimmedPropAddr.substring(0, 300)
+                    : trimmedPropAddr;
+            NhaTro nhaTro = new NhaTro(safePropName, safePropAddr, 0.0, 0.0, "");
             profile.setDanhSachNhaTro(Collections.singletonList(nhaTro));
         } else {
             profile.setVaiTro(Constants.ROLE_KHACH_HANG);
+            profile.setTrangThaiTrucTuyen(false);
         }
 
         if (Boolean.TRUE.equals(isLoading.getValue())) {
@@ -162,7 +215,7 @@ public class RegisterRoleViewModel extends ViewModel {
         }
 
         updateLiveData(isLoading, true);
-        authRepository.registerUser(trimmedEmail, rawPassword, profile, new AuthRepository.Callback<NguoiDung>() {
+        AuthRepository.Callback<NguoiDung> completionCallback = new AuthRepository.Callback<NguoiDung>() {
             @Override
             public void onSuccess(NguoiDung createdUser) {
                 updateLiveData(isLoading, false);
@@ -178,7 +231,13 @@ public class RegisterRoleViewModel extends ViewModel {
                         : "Đăng ký thất bại";
                 updateLiveData(toastMessage, msg);
             }
-        });
+        };
+
+        if (googleMode) {
+            authRepository.completeGoogleRegistration(profile, completionCallback);
+        } else {
+            authRepository.registerUser(trimmedEmail, rawPassword, profile, completionCallback);
+        }
     }
 
     public void clearErrors() {

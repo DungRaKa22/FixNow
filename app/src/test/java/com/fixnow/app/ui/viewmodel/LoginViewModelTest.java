@@ -37,9 +37,41 @@ public class LoginViewModelTest {
         boolean deferResetCallback = false;
         Callback<NguoiDung> pendingLoginCallback;
         Callback<Void> pendingResetCallback;
+        PendingGoogleUser pendingGoogleUser;
+        GoogleAuthOutcome googleOutcome;
+        Exception googleError;
+        int googleIdTokenCalls = 0;
+        int resolveGoogleCalls = 0;
+        String lastGoogleIdToken;
 
         FakeAuthRepository() {
             super(null, null);
+        }
+
+        @Override
+        public PendingGoogleUser getPendingGoogleUser() {
+            return pendingGoogleUser;
+        }
+
+        @Override
+        public void signInWithGoogleIdToken(String idToken, Callback<GoogleAuthOutcome> callback) {
+            googleIdTokenCalls++;
+            lastGoogleIdToken = idToken;
+            if (googleError != null) {
+                callback.onError(googleError);
+            } else {
+                callback.onSuccess(googleOutcome);
+            }
+        }
+
+        @Override
+        public void resolveAuthenticatedGoogleUser(Callback<GoogleAuthOutcome> callback) {
+            resolveGoogleCalls++;
+            if (googleError != null) {
+                callback.onError(googleError);
+            } else {
+                callback.onSuccess(googleOutcome);
+            }
         }
 
         @Override
@@ -236,5 +268,97 @@ public class LoginViewModelTest {
         assertEquals(Boolean.FALSE, vm.getIsResettingPassword().getValue());
         assertFalse(Boolean.TRUE.equals(vm.getResetEmailSent().getValue()));
         assertEquals("Email không tồn tại", vm.getToastMessage().getValue());
+    }
+
+    @Test
+    public void loginWithGoogleIdToken_existingUser_emitsSuccessUserAndToast() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        NguoiDung existing = new NguoiDung();
+        existing.setUid("g_uid_1");
+        existing.setVaiTro(Constants.ROLE_THO);
+        repo.googleOutcome = AuthRepository.GoogleAuthOutcome.existing(existing);
+
+        LoginViewModel vm = new LoginViewModel(repo);
+        vm.setExternalAuthLoading(true);
+        assertTrue(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
+
+        vm.loginWithGoogleIdToken("  token_abc_123  ");
+        assertEquals(1, repo.googleIdTokenCalls);
+        assertEquals("token_abc_123", repo.lastGoogleIdToken);
+        assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
+        assertEquals(existing, vm.getLoginSuccessUser().getValue());
+        assertNull(vm.getGoogleOnboardingEvent().getValue());
+        assertEquals("Đăng nhập thành công!", vm.getToastMessage().getValue());
+    }
+
+    @Test
+    public void loginWithGoogleIdToken_newUser_emitsGoogleOnboardingEventOnly() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        AuthRepository.PendingGoogleUser pending = new AuthRepository.PendingGoogleUser(
+                "g_new_1", "newuser@gmail.com", "Nguyễn Google", "https://lh3.googleusercontent.com/a/1"
+        );
+        repo.googleOutcome = AuthRepository.GoogleAuthOutcome.needsOnboarding(pending);
+
+        LoginViewModel vm = new LoginViewModel(repo);
+        vm.setExternalAuthLoading(true);
+        vm.loginWithGoogleIdToken("id_token_new");
+
+        assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
+        assertNull(vm.getLoginSuccessUser().getValue());
+        assertEquals(pending, vm.getGoogleOnboardingEvent().getValue());
+        assertNull(vm.getToastMessage().getValue());
+
+        vm.clearNavigationEvents();
+        assertNull(vm.getGoogleOnboardingEvent().getValue());
+        assertNull(vm.getLoginSuccessUser().getValue());
+    }
+
+    @Test
+    public void onGoogleProviderSignInCompleted_andCancellationAndFailureHandling() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        AuthRepository.PendingGoogleUser pending = new AuthRepository.PendingGoogleUser(
+                "oauth_uid", "oauth@gmail.com", "OAuth User", ""
+        );
+        repo.googleOutcome = AuthRepository.GoogleAuthOutcome.needsOnboarding(pending);
+
+        LoginViewModel vm = new LoginViewModel(repo);
+        vm.setExternalAuthLoading(true);
+        // Review Focus #2: User cancels Google picker -> clears loading without error toast
+        vm.onGoogleSignInCancelled();
+        assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
+        assertNull(vm.getToastMessage().getValue());
+
+        // Provider OAuth fallback completion -> resolves Google user
+        vm.setExternalAuthLoading(true);
+        vm.onGoogleProviderSignInCompleted();
+        assertEquals(1, repo.resolveGoogleCalls);
+        assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
+        assertEquals(pending, vm.getGoogleOnboardingEvent().getValue());
+
+        // Explicit Google failure -> clears loading and shows error message
+        vm.setExternalAuthLoading(true);
+        vm.onGoogleSignInFailed("Mất kết nối mạng");
+        assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
+        assertEquals("Mất kết nối mạng", vm.getToastMessage().getValue());
+    }
+
+    @Test
+    public void checkExistingSession_incompleteGoogleUser_emitsGoogleOnboardingEvent() {
+        // Review Focus #3: Authenticated FirebaseUser without nguoi_dung/{uid} doc resumes onboarding
+        FakeAuthRepository repo = new FakeAuthRepository();
+        repo.profileError = new Exception("Không tìm thấy thông tin người dùng trong hệ thống");
+        AuthRepository.PendingGoogleUser incompleteGoogle = new AuthRepository.PendingGoogleUser(
+                "incomplete_uid", "resume@gmail.com", " dở dang ", "https://lh3.googleusercontent.com/a/pic"
+        );
+        repo.pendingGoogleUser = incompleteGoogle;
+
+        LoginViewModel vm = new LoginViewModel(repo);
+        vm.checkExistingSession();
+
+        assertEquals(1, repo.getCurrentUserProfileCalls);
+        assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
+        assertNull(vm.getLoginSuccessUser().getValue());
+        assertEquals(incompleteGoogle, vm.getGoogleOnboardingEvent().getValue());
+        assertNull(vm.getToastMessage().getValue());
     }
 }
