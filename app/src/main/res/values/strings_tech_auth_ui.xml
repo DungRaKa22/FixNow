@@ -57,4 +57,11 @@
     <string name="tech_active_no_phone">Chưa có số điện thoại khách hàng</string>
     <string name="tech_active_no_dialer">Thiết bị không hỗ trợ ứng dụng gọi điện</string>
     <string name="tech_active_camera_fallback">Không thể mở Camera, bạn có thể chọn ảnh từ Thư viện</string>
+
+    <!-- Google Sign-In & Role Onboarding -->
+    <string name="auth_or_divider">Hoặc</string>
+    <string name="btn_google_sign_in">Tiếp tục với Google</string>
+    <string name="toolbar_google_onboarding_title">Hoàn tất hồ sơ</string>
+    <string name="btn_complete_google_profile">Hoàn tất &amp; Bắt đầu</string>
+    <string name="google_onboarding_subtitle">Chọn vai trò và nhập số điện thoại để hoàn tất tài khoản Google của bạn</string>
 </resources>
