@@ -26,6 +26,8 @@ public class RegisterRoleViewModelTest {
 
     private static class FakeAuthRepository extends AuthRepository {
         int registerCalls = 0;
+        int completeGoogleCalls = 0;
+        int signOutCalls = 0;
         String lastEmail;
         String lastPassword;
         NguoiDung lastProfile;
@@ -34,6 +36,22 @@ public class RegisterRoleViewModelTest {
 
         FakeAuthRepository() {
             super(null, null);
+        }
+
+        @Override
+        public void signOut() {
+            signOutCalls++;
+        }
+
+        @Override
+        public void completeGoogleRegistration(NguoiDung profile, Callback<NguoiDung> callback) {
+            completeGoogleCalls++;
+            lastProfile = profile;
+            if (registerError != null) {
+                callback.onError(registerError);
+            } else {
+                callback.onSuccess(registerResult != null ? registerResult : profile);
+            }
         }
 
         @Override
@@ -172,5 +190,73 @@ public class RegisterRoleViewModelTest {
         assertFalse(Boolean.TRUE.equals(vm.getIsLoading().getValue()));
         assertNull(vm.getRegisteredUser().getValue());
         assertEquals("Email đã được sử dụng", vm.getToastMessage().getValue());
+    }
+
+    @Test
+    public void googleOnboardingMode_skipsEmailPasswordAndEnforcesThreeRoleRules() {
+        String avatarUrl = "https://lh3.googleusercontent.com/a/avatar";
+
+        // 1. KHACH_HANG: trangThaiTrucTuyen == false, giữ avatar Google, không cần email/mật khẩu
+        FakeAuthRepository customerRepo = new FakeAuthRepository();
+        RegisterRoleViewModel customerVm = new RegisterRoleViewModel(customerRepo);
+        customerVm.enableGoogleOnboardingMode("  Trần Minh  ", avatarUrl);
+        assertTrue(Boolean.TRUE.equals(customerVm.getIsGoogleOnboardingMode().getValue()));
+        assertEquals(avatarUrl, customerVm.getPrefillAvatarUrl());
+
+        // Phone > 20 ký tự bị từ chối với thông báo rõ ràng
+        customerVm.register("Trần Minh", "012345678901234567891", "", "", null, "", "");
+        assertEquals("Vui lòng nhập số điện thoại hợp lệ (tối đa 20 ký tự)", customerVm.getPhoneError().getValue());
+        assertEquals(0, customerRepo.completeGoogleCalls);
+
+        customerVm.register("Trần Minh", "0909111222", "", "", null, "", "");
+        assertEquals(1, customerRepo.completeGoogleCalls);
+        assertEquals(0, customerRepo.registerCalls);
+        assertNull(customerVm.getEmailError().getValue());
+        assertNull(customerVm.getPasswordError().getValue());
+        assertEquals(Constants.ROLE_KHACH_HANG, customerRepo.lastProfile.getVaiTro());
+        assertFalse(customerRepo.lastProfile.isTrangThaiTrucTuyen());
+        assertEquals(avatarUrl, customerRepo.lastProfile.getAnhDaiDien());
+
+        // 2. CHU_TRO: trangThaiTrucTuyen == false, danhSachNhaTro >= 1
+        FakeAuthRepository landlordRepo = new FakeAuthRepository();
+        RegisterRoleViewModel landlordVm = new RegisterRoleViewModel(landlordRepo);
+        landlordVm.enableGoogleOnboardingMode("Chủ Trọ Google", avatarUrl);
+        landlordVm.selectRole(Constants.ROLE_CHU_TRO);
+        landlordVm.register("Chủ Trọ Google", "0909222333", "", "", null, "Trọ Hoa Hồng", "88 Cầu Giấy");
+        assertEquals(1, landlordRepo.completeGoogleCalls);
+        assertEquals(Constants.ROLE_CHU_TRO, landlordRepo.lastProfile.getVaiTro());
+        assertFalse(landlordRepo.lastProfile.isTrangThaiTrucTuyen());
+        assertEquals(1, landlordRepo.lastProfile.getDanhSachNhaTro().size());
+        assertEquals(avatarUrl, landlordRepo.lastProfile.getAnhDaiDien());
+
+        // 3. THO: trangThaiTrucTuyen == true, chuẩn hóa kyNang
+        FakeAuthRepository techRepo = new FakeAuthRepository();
+        RegisterRoleViewModel techVm = new RegisterRoleViewModel(techRepo);
+        techVm.enableGoogleOnboardingMode("Thợ Google", "content://invalid/local/uri");
+        techVm.selectRole(Constants.ROLE_THO);
+        techVm.register(
+                "Thợ Google",
+                "0909333444",
+                "",
+                "",
+                Arrays.asList(Constants.CAT_DIEN, "INVALID_SKILL", Constants.CAT_DIEN),
+                "",
+                ""
+        );
+        assertEquals(1, techRepo.completeGoogleCalls);
+        assertEquals(Constants.ROLE_THO, techRepo.lastProfile.getVaiTro());
+        assertTrue(techRepo.lastProfile.isTrangThaiTrucTuyen());
+        assertEquals(Collections.singletonList(Constants.CAT_DIEN), techRepo.lastProfile.getKyNang());
+        assertEquals("", techRepo.lastProfile.getAnhDaiDien());
+    }
+
+    @Test
+    public void cancelGoogleOnboarding_callsRepositorySignOut() {
+        // Review Focus #5
+        FakeAuthRepository repo = new FakeAuthRepository();
+        RegisterRoleViewModel vm = new RegisterRoleViewModel(repo);
+        vm.enableGoogleOnboardingMode("Minh", "https://lh3.googleusercontent.com/a/1");
+        vm.cancelGoogleOnboarding();
+        assertEquals(1, repo.signOutCalls);
     }
 }

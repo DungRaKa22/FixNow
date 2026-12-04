@@ -3,6 +3,7 @@ package com.fixnow.app.ui.viewmodel;
 import android.os.Looper;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -19,12 +20,14 @@ public class LoginViewModel extends ViewModel {
 
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
     private final MutableLiveData<NguoiDung> loginSuccessUser = new MutableLiveData<>();
+    private final MutableLiveData<AuthRepository.PendingGoogleUser> googleOnboardingEvent = new MutableLiveData<>();
     private final MutableLiveData<String> emailError = new MutableLiveData<>();
     private final MutableLiveData<String> passwordError = new MutableLiveData<>();
     private final MutableLiveData<String> toastMessage = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isResettingPassword = new MutableLiveData<>(false);
     private final MutableLiveData<String> resetEmailError = new MutableLiveData<>();
     private final MutableLiveData<Boolean> resetEmailSent = new MutableLiveData<>(false);
+    private boolean isExchangingGoogleAuth = false;
 
     public LoginViewModel() {
         this(AuthRepository.getInstance());
@@ -40,6 +43,10 @@ public class LoginViewModel extends ViewModel {
 
     public LiveData<NguoiDung> getLoginSuccessUser() {
         return loginSuccessUser;
+    }
+
+    public LiveData<AuthRepository.PendingGoogleUser> getGoogleOnboardingEvent() {
+        return googleOnboardingEvent;
     }
 
     public LiveData<String> getEmailError() {
@@ -71,7 +78,9 @@ public class LoginViewModel extends ViewModel {
     }
 
     public void checkExistingSession() {
-        if (Boolean.TRUE.equals(isLoading.getValue()) || loginSuccessUser.getValue() != null) {
+        if (Boolean.TRUE.equals(isLoading.getValue())
+                || loginSuccessUser.getValue() != null
+                || googleOnboardingEvent.getValue() != null) {
             return;
         }
         updateLiveData(isLoading, true);
@@ -86,10 +95,107 @@ public class LoginViewModel extends ViewModel {
 
             @Override
             public void onError(Exception exception) {
-                // Phiên cũ bị lỗi hoặc không có hồ sơ, giữ nguyên màn hình đăng nhập
                 updateLiveData(isLoading, false);
+                AuthRepository.PendingGoogleUser pending = authRepository.getPendingGoogleUser();
+                if (pending != null && AuthRepository.isValidEmail(pending.getEmail())) {
+                    updateLiveData(googleOnboardingEvent, pending);
+                }
             }
         });
+    }
+
+    public void setExternalAuthLoading(boolean loading) {
+        if (loading) {
+            clearErrors();
+        }
+        updateLiveData(isLoading, loading);
+    }
+
+    public void onGoogleSignInCancelled() {
+        isExchangingGoogleAuth = false;
+        updateLiveData(isLoading, false);
+    }
+
+    public void onGoogleSignInFailed(@Nullable String errorMessage) {
+        isExchangingGoogleAuth = false;
+        updateLiveData(isLoading, false);
+        String msg = (errorMessage != null && !errorMessage.trim().isEmpty())
+                ? errorMessage.trim()
+                : "Đăng nhập Google thất bại";
+        updateLiveData(toastMessage, msg);
+    }
+
+    public void loginWithGoogleIdToken(String idToken) {
+        String trimmedToken = idToken != null ? idToken.trim() : "";
+        clearErrors();
+        if (trimmedToken.isEmpty()) {
+            isExchangingGoogleAuth = false;
+            updateLiveData(isLoading, false);
+            updateLiveData(toastMessage, "Không nhận được mã xác thực Google hợp lệ");
+            return;
+        }
+        if (isExchangingGoogleAuth) {
+            return;
+        }
+        isExchangingGoogleAuth = true;
+        updateLiveData(isLoading, true);
+        authRepository.signInWithGoogleIdToken(trimmedToken, new AuthRepository.Callback<AuthRepository.GoogleAuthOutcome>() {
+            @Override
+            public void onSuccess(AuthRepository.GoogleAuthOutcome outcome) {
+                handleGoogleAuthOutcome(outcome);
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                handleGoogleAuthError(exception);
+            }
+        });
+    }
+
+    public void onGoogleProviderSignInCompleted() {
+        clearErrors();
+        if (isExchangingGoogleAuth) {
+            return;
+        }
+        isExchangingGoogleAuth = true;
+        updateLiveData(isLoading, true);
+        authRepository.resolveAuthenticatedGoogleUser(new AuthRepository.Callback<AuthRepository.GoogleAuthOutcome>() {
+            @Override
+            public void onSuccess(AuthRepository.GoogleAuthOutcome outcome) {
+                handleGoogleAuthOutcome(outcome);
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                handleGoogleAuthError(exception);
+            }
+        });
+    }
+
+    private void handleGoogleAuthOutcome(@Nullable AuthRepository.GoogleAuthOutcome outcome) {
+        isExchangingGoogleAuth = false;
+        updateLiveData(isLoading, false);
+        if (outcome == null) {
+            updateLiveData(toastMessage, "Đăng nhập Google thất bại");
+            return;
+        }
+        if (outcome.isExistingUser() && outcome.getExistingUser() != null) {
+            updateLiveData(toastMessage, "Đăng nhập thành công!");
+            updateLiveData(loginSuccessUser, outcome.getExistingUser());
+        } else if (outcome.getPendingGoogleUser() != null) {
+            updateLiveData(googleOnboardingEvent, outcome.getPendingGoogleUser());
+        } else {
+            updateLiveData(toastMessage, "Không thể đọc thông tin tài khoản Google");
+        }
+    }
+
+    private void handleGoogleAuthError(@Nullable Exception exception) {
+        isExchangingGoogleAuth = false;
+        updateLiveData(isLoading, false);
+        String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
+                ? exception.getMessage()
+                : "Đăng nhập Google thất bại";
+        updateLiveData(toastMessage, msg);
     }
 
     public void login(String email, String password) {
@@ -182,6 +288,7 @@ public class LoginViewModel extends ViewModel {
 
     public void clearNavigationEvents() {
         updateLiveData(loginSuccessUser, null);
+        updateLiveData(googleOnboardingEvent, null);
     }
 
     private static <T> void updateLiveData(MutableLiveData<T> liveData, T value) {
