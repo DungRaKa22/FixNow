@@ -66,7 +66,7 @@
 - [x] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Đã chạy trên `Pixel_4a(AVD) - 17` — vượt qua **16/16 bài kiểm thử giao diện Espresso** (`0 failed, 0 skipped`) và cài đặt sẵn `FixNow` để kiểm thử live end-to-end.
 
 ### Ưu tiên 2 — Mở Rộng Tùy Chọn (Ngoài MVP/Phase 2)
-- [ ] **Mở rộng đăng nhập MXH (Google/Zalo)** *(tùy chọn sau khi cần vượt ngoài Email/Password)*.
+- [x] **Đăng nhập Google & Hoàn tất hồ sơ 3 vai trò (`GoogleSignInHelper`, `AuthRepository`, `LoginActivity`, `RegisterRoleActivity`)**: Đã tích hợp nút *"Tiếp tục với Google"* dùng Android `CredentialManager` (tự động dự phòng `FirebaseAuth.startActivityForSignInWithProvider(OAuthProvider("google.com"))` khi máy ảo/thiết bị chưa gắn tài khoản Gmail hệ thống), luồng kiểm tra hồ sơ `nguoi_dung/{uid}` và chế độ **Hoàn tất hồ sơ Google** 3 vai trò (`KHACH_HANG`, `CHU_TRO`, `THO`) trên `RegisterRoleActivity`, kèm dọn phiên `clearCredentialState` khi hủy/đăng xuất. *(Zalo/Facebook giữ ngoài phạm vi đợt này).*
 
 ### Ưu tiên 3 — Phát Hành APK Release Chính Thức (Signing)
 - [x] **Cấu hình `signingConfigs` cho bản Release**: Đã tạo `keystore/fixnow-release.jks` (gitignored, đọc thông tin khóa an toàn từ `local.properties`), cấu hình `signingConfigs` có điều kiện trong `app/build.gradle.kts`, xuất và kiểm chứng thành công `app/build/outputs/apk/release/app-release.apk` (~9.16 MB, APK Signature Scheme v2).

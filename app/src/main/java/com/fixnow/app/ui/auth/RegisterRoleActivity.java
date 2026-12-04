@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.ColorRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -22,6 +23,7 @@ import com.fixnow.app.databinding.ActivityRegisterRoleBinding;
 import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.RegisterRoleViewModel;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.GoogleSignInHelper;
 import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.radiobutton.MaterialRadioButton;
@@ -31,6 +33,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RegisterRoleActivity extends AppCompatActivity {
+
+    public static final String EXTRA_GOOGLE_ONBOARDING = "extra_google_onboarding";
+    public static final String EXTRA_GOOGLE_NAME = "extra_google_name";
+    public static final String EXTRA_GOOGLE_EMAIL = "extra_google_email";
+    public static final String EXTRA_GOOGLE_PHOTO_URL = "extra_google_photo_url";
 
     private ActivityRegisterRoleBinding binding;
     private RegisterRoleViewModel viewModel;
@@ -43,14 +50,36 @@ public class RegisterRoleActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(RegisterRoleViewModel.class);
 
+        Intent launchIntent = getIntent();
+        boolean isGoogleOnboarding = launchIntent != null
+                && launchIntent.getBooleanExtra(EXTRA_GOOGLE_ONBOARDING, false);
+        String googleName = launchIntent != null ? launchIntent.getStringExtra(EXTRA_GOOGLE_NAME) : null;
+        String googlePhotoUrl = launchIntent != null ? launchIntent.getStringExtra(EXTRA_GOOGLE_PHOTO_URL) : null;
+        if (isGoogleOnboarding) {
+            viewModel.enableGoogleOnboardingMode(googleName, googlePhotoUrl);
+        }
+
         setupViews();
         observeViewModel();
+
+        if (isGoogleOnboarding && savedInstanceState == null) {
+            String trimmedGoogleName = googleName != null ? googleName.trim() : "";
+            String currentFullName = binding.etFullName.getText() != null
+                    ? binding.etFullName.getText().toString().trim()
+                    : "";
+            if (!trimmedGoogleName.isEmpty() && currentFullName.isEmpty()) {
+                binding.etFullName.setText(trimmedGoogleName);
+            }
+        }
     }
 
     private void setupViews() {
-        binding.toolbarRegister.setNavigationOnClickListener(v -> {
-            finish();
-            UiMotionHelper.applyBackTransition(this);
+        binding.toolbarRegister.setNavigationOnClickListener(v -> handleBackExit());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleBackExit();
+            }
         });
 
         UiMotionHelper.attachPressScale(binding.cardRoleKhachHang);
@@ -70,6 +99,10 @@ public class RegisterRoleActivity extends AppCompatActivity {
     }
 
     private void observeViewModel() {
+        viewModel.getIsGoogleOnboardingMode().observe(this, googleMode ->
+                applyGoogleOnboardingUi(Boolean.TRUE.equals(googleMode))
+        );
+
         viewModel.getSelectedRole().observe(this, this::renderSelectedRole);
 
         viewModel.getMascotSpeech().observe(this, speech -> {
@@ -236,9 +269,46 @@ public class RegisterRoleActivity extends AppCompatActivity {
         return skills;
     }
 
+    private void applyGoogleOnboardingUi(boolean googleMode) {
+        if (googleMode) {
+            binding.toolbarRegister.setTitle(R.string.toolbar_google_onboarding_title);
+            binding.tvRegisterSubtitle.setText(R.string.google_onboarding_subtitle);
+            binding.tilEmail.setVisibility(View.GONE);
+            binding.tilPassword.setVisibility(View.GONE);
+            binding.layoutLoginLink.setVisibility(View.GONE);
+        } else {
+            binding.toolbarRegister.setTitle(R.string.toolbar_register_title);
+            binding.tvRegisterSubtitle.setText(R.string.register_subtitle);
+            binding.tilEmail.setVisibility(View.VISIBLE);
+            binding.tilPassword.setVisibility(View.VISIBLE);
+            binding.layoutLoginLink.setVisibility(View.VISIBLE);
+        }
+        if (!Boolean.TRUE.equals(viewModel.getIsLoading().getValue())) {
+            binding.btnRegister.setText(googleMode
+                    ? R.string.btn_complete_google_profile
+                    : R.string.btn_register);
+        }
+    }
+
+    private void handleBackExit() {
+        if (Boolean.TRUE.equals(viewModel.getIsGoogleOnboardingMode().getValue())) {
+            viewModel.cancelGoogleOnboarding();
+            GoogleSignInHelper.clearCredentialState(this);
+            startActivity(new Intent(RegisterRoleActivity.this, LoginActivity.class));
+            UiMotionHelper.applyBackTransition(this);
+            finish();
+            return;
+        }
+        finish();
+        UiMotionHelper.applyBackTransition(this);
+    }
+
     private void setLoading(boolean isLoading) {
         binding.progressBarRegister.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnRegister.setEnabled(!isLoading);
-        binding.btnRegister.setText(isLoading ? "" : getString(R.string.btn_register));
+        boolean googleMode = Boolean.TRUE.equals(viewModel.getIsGoogleOnboardingMode().getValue());
+        binding.btnRegister.setText(isLoading
+                ? ""
+                : getString(googleMode ? R.string.btn_complete_google_profile : R.string.btn_register));
     }
 }

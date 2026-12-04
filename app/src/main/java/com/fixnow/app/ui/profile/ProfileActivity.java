@@ -32,6 +32,7 @@ import com.fixnow.app.ui.common.FixNowConfirmBottomSheet;
 import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.ProfileViewModel;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.GoogleSignInHelper;
 import com.fixnow.app.utils.ThemePreferenceHelper;
 import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.button.MaterialButton;
@@ -144,6 +145,7 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void performLogout() {
         AuthRepository.getInstance().signOut();
+        GoogleSignInHelper.clearCredentialState(this);
         Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

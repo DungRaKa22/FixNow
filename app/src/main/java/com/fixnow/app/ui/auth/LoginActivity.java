@@ -9,6 +9,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.LinearLayout;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
@@ -21,6 +22,7 @@ import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.databinding.ActivityLoginBinding;
 import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.LoginViewModel;
+import com.fixnow.app.utils.GoogleSignInHelper;
 import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -54,9 +56,11 @@ public class LoginActivity extends AppCompatActivity {
 
     private void setupViews() {
         UiMotionHelper.attachPressScale(binding.btnLogin);
+        UiMotionHelper.attachPressScale(binding.btnGoogleSignIn);
         UiMotionHelper.attachPressScale(binding.btnExploreOnboarding);
 
         binding.btnLogin.setOnClickListener(v -> performLogin());
+        binding.btnGoogleSignIn.setOnClickListener(v -> launchGoogleSignIn());
 
         binding.etPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -97,6 +101,15 @@ public class LoginActivity extends AppCompatActivity {
                 viewModel.clearNavigationEvents();
                 if (!isFinishing() && !isDestroyed()) {
                     navigateToHome(user);
+                }
+            }
+        });
+
+        viewModel.getGoogleOnboardingEvent().observe(this, pendingUser -> {
+            if (pendingUser != null) {
+                viewModel.clearNavigationEvents();
+                if (!isFinishing() && !isDestroyed()) {
+                    navigateToGoogleOnboarding(pendingUser);
                 }
             }
         });
@@ -144,9 +157,46 @@ public class LoginActivity extends AppCompatActivity {
         viewModel.login(email, password);
     }
 
+    private void launchGoogleSignIn() {
+        viewModel.setExternalAuthLoading(true);
+        GoogleSignInHelper.launchGoogleSignIn(this, new GoogleSignInHelper.Listener() {
+            @Override
+            public void onIdTokenReceived(@NonNull String idToken) {
+                viewModel.loginWithGoogleIdToken(idToken);
+            }
+
+            @Override
+            public void onProviderAuthenticated() {
+                viewModel.onGoogleProviderSignInCompleted();
+            }
+
+            @Override
+            public void onCancelled() {
+                viewModel.onGoogleSignInCancelled();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                viewModel.onGoogleSignInFailed(message);
+            }
+        });
+    }
+
     private void navigateToHome(NguoiDung user) {
         Class<?> targetClass = AuthRepository.resolveDestinationClass(user != null ? user.getVaiTro() : null);
         Intent intent = new Intent(LoginActivity.this, targetClass);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        UiMotionHelper.applyForwardTransition(this);
+        finish();
+    }
+
+    private void navigateToGoogleOnboarding(AuthRepository.PendingGoogleUser pendingUser) {
+        Intent intent = new Intent(LoginActivity.this, RegisterRoleActivity.class);
+        intent.putExtra(RegisterRoleActivity.EXTRA_GOOGLE_ONBOARDING, true);
+        intent.putExtra(RegisterRoleActivity.EXTRA_GOOGLE_NAME, pendingUser.getDisplayName());
+        intent.putExtra(RegisterRoleActivity.EXTRA_GOOGLE_EMAIL, pendingUser.getEmail());
+        intent.putExtra(RegisterRoleActivity.EXTRA_GOOGLE_PHOTO_URL, pendingUser.getPhotoUrl());
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         UiMotionHelper.applyForwardTransition(this);
@@ -231,6 +281,7 @@ public class LoginActivity extends AppCompatActivity {
     private void setLoading(boolean isLoading) {
         binding.progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnLogin.setEnabled(!isLoading);
+        binding.btnGoogleSignIn.setEnabled(!isLoading);
         binding.tabRegister.setEnabled(!isLoading);
         binding.tvGoToRegister.setEnabled(!isLoading);
         binding.tvForgotPassword.setEnabled(!isLoading);

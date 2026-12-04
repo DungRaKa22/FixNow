@@ -12,7 +12,10 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
 
+import android.content.Intent;
+
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.matcher.ViewMatchers.Visibility;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -64,6 +67,25 @@ public class RegisterRoleActivityTest {
             onView(withId(R.id.rbRoleKhachHang)).perform(scrollTo()).check(matches(isChecked()));
             onView(withId(R.id.layoutLandlord)).check(matches(withEffectiveVisibility(Visibility.GONE)));
             onView(withId(R.id.layoutTechnicianSkills)).check(matches(withEffectiveVisibility(Visibility.GONE)));
+        }
+    }
+
+    @Test
+    public void googleOnboardingExtra_hidesEmailPasswordAndPrefillsFullName() {
+        Intent intent = new Intent(
+                ApplicationProvider.getApplicationContext(),
+                RegisterRoleActivity.class
+        );
+        intent.putExtra(RegisterRoleActivity.EXTRA_GOOGLE_ONBOARDING, true);
+        intent.putExtra(RegisterRoleActivity.EXTRA_GOOGLE_NAME, "Minh Google");
+
+        try (ActivityScenario<RegisterRoleActivity> scenario = ActivityScenario.launch(intent)) {
+            onView(withId(R.id.tilEmail)).check(matches(withEffectiveVisibility(Visibility.GONE)));
+            onView(withId(R.id.tilPassword)).check(matches(withEffectiveVisibility(Visibility.GONE)));
+            onView(withId(R.id.etFullName)).perform(scrollTo())
+                    .check(matches(withText("Minh Google")));
+            onView(withId(R.id.btnRegister)).perform(scrollTo())
+                    .check(matches(allOf(isDisplayed(), withText(R.string.btn_complete_google_profile))));
         }
     }
 

@@ -57,6 +57,8 @@ public class LoginActivityTest {
             onView(withId(R.id.etPassword)).perform(scrollTo()).check(matches(isDisplayed()));
             onView(withId(R.id.btnLogin)).perform(scrollTo())
                     .check(matches(allOf(isDisplayed(), withText(R.string.btn_login))));
+            onView(withId(R.id.btnGoogleSignIn)).perform(scrollTo())
+                    .check(matches(allOf(isDisplayed(), withText(R.string.btn_google_sign_in))));
         }
     }
 
