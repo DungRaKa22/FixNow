@@ -12,7 +12,28 @@
           "package_name": "com.fixnow.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "179989185714-k8sqq7aefcrrmj47ho4nmaeiddrt1jgo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fixnow.app",
+            "certificate_hash": "8f51080334fd8ba99f4bef27fc9506f09c0fd3aa"
+          }
+        },
+        {
+          "client_id": "179989185714-lvci8ce3vn688d4eeshpp7nblqb5edjj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fixnow.app",
+            "certificate_hash": "74f8f35ec36bb47427d8e24d0ab80683b799a1e8"
+          }
+        },
+        {
+          "client_id": "179989185714-5emarvbpnehds8obnmvco51o9nvta0cq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBEf-Hos2zBmOZSpzxyREyTjZfJA5F5ndo"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "179989185714-5emarvbpnehds8obnmvco51o9nvta0cq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
