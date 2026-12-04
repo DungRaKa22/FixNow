@@ -2,10 +2,10 @@
 
 **Cập nhật lần cuối**: `2026-12-04`  
 **Trạng thái Build & Test hiện tại**:
-* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`26 test suites`, `132 tests`, `0 failures`, `0 skipped`).
-* `./gradlew connectedDebugAndroidTest --console=plain`: **PASS 100%** trên `Pixel_4a(AVD) - 17` (`16/16 tests`, `0 failures`, `0 skipped`, Espresso `3.7.0`).
-* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,095,536 bytes).
-* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL & SIGNED** qua R8 minify, shrinkResources & APK Signature Scheme v2 (`app/build/outputs/apk/release/app-release.apk` — 9,163,845 bytes; `apksigner verify` PASS).
+* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`26 test suites`, `141 tests`, `0 failures`, `0 skipped`).
+* `./gradlew connectedDebugAndroidTest --console=plain`: **PASS 100%** trên `Pixel_4a(AVD) - 17` (`17/17 tests`, `0 failures`, `0 skipped`, Espresso `3.7.0`).
+* `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk`).
+* `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL & SIGNED** qua R8 minify, shrinkResources & APK Signature Scheme v2 (`app/build/outputs/apk/release/app-release.apk` — 9,291,366 bytes; `apksigner verify` PASS).
 
 ---
 
@@ -63,10 +63,10 @@
 
 ### Ưu tiên 1 — Hoàn tất xuất bản Firebase Console & Chạy Live trên thiết bị
 - [x] **Publish `firestore.rules` mới nhất lên Firebase Console (`fixnow-f5dd2`)**: Đã xuất bản `firestore.rules` (gồm `soDienThoaiTho` cho `bao_hanh_danh_gia` và collection phi-PII `tho_truc_tuyen`) lên Firebase Console.
-- [x] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Đã chạy trên `Pixel_4a(AVD) - 17` — vượt qua **16/16 bài kiểm thử giao diện Espresso** (`0 failed, 0 skipped`) và cài đặt sẵn `FixNow` để kiểm thử live end-to-end.
+- [x] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Đã chạy trên `Pixel_4a(AVD) - 17` — vượt qua **17/17 bài kiểm thử giao diện Espresso** (`0 failed, 0 skipped`) và cài đặt sẵn `FixNow` để kiểm thử live end-to-end.
 
 ### Ưu tiên 2 — Mở Rộng Tùy Chọn (Ngoài MVP/Phase 2)
 - [x] **Đăng nhập Google & Hoàn tất hồ sơ 3 vai trò (`GoogleSignInHelper`, `AuthRepository`, `LoginActivity`, `RegisterRoleActivity`)**: Đã tích hợp nút *"Tiếp tục với Google"* dùng Android `CredentialManager` (tự động dự phòng `FirebaseAuth.startActivityForSignInWithProvider(OAuthProvider("google.com"))` khi máy ảo/thiết bị chưa gắn tài khoản Gmail hệ thống), luồng kiểm tra hồ sơ `nguoi_dung/{uid}` và chế độ **Hoàn tất hồ sơ Google** 3 vai trò (`KHACH_HANG`, `CHU_TRO`, `THO`) trên `RegisterRoleActivity`, kèm dọn phiên `clearCredentialState` khi hủy/đăng xuất. *(Zalo/Facebook giữ ngoài phạm vi đợt này).*
 
 ### Ưu tiên 3 — Phát Hành APK Release Chính Thức (Signing)
-- [x] **Cấu hình `signingConfigs` cho bản Release**: Đã tạo `keystore/fixnow-release.jks` (gitignored, đọc thông tin khóa an toàn từ `local.properties`), cấu hình `signingConfigs` có điều kiện trong `app/build.gradle.kts`, xuất và kiểm chứng thành công `app/build/outputs/apk/release/app-release.apk` (~9.16 MB, APK Signature Scheme v2).
+- [x] **Cấu hình `signingConfigs` cho bản Release**: Đã tạo `keystore/fixnow-release.jks` (gitignored, đọc thông tin khóa an toàn từ `local.properties`), cấu hình `signingConfigs` có điều kiện trong `app/build.gradle.kts`, xuất và kiểm chứng thành công `app/build/outputs/apk/release/app-release.apk` (9,291,366 bytes, APK Signature Scheme v2).
