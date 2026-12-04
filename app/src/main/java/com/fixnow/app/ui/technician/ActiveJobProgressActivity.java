@@ -7,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -22,9 +21,11 @@ import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityActiveJobProgressBinding;
 import com.fixnow.app.service.TrackingForegroundService;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.ActiveJobProgressViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.LocationHelper;
+import com.fixnow.app.utils.UiMotionHelper;
 
 import java.io.File;
 import java.io.IOException;
@@ -63,7 +64,7 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
                 if (Boolean.TRUE.equals(isGranted)) {
                     launchCameraCapture();
                 } else {
-                    Toast.makeText(this, R.string.perm_camera_denied, Toast.LENGTH_LONG).show();
+                    FixNowToast.showWarning(this, R.string.perm_camera_denied);
                 }
             });
 
@@ -75,7 +76,7 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
 
         currentJob = (YeuCauSuaChua) getIntent().getSerializableExtra(EXTRA_JOB);
         if (currentJob == null) {
-            Toast.makeText(this, "Không tìm thấy thông tin đơn", Toast.LENGTH_SHORT).show();
+            FixNowToast.showError(this, R.string.tech_active_job_missing);
             finish();
             return;
         }
@@ -115,7 +116,14 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
     }
 
     private void initViews(boolean prefillPrice) {
-        binding.toolbarActiveJob.setNavigationOnClickListener(v -> finish());
+        binding.toolbarActiveJob.setNavigationOnClickListener(v -> {
+            finish();
+            UiMotionHelper.applyBackTransition(this);
+        });
+
+        UiMotionHelper.attachPressScale(binding.btnCallCustomer);
+        UiMotionHelper.attachPressScale(binding.btnStartRepair);
+        UiMotionHelper.attachPressScale(binding.btnCompleteRepair);
 
         binding.tvJobId.setText("Mã đơn: #" + currentJob.getMaYeuCau());
         binding.tvCustomerName.setText("Khách hàng: " + (currentJob.getTenKhachHang() != null ? currentJob.getTenKhachHang() : "Khách hàng"));
@@ -171,8 +179,13 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, message -> {
             if (message != null && !message.isEmpty()) {
-                int duration = message.length() > 40 ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT;
-                Toast.makeText(this, message, duration).show();
+                if (message.contains("thành công") || message.contains("Đã chuyển") || message.contains("Đã gửi")) {
+                    FixNowToast.showSuccess(this, message);
+                } else if (message.contains("vui lòng") || message.contains("chụp")) {
+                    FixNowToast.showWarning(this, message);
+                } else {
+                    FixNowToast.showError(this, message);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -185,6 +198,7 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
                 }
                 viewModel.clearCompletionSuccess();
                 finish();
+                UiMotionHelper.applyBackTransition(this);
             }
         });
     }
@@ -192,14 +206,14 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
     private void dialCustomer() {
         String phone = currentJob.getSoDienThoaiKhach();
         if (phone == null || phone.trim().isEmpty()) {
-            Toast.makeText(this, "Chưa có số điện thoại khách hàng", Toast.LENGTH_SHORT).show();
+            FixNowToast.showWarning(this, R.string.tech_active_no_phone);
             return;
         }
         Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.trim()));
         try {
             startActivity(dialIntent);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Thiết bị không hỗ trợ ứng dụng gọi điện", Toast.LENGTH_SHORT).show();
+            FixNowToast.showError(this, R.string.tech_active_no_dialer);
         }
     }
 
@@ -222,7 +236,7 @@ public class ActiveJobProgressActivity extends AppCompatActivity {
             );
             takePictureLauncher.launch(pendingCameraUri);
         } catch (IOException | IllegalArgumentException e) {
-            Toast.makeText(this, "Không thể mở Camera, bạn có thể chọn ảnh từ Thư viện", Toast.LENGTH_SHORT).show();
+            FixNowToast.showWarning(this, R.string.tech_active_camera_fallback);
         }
     }
 

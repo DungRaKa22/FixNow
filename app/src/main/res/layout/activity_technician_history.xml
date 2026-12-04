@@ -10,13 +10,17 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarTechHistory"
+        style="@style/Widget.FixNow.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/surface"
+        app:navigationContentDescription="@string/toolbar_back_desc"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/primary"
-        app:title="@string/tech_history_title"
-        app:titleTextColor="@color/primary" />
+        app:title="@string/tech_history_title" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/surface_container" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -62,8 +66,9 @@
                                 android:id="@+id/tvRevenueLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:alpha="0.85"
                                 android:text="@string/tech_history_total_revenue"
-                                android:textColor="#D6E6F2"
+                                android:textColor="@color/on_primary_container"
                                 android:textSize="13sp" />
 
                             <TextView
@@ -72,7 +77,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="0 ₫"
-                                android:textColor="@color/on_primary"
+                                android:textColor="@color/on_primary_container"
                                 android:textSize="28sp"
                                 android:textStyle="bold" />
 
@@ -81,8 +86,9 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
+                                android:alpha="0.85"
                                 android:text="Tháng này: 0 ₫"
-                                android:textColor="#D6E6F2"
+                                android:textColor="@color/on_primary_container"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
@@ -108,8 +114,9 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:alpha="0.82"
                                 android:text="@string/tech_history_completed_jobs"
-                                android:textColor="#D6E6F2"
+                                android:textColor="@color/on_primary_container"
                                 android:textSize="11.5sp" />
 
                             <TextView
@@ -118,7 +125,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:text="0 đơn"
-                                android:textColor="@color/on_primary"
+                                android:textColor="@color/on_primary_container"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -132,8 +139,9 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:alpha="0.82"
                                 android:text="@string/tech_history_avg_rating"
-                                android:textColor="#D6E6F2"
+                                android:textColor="@color/on_primary_container"
                                 android:textSize="11.5sp" />
 
                             <LinearLayout
@@ -156,7 +164,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="4dp"
                                     android:text="0.0"
-                                    android:textColor="@color/on_primary"
+                                    android:textColor="@color/on_primary_container"
                                     android:textSize="16sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
@@ -196,6 +204,14 @@
                 android:layout_height="36dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="24dp"
+                android:visibility="gone" />
+
+            <!-- Shimmer Skeleton Loading Placeholder -->
+            <include
+                android:id="@+id/layoutShimmerTechHistory"
+                layout="@layout/view_shimmer_tech_history"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:visibility="gone" />
 
             <!-- Empty State -->

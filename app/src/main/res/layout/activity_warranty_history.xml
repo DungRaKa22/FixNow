@@ -45,7 +45,7 @@
                 android:layout_height="18dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_shield_check"
-                app:tint="@color/tertiary_container" />
+                app:tint="@color/pill_success_fg" />
 
             <TextView
                 android:layout_width="0dp"
@@ -58,13 +58,20 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Progress Loading -->
+        <!-- Preserved ProgressBar ID (kept GONE; shimmer skeleton replaces raw spinner) -->
         <ProgressBar
             android:id="@+id/progressWarranty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginTop="40dp"
+            android:visibility="gone" />
+
+        <!-- Shimmer Skeleton Loader -->
+        <include
+            android:id="@+id/layoutShimmerWarranty"
+            layout="@layout/view_shimmer_warranty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:visibility="gone" />
 
         <!-- Empty State with FixBot Warranty Mascot -->

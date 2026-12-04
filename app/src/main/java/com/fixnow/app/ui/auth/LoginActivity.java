@@ -8,10 +8,10 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -19,7 +19,9 @@ import com.fixnow.app.R;
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.databinding.ActivityLoginBinding;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.LoginViewModel;
+import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -34,6 +36,7 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -50,6 +53,9 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setupViews() {
+        UiMotionHelper.attachPressScale(binding.btnLogin);
+        UiMotionHelper.attachPressScale(binding.btnExploreOnboarding);
+
         binding.btnLogin.setOnClickListener(v -> performLogin());
 
         binding.etPassword.setOnEditorActionListener((v, actionId, event) -> {
@@ -64,6 +70,9 @@ public class LoginActivity extends AppCompatActivity {
         binding.tabRegister.setOnClickListener(v -> openRegisterScreen());
         binding.tvGoToRegister.setOnClickListener(v -> openRegisterScreen());
         binding.tvForgotPassword.setOnClickListener(v -> showForgotPasswordDialog());
+        binding.btnExploreOnboarding.setOnClickListener(v ->
+                OnboardingDialogFragment.showSafe(getSupportFragmentManager())
+        );
     }
 
     private void observeViewModel() {
@@ -74,10 +83,11 @@ public class LoginActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, message -> {
             if (message != null && !message.isEmpty()) {
-                int duration = "Đăng nhập thành công!".equals(message)
-                        ? Toast.LENGTH_SHORT
-                        : Toast.LENGTH_LONG;
-                Toast.makeText(LoginActivity.this, message, duration).show();
+                if ("Đăng nhập thành công!".equals(message) || message.contains("Đã gửi email")) {
+                    FixNowToast.showSuccess(LoginActivity.this, message);
+                } else {
+                    FixNowToast.showError(LoginActivity.this, message);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -125,6 +135,7 @@ public class LoginActivity extends AppCompatActivity {
     private void openRegisterScreen() {
         Intent intent = new Intent(LoginActivity.this, RegisterRoleActivity.class);
         startActivity(intent);
+        UiMotionHelper.applyForwardTransition(this);
     }
 
     private void performLogin() {
@@ -138,6 +149,7 @@ public class LoginActivity extends AppCompatActivity {
         Intent intent = new Intent(LoginActivity.this, targetClass);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
+        UiMotionHelper.applyForwardTransition(this);
         finish();
     }
 
@@ -222,6 +234,7 @@ public class LoginActivity extends AppCompatActivity {
         binding.tabRegister.setEnabled(!isLoading);
         binding.tvGoToRegister.setEnabled(!isLoading);
         binding.tvForgotPassword.setEnabled(!isLoading);
+        binding.btnExploreOnboarding.setEnabled(!isLoading);
         binding.btnLogin.setText(isLoading ? "" : getString(R.string.btn_login));
     }
 }

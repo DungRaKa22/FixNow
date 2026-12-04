@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="32dp"
+    android:viewportWidth="132"
+    android:viewportHeight="32">
+
+    <!-- Compact FixNow shield mark on left -->
+    <group
+        android:scaleX="0.583"
+        android:scaleY="0.583"
+        android:translateX="1"
+        android:translateY="2">
+        <path
+            android:fillColor="#FF00378D"
+            android:pathData="M24,3 L41,9.5 C42.2,10 43,11.1 43,12.4 L43,24.2 C43,34.4 35.4,41.8 25.1,44.7 C24.4,44.9 23.6,44.9 22.9,44.7 C12.6,41.8 5,34.4 5,24.2 L5,12.4 C5,11.1 5.8,10 7,9.5 L24,3 Z" />
+        <path
+            android:fillColor="#FF0D5AD1"
+            android:pathData="M24,5.4 L40.5,11.7 L40.5,24.0 C40.5,32.9 33.8,39.5 24,42.3 L24,5.4 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M16.3,13.6 C14.5,14.6 13.3,16.5 13.3,18.7 C13.3,21.0 14.7,23.0 16.7,23.9 L16.7,33.5 C16.7,34.7 17.7,35.7 18.9,35.7 C20.1,35.7 21.1,34.7 21.1,33.5 L21.1,23.9 C23.1,23.0 24.5,21.0 24.5,18.7 C24.5,16.5 23.3,14.6 21.5,13.6 L21.5,18.3 L18.9,19.8 L16.3,18.3 Z" />
+        <path
+            android:fillColor="#FFFF8524"
+            android:pathData="M31.6,12.2 L23.4,24.4 L28.4,24.4 L26.0,36.2 L35.4,22.0 L30.2,22.0 Z" />
+    </group>
+
+    <!-- FIX (Primary brand color, DayNight aware) -->
+    <!-- F -->
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M34,8.5 L45,8.5 L45,11.5 L37.3,11.5 L37.3,14.8 L43.6,14.8 L43.6,17.7 L37.3,17.7 L37.3,23.5 L34,23.5 Z" />
+    <!-- I -->
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M47.8,8.5 L51.1,8.5 L51.1,23.5 L47.8,23.5 Z" />
+    <!-- X -->
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M53.8,8.5 L57.7,8.5 L61.1,13.7 L64.5,8.5 L68.3,8.5 L63.1,15.9 L68.7,23.5 L64.7,23.5 L61.0,18.0 L57.3,23.5 L53.4,23.5 L58.9,15.9 Z" />
+
+    <!-- NOW (Vibrant FixNow Orange accent) -->
+    <!-- N -->
+    <path
+        android:fillColor="@color/secondary_orange"
+        android:pathData="M71.5,8.5 L74.7,8.5 L81.4,18.0 L81.4,8.5 L84.6,8.5 L84.6,23.5 L81.5,23.5 L74.7,13.9 L74.7,23.5 L71.5,23.5 Z" />
+    <!-- O -->
+    <path
+        android:fillColor="@color/secondary_orange"
+        android:fillType="evenOdd"
+        android:pathData="M95.5,8.2 C100.1,8.2 103.5,11.4 103.5,16.0 C103.5,20.6 100.1,23.8 95.5,23.8 C90.9,23.8 87.5,20.6 87.5,16.0 C87.5,11.4 90.9,8.2 95.5,8.2 Z M95.5,11.2 C92.7,11.2 90.9,13.2 90.9,16.0 C90.9,18.8 92.7,20.8 95.5,20.8 C98.3,20.8 100.1,18.8 100.1,16.0 C100.1,13.2 98.3,11.2 95.5,11.2 Z" />
+    <!-- W -->
+    <path
+        android:fillColor="@color/secondary_orange"
+        android:pathData="M105.4,8.5 L108.9,8.5 L111.5,19.1 L114.6,8.5 L117.7,8.5 L120.8,19.1 L123.4,8.5 L126.9,8.5 L122.7,23.5 L119.3,23.5 L116.1,13.5 L113.0,23.5 L109.6,23.5 Z" />
+
+</vector>

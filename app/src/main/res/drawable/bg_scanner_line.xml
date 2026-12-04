@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Soft outer glow halo -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:centerColor="#66FF8524"
+                android:endColor="@color/scanner_laser_edge"
+                android:startColor="@color/scanner_laser_edge"
+                android:type="linear" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+
+    <!-- High-intensity orange/cyan core laser beam -->
+    <item
+        android:bottom="1dp"
+        android:top="1dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:centerColor="@color/scanner_laser_cyan"
+                android:endColor="@color/scanner_laser_core"
+                android:startColor="@color/scanner_laser_core"
+                android:type="linear" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+
+</layer-list>

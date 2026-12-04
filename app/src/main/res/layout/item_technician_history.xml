@@ -73,7 +73,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="+250.000 ₫"
-                android:textColor="#00897B"
+                android:textColor="@color/pill_success_fg"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -140,7 +140,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@color/surface_container_low"
+            android:background="@drawable/bg_card_rounded_soft"
             android:padding="10dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"

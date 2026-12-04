@@ -7,8 +7,9 @@
     android:background="@color/background"
     tools:context=".ui.technician.TechnicianMainActivity">
 
-    <!-- Top App Bar: Row 1 (Avatar, Verified Badge & Stats, History, Logout) + Row 2 (Online Switch Strip) -->
+    <!-- Top App Bar: Row 1 (Brand + Avatar + Stats + Bell + History + Logout) + Row 2 (Quick KPI & Online Strip) -->
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarTechnician"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface"
@@ -18,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="14dp"
             android:paddingVertical="10dp">
 
             <LinearLayout
@@ -27,13 +28,31 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <!-- Compact FixNow Brand Emblem Badge -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    app:cardBackgroundColor="@color/surface_container"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        app:srcCompat="@drawable/ic_fixnow_logo" />
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Circular Initials / Glide Avatar -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardTechAvatar"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     app:cardBackgroundColor="@color/surface_container"
-                    app:cardCornerRadius="22dp"
+                    app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/primary"
                     app:strokeWidth="1.5dp">
@@ -49,7 +68,7 @@
                             android:gravity="center"
                             android:text="TH"
                             android:textColor="@color/primary"
-                            android:textSize="15sp"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <ImageView
@@ -67,8 +86,8 @@
                     android:id="@+id/layoutTechInfo"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -80,13 +99,13 @@
                         android:maxLines="1"
                         android:text="Thợ Sửa Chữa"
                         android:textColor="@color/primary"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -96,12 +115,12 @@
                             android:background="@drawable/bg_pill_success"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp">
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1.5dp">
 
                             <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
+                                android:layout_width="11dp"
+                                android:layout_height="11dp"
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_shield_check"
                                 app:tint="@color/pill_success_fg" />
@@ -110,17 +129,17 @@
                                 android:id="@+id/tvVerifiedPartnerBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
+                                android:layout_marginStart="3dp"
                                 android:text="@string/badge_verified_partner"
                                 android:textColor="@color/pill_success_fg"
-                                android:textSize="10sp"
+                                android:textSize="9.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
                         <ImageView
-                            android:layout_width="13dp"
-                            android:layout_height="13dp"
-                            android:layout_marginStart="6dp"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:layout_marginStart="5dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_star_filled"
                             app:tint="@color/secondary_container" />
@@ -129,54 +148,140 @@
                             android:id="@+id/tvTechStats"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="3dp"
+                            android:layout_marginStart="2dp"
                             android:ellipsize="end"
                             android:maxLines="1"
                             android:text="5.0 • 0 đơn"
                             android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- Notification Bell with Unread Red Dot -->
+                <FrameLayout
+                    android:id="@+id/layoutNotificationBell"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp">
+
+                    <ImageButton
+                        android:id="@+id/btnNotifications"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/tech_notifications_desc"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_bell"
+                        app:tint="@color/primary" />
+
+                    <View
+                        android:id="@+id/viewUnreadDot"
+                        android:layout_width="9dp"
+                        android:layout_height="9dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_tech_unread_dot"
+                        android:visibility="gone" />
+                </FrameLayout>
 
                 <!-- History & Earnings Icon Button -->
                 <ImageButton
                     android:id="@+id/btnTechHistory"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/tech_history_title"
-                    android:padding="8dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_history"
                     app:tint="@color/primary" />
 
                 <!-- Logout Icon Button -->
                 <ImageButton
                     android:id="@+id/btnLogout"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/nav_logout"
-                    android:padding="8dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_logout"
                     app:tint="@color/primary" />
             </LinearLayout>
 
-            <!-- Secondary Compact Row: Online Radar Switch -->
+            <!-- Compact Quick KPI Strip + Online Radar Switch -->
             <LinearLayout
+                android:id="@+id/layoutQuickKpiStrip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Trạng thái nhận đơn 5km"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                <!-- KPI 1: Nearby Jobs Counter Pill -->
+                <LinearLayout
+                    android:id="@+id/layoutKpiNearby"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_card_rounded_soft"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp">
 
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_bolt"
+                        app:tint="@color/secondary_container" />
+
+                    <TextView
+                        android:id="@+id/tvKpiNearbyCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="0 đơn quanh 5km"
+                        android:textColor="@color/on_surface"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- KPI 2: Quick Link to Earnings & History -->
+                <LinearLayout
+                    android:id="@+id/layoutKpiHistory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_card_rounded_soft"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/tech_kpi_history_cta"
+                        android:textColor="@color/primary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginStart="2dp"
+                        android:contentDescription="@null"
+                        app:srcCompat="@drawable/ic_chevron_right"
+                        app:tint="@color/primary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <!-- Online Radar Switch Pill -->
                 <LinearLayout
                     android:id="@+id/layoutOnlinePill"
                     android:layout_width="wrap_content"
@@ -189,10 +294,10 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchOnline"
                         android:layout_width="wrap_content"
-                        android:layout_height="34dp"
+                        android:layout_height="32dp"
                         android:checked="true"
                         android:minHeight="0dp"
-                        android:text="Trực tuyến"
+                        android:text="@string/tech_radar_online"
                         android:textColor="@color/pill_success_fg"
                         android:textSize="11sp"
                         android:textStyle="bold"
@@ -202,8 +307,8 @@
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Main Content: MapView + Floating Radar Banner + Bottom Sheet Card -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- Full-Bleed Map Layer with Floating Radar Banner & My Location Button -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -211,27 +316,21 @@
         <org.osmdroid.views.MapView
             android:id="@+id/mapViewTechnician"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@id/cardRadarSummary"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_height="match_parent" />
 
         <!-- Floating Dark Radar Alert Banner over MapView -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardFloatingRadarBanner"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="top"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="@color/surface_dark_radar"
             app:cardCornerRadius="16dp"
             app:cardElevation="6dp"
-            app:strokeColor="#2A446E"
-            app:strokeWidth="1dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:strokeColor="@color/outline_variant"
+            app:strokeWidth="0.75dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -256,105 +355,85 @@
                     android:layout_weight="1"
                     android:text="Radar 5km: Đang quét yêu cầu quanh bạn..."
                     android:textColor="@color/white"
-                    android:textSize="13sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Bottom Sheet Card -->
+        <!-- Recenter My Location Floating Button -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardRadarSummary"
+            android:id="@+id/btnRecenterMap"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="64dp"
+            android:layout_marginEnd="16dp"
+            android:clickable="true"
+            android:contentDescription="@string/tech_recenter_map_desc"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/surface"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="6dp"
+            app:strokeColor="@color/outline_variant"
+            app:strokeWidth="1dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                app:srcCompat="@drawable/ic_my_location"
+                app:tint="@color/primary" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Real Draggable BottomSheet (Peek 300dp, Non-Hideable) -->
+    <LinearLayout
+        android:id="@+id/cardRadarSummary"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_tech_sheet_surface"
+        android:clickable="true"
+        android:elevation="12dp"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp"
+        app:behavior_expandedOffset="88dp"
+        app:behavior_fitToContents="false"
+        app:behavior_halfExpandedRatio="0.56"
+        app:behavior_hideable="false"
+        app:behavior_peekHeight="300dp"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+        <!-- Rounded Drag Handle -->
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_drag_handle" />
+
+        <!-- Active Assigned Job Banner -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardActiveJob"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/surface"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="8dp"
-            app:strokeColor="@color/outline_variant"
-            app:strokeWidth="0.5dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            android:layout_marginBottom="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/pill_success_bg"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/tertiary_container"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="14dp">
 
-                <!-- Subtle drag handle indicator -->
-                <View
-                    android:layout_width="36dp"
-                    android:layout_height="4dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginBottom="10dp"
-                    android:background="@color/outline_variant" />
-
-                <!-- Active Assigned Job Banner -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardActiveJob"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:visibility="gone"
-                    app:cardBackgroundColor="@color/pill_success_bg"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#A5D6A7"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_shield_check"
-                                app:tint="@color/pill_success_fg" />
-
-                            <TextView
-                                android:id="@+id/tvActiveJobTitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:text="BẠN CÓ ĐƠN HÀNG ĐÃ ĐƯỢC CHỐT!"
-                                android:textColor="@color/pill_success_fg"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvActiveJobDesc"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Khách hàng đang chờ bạn di chuyển tới"
-                            android:textColor="@color/tertiary"
-                            android:textSize="13sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnViewActiveJob"
-                            style="@style/Widget.FixNow.PrimaryButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="42dp"
-                            android:layout_marginTop="10dp"
-                            android:minHeight="42dp"
-                            android:text="MỞ TIẾN ĐỘ SỬA CHỮA"
-                            android:textSize="12sp"
-                            app:backgroundTint="@color/tertiary_container" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Radar Header Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -362,78 +441,138 @@
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_location_pin"
-                        app:tint="@color/secondary_container" />
+                        android:src="@drawable/ic_shield_check"
+                        app:tint="@color/pill_success_fg" />
 
                     <TextView
-                        android:id="@+id/tvRadarStatus"
-                        android:layout_width="0dp"
+                        android:id="@+id/tvActiveJobTitle"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:text="Radar bán kính 5km: Đang tìm đơn..."
-                        android:textColor="@color/primary"
-                        android:textSize="15sp"
+                        android:text="BẠN CÓ ĐƠN HÀNG ĐÃ ĐƯỢC CHỐT!"
+                        android:textColor="@color/pill_success_fg"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
-
-                    <ProgressBar
-                        android:id="@+id/progressRadar"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginStart="8dp" />
                 </LinearLayout>
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvNearbyJobs"
-                    android:layout_width="match_parent"
-                    android:layout_height="210dp"
-                    android:layout_marginTop="10dp"
-                    tools:listitem="@layout/item_nearby_job" />
-
-                <!-- Empty State with FixBot Radar Mascot -->
-                <LinearLayout
-                    android:id="@+id/layoutNoJobs"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvActiveJobDesc"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingVertical="16dp"
-                    android:visibility="gone">
+                    android:layout_marginTop="4dp"
+                    android:text="Khách hàng đang chờ bạn di chuyển tới"
+                    android:textColor="@color/on_surface"
+                    android:textSize="13sp" />
 
-                    <ImageView
-                        android:id="@+id/ivMascotRadar"
-                        android:layout_width="88dp"
-                        android:layout_height="82dp"
-                        android:contentDescription="@string/fixbot_name"
-                        android:src="@drawable/ic_mascot_fixbot_radar" />
-
-                    <TextView
-                        android:id="@+id/tvNoJobs"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:text="@string/fixbot_radar_tech_empty"
-                        android:textColor="@color/primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:text="Giữ trạng thái Trực tuyến để nhận thông báo đơn mới tức thì"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewActiveJob"
+                    style="@style/Widget.FixNow.PrimaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="10dp"
+                    android:minHeight="42dp"
+                    android:text="MỞ TIẾN ĐỘ SỬA CHỮA"
+                    android:textSize="12sp"
+                    app:backgroundTint="@color/tertiary_container" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- Radar Header Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_location_pin"
+                app:tint="@color/secondary_container" />
+
+            <TextView
+                android:id="@+id/tvRadarStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="Radar bán kính 5km: Đang tìm đơn..."
+                android:textColor="@color/primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/progressRadar"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvNearbyJobs"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp"
+            tools:listitem="@layout/item_nearby_job" />
+
+        <!-- Empty State with FixBot Radar Mascot & Pulsing Radar Ring -->
+        <LinearLayout
+            android:id="@+id/layoutNoJobs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="14dp"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="112dp"
+                android:layout_height="112dp">
+
+                <View
+                    android:id="@+id/viewRadarRing"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_radar_ring" />
+
+                <ImageView
+                    android:id="@+id/ivMascotRadar"
+                    android:layout_width="82dp"
+                    android:layout_height="76dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/fixbot_name"
+                    android:src="@drawable/ic_mascot_fixbot_radar" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvNoJobs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/fixbot_radar_tech_empty"
+                android:textColor="@color/primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center"
+                android:text="Giữ trạng thái Trực tuyến để nhận thông báo đơn mới tức thì"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

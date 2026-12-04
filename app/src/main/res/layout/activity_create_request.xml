@@ -18,7 +18,122 @@
         app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/toolbar_create_request_title" />
 
-    <androidx.core.widget.NestedScrollView
+    <!-- Compact 3-Step Visual Progress Bar -->
+    <LinearLayout
+        android:id="@+id/layoutCreateStepBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:elevation="1dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp">
+
+        <!-- Step 1 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCreateStep1Circle"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/bg_stepper_circle_active"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="@color/on_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCreateStep1Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="@string/create_step_1"
+                android:textColor="@color/primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/viewCreateStepLine1"
+            android:layout_width="0dp"
+            android:layout_height="2dp"
+            android:layout_marginHorizontal="6dp"
+            android:layout_weight="1"
+            android:background="@color/outline_variant" />
+
+        <!-- Step 2 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCreateStep2Circle"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/bg_stepper_circle_inactive"
+                android:gravity="center"
+                android:text="2"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCreateStep2Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="@string/create_step_2"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/viewCreateStepLine2"
+            android:layout_width="0dp"
+            android:layout_height="2dp"
+            android:layout_marginHorizontal="6dp"
+            android:layout_weight="1"
+            android:background="@color/outline_variant" />
+
+        <!-- Step 3 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCreateStep3Circle"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:background="@drawable/bg_stepper_circle_inactive"
+                android:gravity="center"
+                android:text="3"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCreateStep3Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="@string/create_step_3"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scrollCreateRequest"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -51,7 +166,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvHeaderSubtitle" />
 
-            <!-- Dashed Upload Frame with FixBot Scan -->
+            <!-- Dashed Upload Frame with FixBot Scan & AI Laser Scan Overlay -->
             <LinearLayout
                 android:id="@+id/layoutDashedUpload"
                 android:layout_width="match_parent"
@@ -68,18 +183,38 @@
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardPreviewWrapper"
                     android:layout_width="match_parent"
-                    android:layout_height="180dp"
+                    android:layout_height="190dp"
                     android:visibility="gone"
-                    app:cardCornerRadius="12dp"
+                    app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeWidth="0dp">
 
-                    <ImageView
-                        android:id="@+id/ivPreview"
+                    <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="Ảnh sự cố đã chọn"
-                        android:scaleType="centerCrop" />
+                        android:layout_height="match_parent">
+
+                        <ImageView
+                            android:id="@+id/ivPreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Ảnh sự cố đã chọn"
+                            android:scaleType="centerCrop" />
+
+                        <View
+                            android:id="@+id/viewLaserScanScrim"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="#3300378D"
+                            android:visibility="gone" />
+
+                        <View
+                            android:id="@+id/viewLaserScanLine"
+                            android:layout_width="match_parent"
+                            android:layout_height="8dp"
+                            android:layout_gravity="top"
+                            android:background="@drawable/bg_scanner_line"
+                            android:visibility="gone" />
+                    </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
@@ -257,11 +392,11 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@color/pill_success_bg"
+                        android:background="@drawable/bg_price_box_success"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="6dp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="8dp"
                         android:visibility="gone">
 
                         <ImageView
@@ -302,13 +437,38 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Quick Issue Chips Tailored to Selected Category -->
+            <TextView
+                android:id="@+id/tvQuickIssuesLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/create_quick_issues_label"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/cardVideoAttachment" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupQuickIssues"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="4dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvQuickIssuesLabel" />
+
             <!-- Issue Description Input -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilDescription"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="10dp"
                 android:hint="Mô tả sự cố (triệu chứng, hiện tượng...)"
                 app:boxCornerRadiusBottomEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
@@ -316,7 +476,7 @@
                 app:boxCornerRadiusTopStart="14dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/cardVideoAttachment">
+                app:layout_constraintTop_toBottomOf="@id/chipGroupQuickIssues">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etDescription"
@@ -486,14 +646,14 @@
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
-                    <!-- Price Reference Box -->
+                    <!-- Rounded Price Reference Box -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@color/pill_success_bg"
+                        android:background="@drawable/bg_price_box_success"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="14dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -507,7 +667,7 @@
                             android:id="@+id/tvAiPriceRange"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="3dp"
                             android:text="180.000 ₫ – 300.000 ₫"
                             android:textColor="@color/tertiary"
                             android:textSize="20sp"
@@ -532,16 +692,16 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Safety Advice Box (Uses ic_mascot_fixbot_alert, NO emoji) -->
+                    <!-- Rounded Safety Advice Box (Uses ic_mascot_fixbot_alert, NO emoji) -->
                     <LinearLayout
                         android:id="@+id/layoutSafetyAdvice"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@color/safety_banner_bg"
+                        android:background="@drawable/bg_safety_box_danger"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:padding="12dp">
 
                         <ImageView
                             android:layout_width="28dp"
@@ -553,7 +713,7 @@
                             android:id="@+id/tvAiSafetyAdvice"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="10dp"
                             android:layout_weight="1"
                             android:text="Ngắt cầu dao điện tổng trước khi thợ tới kiểm tra"
                             android:textColor="@color/error"
@@ -590,6 +750,6 @@
                 app:layout_constraintTop_toTopOf="@id/btnSubmitRequest" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-    </androidx.core.widget.NestedScrollView>
+    </ScrollView>
 
 </LinearLayout>

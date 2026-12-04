@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Pure white monochrome FixNow shield with lightning bolt cutout for Android notification bar -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2 L20.2,5.1 C20.7,5.3 21,5.8 21,6.4 L21,12.1 C21,17.0 17.3,20.6 12.5,22.0 C12.2,22.1 11.8,22.1 11.5,22.0 C6.7,20.6 3,17.0 3,12.1 L3,6.4 C3,5.8 3.3,5.3 3.8,5.1 L12,2 Z M13.4,6.4 L8.4,13.2 L11.7,13.2 L10.6,18.2 L16.0,11.2 L12.7,11.2 Z" />
+
+</vector>

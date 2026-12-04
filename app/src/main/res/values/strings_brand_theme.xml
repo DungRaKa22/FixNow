@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Identity & Theme Mode Strings -->
+    <string name="brand_logo_cd">Logo FixNow</string>
+    <string name="brand_tagline">Sửa chữa thông minh, minh bạch từng báo giá</string>
+    <string name="theme_mode_section_title">Giao diện hiển thị</string>
+    <string name="theme_mode_system">Theo hệ thống</string>
+    <string name="theme_mode_light">Sáng</string>
+    <string name="theme_mode_dark">Tối</string>
+    <string name="theme_mode_summary_system">Tự động chuyển Sáng/Tối theo cài đặt thiết bị</string>
+    <string name="theme_mode_summary_light">Nền sáng thanh lịch, tối ưu ban ngày</string>
+    <string name="theme_mode_summary_dark">Nền xanh navy dịu mắt, tiết kiệm pin ban đêm</string>
+    <string name="theme_toggle_cd">Chuyển đổi giao diện Sáng và Tối</string>
+</resources>

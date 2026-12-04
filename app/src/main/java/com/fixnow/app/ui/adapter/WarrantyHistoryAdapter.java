@@ -2,7 +2,6 @@ package com.fixnow.app.ui.adapter;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +18,7 @@ import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.data.repository.ReviewWarrantyRepository;
 import com.fixnow.app.databinding.ItemBaoHanhBinding;
 import com.fixnow.app.ui.technician.NearbyJobAdapter;
+import com.fixnow.app.utils.UiMotionHelper;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -111,6 +111,8 @@ public class WarrantyHistoryAdapter extends RecyclerView.Adapter<WarrantyHistory
         public WarrantyViewHolder(ItemBaoHanhBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            UiMotionHelper.attachPressScale(binding.btnCallWarrantyTech);
+            UiMotionHelper.attachPressScale(binding.btnRequestWarranty);
         }
 
         public void bind(BaoHanhDanhGia item) {
@@ -146,7 +148,10 @@ public class WarrantyHistoryAdapter extends RecyclerView.Adapter<WarrantyHistory
             long remainingDays = ReviewWarrantyRepository.calculateRemainingWarrantyDays(expiry, now);
             int remainingPercent = computeRemainingPercent(item, now, isValid);
 
-            int tealAccent = Color.parseColor("#00897B");
+            int tealAccent = ContextCompat.getColor(context, R.color.tertiary_container);
+            int successBg = ContextCompat.getColor(context, R.color.pill_success_bg);
+            int successFg = ContextCompat.getColor(context, R.color.pill_success_fg);
+
             if (isValid) {
                 if (remainingDays > 0) {
                     binding.tvWarrantyStatusBadge.setText(context.getString(R.string.warranty_status_active, remainingDays));
@@ -154,12 +159,13 @@ public class WarrantyHistoryAdapter extends RecyclerView.Adapter<WarrantyHistory
                     binding.tvWarrantyStatusBadge.setText("Còn hạn < 1 ngày");
                 }
                 binding.tvWarrantyStatusBadge.setBackgroundResource(R.drawable.bg_pill_success);
-                binding.tvWarrantyStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.pill_success_fg));
+                binding.tvWarrantyStatusBadge.setTextColor(successFg);
                 binding.cardWarrantyCertificate.setStrokeColor(tealAccent);
-                binding.layoutCertificateHeader.setBackgroundColor(Color.parseColor("#E0F2F1"));
+                binding.layoutCertificateHeader.setBackgroundColor(successBg);
                 binding.progressWarrantyRemaining.setIndicatorColor(tealAccent);
-                binding.tvWarrantyExpiryInfo.setTextColor(Color.parseColor("#00695C"));
-                binding.tvWarrantyPercent.setTextColor(tealAccent);
+                binding.tvWarrantyExpiryInfo.setTextColor(successFg);
+                binding.tvWarrantyPercent.setTextColor(successFg);
+                binding.tvWarrantyCode.setTextColor(ContextCompat.getColor(context, R.color.tertiary));
             } else {
                 binding.tvWarrantyStatusBadge.setText(R.string.warranty_status_expired);
                 binding.tvWarrantyStatusBadge.setBackgroundResource(R.drawable.bg_pill_danger);
@@ -169,6 +175,7 @@ public class WarrantyHistoryAdapter extends RecyclerView.Adapter<WarrantyHistory
                 binding.progressWarrantyRemaining.setIndicatorColor(ContextCompat.getColor(context, R.color.outline));
                 binding.tvWarrantyExpiryInfo.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
                 binding.tvWarrantyPercent.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+                binding.tvWarrantyCode.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
             }
 
             binding.progressWarrantyRemaining.setProgress(remainingPercent);
@@ -219,7 +226,7 @@ public class WarrantyHistoryAdapter extends RecyclerView.Adapter<WarrantyHistory
             if (isValid) {
                 binding.btnRequestWarranty.setText(R.string.cta_re_warranty);
                 binding.btnRequestWarranty.setBackgroundTintList(ColorStateList.valueOf(tealAccent));
-                binding.btnRequestWarranty.setTextColor(ContextCompat.getColor(context, R.color.on_primary));
+                binding.btnRequestWarranty.setTextColor(ContextCompat.getColor(context, R.color.on_tertiary_container));
             } else {
                 binding.btnRequestWarranty.setText(R.string.cta_rebook_repair);
                 binding.btnRequestWarranty.setBackgroundTintList(

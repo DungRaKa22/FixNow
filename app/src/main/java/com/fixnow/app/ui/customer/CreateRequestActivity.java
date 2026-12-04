@@ -7,17 +7,19 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.view.View;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
@@ -28,10 +30,13 @@ import com.fixnow.app.data.model.KetQuaChanDoanAi;
 import com.fixnow.app.data.remote.media.CloudinaryUploader;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityCreateRequestBinding;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.CreateRequestViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
+import com.fixnow.app.utils.UiMotionHelper;
+import com.google.android.material.chip.Chip;
 
 import java.io.File;
 import java.io.IOException;
@@ -67,6 +72,7 @@ public class CreateRequestActivity extends AppCompatActivity {
     private boolean hasExplicitExtraCoords = false;
 
     private ObjectAnimator scanPulseAnimator;
+    private ObjectAnimator laserScanAnimator;
 
     private final ActivityResultLauncher<String> galleryLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -90,7 +96,7 @@ public class CreateRequestActivity extends AppCompatActivity {
                 if (Boolean.TRUE.equals(isGranted)) {
                     launchCameraCapture();
                 } else {
-                    Toast.makeText(this, R.string.perm_camera_denied, Toast.LENGTH_LONG).show();
+                    FixNowToast.showWarning(this, R.string.perm_camera_denied);
                 }
             });
 
@@ -127,7 +133,7 @@ public class CreateRequestActivity extends AppCompatActivity {
                 if (Boolean.TRUE.equals(isGranted)) {
                     launchVideoCapture();
                 } else {
-                    Toast.makeText(this, R.string.perm_camera_denied, Toast.LENGTH_LONG).show();
+                    FixNowToast.showWarning(this, R.string.perm_camera_denied);
                 }
             });
 
@@ -141,7 +147,7 @@ public class CreateRequestActivity extends AppCompatActivity {
                         loadDeviceLocation();
                     } else if (result.containsKey(Manifest.permission.ACCESS_FINE_LOCATION)
                             || result.containsKey(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                        Toast.makeText(this, R.string.perm_location_denied, Toast.LENGTH_LONG).show();
+                        FixNowToast.showWarning(this, R.string.perm_location_denied);
                     }
                 }
             });
@@ -175,6 +181,8 @@ public class CreateRequestActivity extends AppCompatActivity {
         }
 
         readIntentExtras(savedInstanceState == null);
+        populateQuickIssueChips(preselectedCategory);
+        updateCreateStepIndicator(1);
         setupListeners();
         observeViewModel();
         viewModel.preloadUserProfile();
@@ -209,8 +217,7 @@ public class CreateRequestActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
-        FixBotFeedbackHelper.stopPulseAnimation(scanPulseAnimator, binding.ivMascotScanningBanner);
-        scanPulseAnimator = null;
+        stopAiAnimations();
     }
 
     private void readIntentExtras(boolean isFirstCreation) {
@@ -242,8 +249,100 @@ public class CreateRequestActivity extends AppCompatActivity {
         }
     }
 
+    private void populateQuickIssueChips(@Nullable String categoryCode) {
+        binding.chipGroupQuickIssues.removeAllViews();
+        String[] suggestions = getQuickIssueSuggestions(categoryCode);
+        for (String issueText : suggestions) {
+            Chip chip = new Chip(this);
+            chip.setText(issueText);
+            chip.setCheckable(false);
+            chip.setClickable(true);
+            chip.setEnsureMinTouchTargetSize(false);
+            chip.setTextSize(12f);
+            chip.setChipBackgroundColorResource(R.color.surface_container_low);
+            chip.setChipStrokeColorResource(R.color.outline_variant);
+            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
+            chip.setTextColor(ContextCompat.getColor(this, R.color.on_surface));
+            chip.setOnClickListener(v -> appendQuickIssueToDescription(issueText));
+            UiMotionHelper.attachPressScale(chip);
+            binding.chipGroupQuickIssues.addView(chip);
+        }
+    }
+
+    private String[] getQuickIssueSuggestions(@Nullable String categoryCode) {
+        if (Constants.CAT_DIEN.equals(categoryCode)) {
+            return new String[]{"Nhảy aptomat", "Mất điện ổ cắm", "Chập dây điện", "Hỏng đèn / công tắc"};
+        }
+        if (Constants.CAT_NUOC.equals(categoryCode)) {
+            return new String[]{"Rò rỉ ống nước", "Tắc bồn rửa", "Hỏng vòi nước", "Máy bơm không lên"};
+        }
+        if (Constants.CAT_DIEU_HOA.equals(categoryCode)) {
+            return new String[]{"Không mát", "Chảy nước", "Kêu to bất thường", "Báo lỗi không chạy"};
+        }
+        if (Constants.CAT_MAY_TINH.equals(categoryCode)) {
+            return new String[]{"Không lên nguồn", "Màn hình xanh", "Chậm / treo máy", "Lỗi Wi-Fi"};
+        }
+        if (Constants.CAT_GIA_DUNG.equals(categoryCode)) {
+            return new String[]{"Máy giặt không vắt", "Tủ lạnh không đông", "Bếp từ báo lỗi", "Bình nóng lạnh hỏng"};
+        }
+        return new String[]{"Nhảy aptomat", "Rò rỉ ống nước", "Điều hòa không mát", "Thiết bị kêu to"};
+    }
+
+    private void appendQuickIssueToDescription(String snippet) {
+        String current = binding.etDescription.getText() != null
+                ? binding.etDescription.getText().toString().trim()
+                : "";
+        String updated;
+        if (current.isEmpty()) {
+            updated = snippet;
+        } else if (current.toLowerCase(Locale.getDefault()).contains(snippet.toLowerCase(Locale.getDefault()))) {
+            return;
+        } else {
+            updated = current + ", " + snippet;
+        }
+        binding.etDescription.setText(updated);
+        binding.etDescription.setSelection(updated.length());
+        binding.tilDescription.setError(null);
+    }
+
+    private void updateCreateStepIndicator(int activeStep) {
+        styleCreateStep(binding.tvCreateStep1Circle, binding.tvCreateStep1Label, "1", activeStep > 1, activeStep == 1);
+        styleCreateStep(binding.tvCreateStep2Circle, binding.tvCreateStep2Label, "2", activeStep > 2, activeStep == 2);
+        styleCreateStep(binding.tvCreateStep3Circle, binding.tvCreateStep3Label, "3", activeStep > 3, activeStep == 3);
+
+        binding.viewCreateStepLine1.setBackgroundColor(ContextCompat.getColor(
+                this, activeStep >= 2 ? R.color.tertiary_container : R.color.outline_variant));
+        binding.viewCreateStepLine2.setBackgroundColor(ContextCompat.getColor(
+                this, activeStep >= 3 ? R.color.tertiary_container : R.color.outline_variant));
+    }
+
+    private void styleCreateStep(TextView circle, TextView label, String stepNum, boolean isDone, boolean isActive) {
+        if (isDone) {
+            circle.setBackgroundResource(R.drawable.bg_customer_step_done);
+            circle.setText("✓");
+            circle.setTextColor(ContextCompat.getColor(this, R.color.on_tertiary_container));
+            label.setTextColor(ContextCompat.getColor(this, R.color.pill_success_fg));
+            label.setTypeface(null, Typeface.BOLD);
+        } else if (isActive) {
+            circle.setBackgroundResource(R.drawable.bg_stepper_circle_active);
+            circle.setText(stepNum);
+            circle.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+            label.setTextColor(ContextCompat.getColor(this, R.color.primary));
+            label.setTypeface(null, Typeface.BOLD);
+        } else {
+            circle.setBackgroundResource(R.drawable.bg_stepper_circle_inactive);
+            circle.setText(stepNum);
+            circle.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            label.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            label.setTypeface(null, Typeface.NORMAL);
+        }
+    }
+
     private void setupListeners() {
-        binding.toolbarCreateRequest.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        binding.toolbarCreateRequest.setNavigationOnClickListener(v -> {
+            getOnBackPressedDispatcher().onBackPressed();
+            UiMotionHelper.applyBackTransition(this);
+        });
 
         binding.btnPickGallery.setOnClickListener(v -> galleryLauncher.launch("image/*"));
         binding.btnCapturePhoto.setOnClickListener(v -> handleCapturePhotoClicked());
@@ -254,6 +353,13 @@ public class CreateRequestActivity extends AppCompatActivity {
 
         binding.btnAiDiagnose.setOnClickListener(v -> performAiDiagnosis());
         binding.btnSubmitRequest.setOnClickListener(v -> performSubmitRequest());
+
+        UiMotionHelper.attachPressScale(binding.btnCapturePhoto);
+        UiMotionHelper.attachPressScale(binding.btnPickGallery);
+        UiMotionHelper.attachPressScale(binding.btnRecordVideo);
+        UiMotionHelper.attachPressScale(binding.btnPickVideo);
+        UiMotionHelper.attachPressScale(binding.btnAiDiagnose);
+        UiMotionHelper.attachPressScale(binding.btnSubmitRequest);
     }
 
     private void observeViewModel() {
@@ -263,6 +369,7 @@ public class CreateRequestActivity extends AppCompatActivity {
         viewModel.getAiResult().observe(this, result -> {
             if (result != null) {
                 displayAiResult(result);
+                updateCreateStepIndicator(3);
             }
         });
 
@@ -275,6 +382,7 @@ public class CreateRequestActivity extends AppCompatActivity {
                 Intent intent = new Intent(CreateRequestActivity.this, RequestTrackingActivity.class);
                 intent.putExtra(RequestTrackingActivity.EXTRA_REQUEST_ID, requestId);
                 startActivity(intent);
+                UiMotionHelper.applyForwardTransition(this);
                 finish();
             }
         });
@@ -287,7 +395,14 @@ public class CreateRequestActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, msg -> {
             if (msg != null && !msg.isEmpty()) {
-                Toast.makeText(CreateRequestActivity.this, msg, Toast.LENGTH_LONG).show();
+                String lower = msg.toLowerCase(Locale.getDefault());
+                if (lower.contains("lỗi") || lower.contains("không thể") || lower.contains("thất bại")) {
+                    FixNowToast.showError(CreateRequestActivity.this, msg);
+                } else if (lower.contains("vui lòng") || lower.contains("chưa")) {
+                    FixNowToast.showWarning(CreateRequestActivity.this, msg);
+                } else {
+                    FixNowToast.showInfo(CreateRequestActivity.this, msg);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -345,7 +460,7 @@ public class CreateRequestActivity extends AppCompatActivity {
             );
             takePictureLauncher.launch(pendingCameraImageUri);
         } catch (IOException | IllegalArgumentException e) {
-            Toast.makeText(this, "Không thể mở Camera, vui lòng chọn ảnh từ Thư viện", Toast.LENGTH_LONG).show();
+            FixNowToast.showError(this, R.string.create_camera_open_error);
         }
     }
 
@@ -384,14 +499,14 @@ public class CreateRequestActivity extends AppCompatActivity {
             intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             recordVideoLauncher.launch(intent);
         } catch (ActivityNotFoundException | IOException | IllegalArgumentException | SecurityException e) {
-            Toast.makeText(this, R.string.video_open_camera_error, Toast.LENGTH_LONG).show();
+            FixNowToast.showError(this, R.string.video_open_camera_error);
         }
     }
 
     private void handleVideoSelected(Uri uri) {
         long sizeBytes = resolveUriFileSize(uri);
         if (!CloudinaryUploader.isVideoSizeAllowed(sizeBytes)) {
-            Toast.makeText(this, R.string.video_too_large_error, Toast.LENGTH_LONG).show();
+            FixNowToast.showWarning(this, R.string.video_too_large_error);
             return;
         }
         this.selectedVideoUri = uri;
@@ -450,6 +565,7 @@ public class CreateRequestActivity extends AppCompatActivity {
         String description = binding.etDescription.getText() != null
                 ? binding.etDescription.getText().toString().trim()
                 : "";
+        updateCreateStepIndicator(2);
         viewModel.diagnoseIssue(this, selectedImageUri, description);
     }
 
@@ -513,13 +629,33 @@ public class CreateRequestActivity extends AppCompatActivity {
         binding.btnAiDiagnose.setText(isLoading ? "" : "Chẩn đoán bằng AI (Vision AI)");
 
         if (isLoading) {
+            updateCreateStepIndicator(2);
             binding.layoutAiScanningBanner.setVisibility(View.VISIBLE);
             FixBotFeedbackHelper.stopPulseAnimation(scanPulseAnimator, binding.ivMascotScanningBanner);
             scanPulseAnimator = FixBotFeedbackHelper.startPulseAnimation(binding.ivMascotScanningBanner);
+
+            if (binding.cardPreviewWrapper.getVisibility() == View.VISIBLE) {
+                binding.viewLaserScanScrim.setVisibility(View.VISIBLE);
+                UiMotionHelper.stopLaserScanAnimation(laserScanAnimator, binding.viewLaserScanLine);
+                laserScanAnimator = UiMotionHelper.startLaserScanAnimation(
+                        binding.viewLaserScanLine, binding.cardPreviewWrapper);
+            }
         } else {
-            FixBotFeedbackHelper.stopPulseAnimation(scanPulseAnimator, binding.ivMascotScanningBanner);
-            scanPulseAnimator = null;
+            stopAiAnimations();
             binding.layoutAiScanningBanner.setVisibility(View.GONE);
+            if (viewModel.getAiResult().getValue() != null) {
+                updateCreateStepIndicator(3);
+            }
+        }
+    }
+
+    private void stopAiAnimations() {
+        FixBotFeedbackHelper.stopPulseAnimation(scanPulseAnimator, binding.ivMascotScanningBanner);
+        scanPulseAnimator = null;
+        UiMotionHelper.stopLaserScanAnimation(laserScanAnimator, binding.viewLaserScanLine);
+        laserScanAnimator = null;
+        if (binding != null) {
+            binding.viewLaserScanScrim.setVisibility(View.GONE);
         }
     }
 
@@ -527,5 +663,8 @@ public class CreateRequestActivity extends AppCompatActivity {
         binding.progressBarSubmit.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnSubmitRequest.setEnabled(!isLoading);
         binding.btnSubmitRequest.setText(isLoading ? "" : getString(R.string.cta_find_technician_5km));
+        if (isLoading) {
+            updateCreateStepIndicator(3);
+        }
     }
 }

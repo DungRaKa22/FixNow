@@ -1,5 +1,6 @@
 package com.fixnow.app.ui.customer;
 
+import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -7,8 +8,8 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,6 +24,10 @@ import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityRequestTrackingBinding;
 import com.fixnow.app.ui.adapter.BaoGiaAdapter;
+import com.fixnow.app.ui.common.FixNowBanner;
+import com.fixnow.app.ui.common.FixNowConfirmBottomSheet;
+import com.fixnow.app.ui.common.FixNowNotificationHelper;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.RequestTrackingViewModel;
 import com.fixnow.app.utils.AlertFeedbackHelper;
 import com.fixnow.app.utils.AlertTransitionDetector;
@@ -30,7 +35,7 @@ import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.OsmMapHelper;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.fixnow.app.utils.UiMotionHelper;
 
 import org.osmdroid.util.GeoPoint;
 
@@ -51,6 +56,10 @@ public class RequestTrackingActivity extends AppCompatActivity
     private BaoGiaAdapter quoteAdapter;
 
     private ObjectAnimator radarPulseAnimator;
+    private AnimatorSet radarRingAnimator;
+    private ObjectAnimator activeStepPulseAnimator;
+    private View pulsingStepView;
+
     private boolean isReviewDialogShown = false;
     private boolean isMapInitialized = false;
     private final AlertTransitionDetector alertTransitionDetector = new AlertTransitionDetector();
@@ -69,7 +78,7 @@ public class RequestTrackingActivity extends AppCompatActivity
 
         requestId = getIntent().getStringExtra(EXTRA_REQUEST_ID);
         if (requestId == null || requestId.trim().isEmpty()) {
-            Toast.makeText(this, "Không tìm thấy mã yêu cầu", Toast.LENGTH_SHORT).show();
+            FixNowToast.showError(this, R.string.tracking_missing_id);
             finish();
             return;
         }
@@ -102,6 +111,7 @@ public class RequestTrackingActivity extends AppCompatActivity
             viewModel.stopListening();
         }
         stopRadarPulse();
+        stopActiveStepPulse();
     }
 
     @Override
@@ -133,7 +143,10 @@ public class RequestTrackingActivity extends AppCompatActivity
     }
 
     private void initViews() {
-        binding.toolbarTracking.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        binding.toolbarTracking.setNavigationOnClickListener(v -> {
+            getOnBackPressedDispatcher().onBackPressed();
+            UiMotionHelper.applyBackTransition(this);
+        });
         binding.tvRequestId.setText("#" + requestId);
 
         quoteAdapter = new BaoGiaAdapter(0, this::showConfirmAcceptQuoteDialog);
@@ -147,15 +160,21 @@ public class RequestTrackingActivity extends AppCompatActivity
                 openReviewDialog(currentRequest);
             }
         });
+
+        UiMotionHelper.attachPressScale(binding.btnCancelRequest);
+        UiMotionHelper.attachPressScale(binding.btnCallTech);
+        UiMotionHelper.attachPressScale(binding.btnOpenReviewDialog);
     }
 
     private void observeViewModel() {
         viewModel.getRequest().observe(this, request -> {
             if (request != null) {
                 currentRequest = request;
-                if (alertTransitionDetector.onRequestStatusUpdated(request.getTrangThai())
-                        && alertFeedbackHelper != null) {
-                    alertFeedbackHelper.playSuccessAlert();
+                if (alertTransitionDetector.onRequestStatusUpdated(request.getTrangThai())) {
+                    if (alertFeedbackHelper != null) {
+                        alertFeedbackHelper.playSuccessAlert();
+                    }
+                    notifyStatusChanged(request.getTrangThai());
                 }
                 updateRequestUI(request);
             }
@@ -178,9 +197,11 @@ public class RequestTrackingActivity extends AppCompatActivity
             String status = currentRequest != null && currentRequest.getTrangThai() != null
                     ? currentRequest.getTrangThai()
                     : Constants.STATUS_CHO_BAO_GIA;
-            if (hasNewQuote && Constants.STATUS_CHO_BAO_GIA.equals(status)
-                    && alertFeedbackHelper != null) {
-                alertFeedbackHelper.playQuoteAlert();
+            if (hasNewQuote && Constants.STATUS_CHO_BAO_GIA.equals(status)) {
+                if (alertFeedbackHelper != null) {
+                    alertFeedbackHelper.playQuoteAlert();
+                }
+                notifyNewQuoteArrived(quotations);
             }
         });
 
@@ -189,7 +210,14 @@ public class RequestTrackingActivity extends AppCompatActivity
 
         viewModel.getToastMessage().observe(this, msg -> {
             if (msg != null && !msg.isEmpty()) {
-                Toast.makeText(RequestTrackingActivity.this, msg, Toast.LENGTH_SHORT).show();
+                String lower = msg.toLowerCase(Locale.getDefault());
+                if (lower.contains("lỗi") || lower.contains("không thể") || lower.contains("thất bại")) {
+                    FixNowToast.showError(RequestTrackingActivity.this, msg);
+                } else if (lower.contains("hủy")) {
+                    FixNowToast.showWarning(RequestTrackingActivity.this, msg);
+                } else {
+                    FixNowToast.showSuccess(RequestTrackingActivity.this, msg);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -203,6 +231,81 @@ public class RequestTrackingActivity extends AppCompatActivity
         viewModel.getCancelSuccess().observe(this, success -> {
             if (Boolean.TRUE.equals(success)) {
                 viewModel.clearActionEvents();
+            }
+        });
+    }
+
+    private void notifyNewQuoteArrived(List<BaoGia> quotations) {
+        String title = getString(R.string.tracking_quote_banner_title);
+        String message = getString(R.string.tracking_quote_banner_msg);
+        if (quotations != null && !quotations.isEmpty()) {
+            BaoGia latest = quotations.get(0);
+            if (latest != null && latest.getGiaDeXuat() > 0) {
+                String techName = (latest.getTenTho() != null && !latest.getTenTho().trim().isEmpty())
+                        ? latest.getTenTho().trim()
+                        : "Thợ gần bạn";
+                message = getString(
+                        R.string.tracking_quote_banner_msg_detail,
+                        techName,
+                        RepairRepository.formatVnd(latest.getGiaDeXuat())
+                );
+            }
+        }
+        FixNowBanner.show(
+                this,
+                FixNowBanner.Type.QUOTE,
+                title,
+                message,
+                getString(R.string.tracking_quote_banner_action),
+                this::scrollToQuotes
+        );
+        FixNowNotificationHelper.postQuoteAlert(this, requestId, title, message);
+    }
+
+    private void notifyStatusChanged(String status) {
+        if (status == null || Constants.STATUS_CHO_BAO_GIA.equals(status)) {
+            return;
+        }
+        String title = getString(R.string.tracking_status_banner_title);
+        String message;
+        FixNowBanner.Type bannerType;
+
+        switch (status) {
+            case Constants.STATUS_DA_CHOT:
+                message = getString(R.string.tracking_status_accepted_msg);
+                bannerType = FixNowBanner.Type.SUCCESS;
+                break;
+            case Constants.STATUS_DANG_SUA:
+                message = getString(R.string.tracking_status_repairing_msg);
+                bannerType = FixNowBanner.Type.INFO;
+                break;
+            case Constants.STATUS_CHO_NGHIEM_THU:
+                message = getString(R.string.tracking_status_ready_review_msg);
+                bannerType = FixNowBanner.Type.SUCCESS;
+                break;
+            case Constants.STATUS_HOAN_THANH:
+                message = getString(R.string.tracking_status_completed_msg);
+                bannerType = FixNowBanner.Type.SUCCESS;
+                break;
+            case Constants.STATUS_DA_HUY:
+                message = getString(R.string.tracking_status_cancelled_msg);
+                bannerType = FixNowBanner.Type.WARNING;
+                break;
+            default:
+                return;
+        }
+
+        FixNowBanner.show(this, bannerType, title, message);
+        FixNowNotificationHelper.postStatusAlert(this, requestId, title, message);
+    }
+
+    private void scrollToQuotes() {
+        if (binding == null) {
+            return;
+        }
+        binding.scrollTracking.post(() -> {
+            if (binding != null) {
+                binding.scrollTracking.smoothScrollTo(0, binding.tvQuotesHeader.getTop());
             }
         });
     }
@@ -235,11 +338,25 @@ public class RequestTrackingActivity extends AppCompatActivity
             FixBotFeedbackHelper.stopPulseAnimation(radarPulseAnimator, binding.ivMascotRadar);
             radarPulseAnimator = FixBotFeedbackHelper.startPulseAnimation(binding.ivMascotRadar);
         }
+        if (radarRingAnimator == null || !radarRingAnimator.isRunning()) {
+            UiMotionHelper.stopRadarRipple(radarRingAnimator, binding.viewRadarRing);
+            radarRingAnimator = UiMotionHelper.startRadarRipple(binding.viewRadarRing);
+        }
     }
 
     private void stopRadarPulse() {
-        FixBotFeedbackHelper.stopPulseAnimation(radarPulseAnimator, binding.ivMascotRadar);
+        if (binding != null) {
+            FixBotFeedbackHelper.stopPulseAnimation(radarPulseAnimator, binding.ivMascotRadar);
+            UiMotionHelper.stopRadarRipple(radarRingAnimator, binding.viewRadarRing);
+        }
         radarPulseAnimator = null;
+        radarRingAnimator = null;
+    }
+
+    private void stopActiveStepPulse() {
+        FixBotFeedbackHelper.stopPulseAnimation(activeStepPulseAnimator, pulsingStepView);
+        activeStepPulseAnimator = null;
+        pulsingStepView = null;
     }
 
     private void updateRequestUI(YeuCauSuaChua request) {
@@ -256,7 +373,7 @@ public class RequestTrackingActivity extends AppCompatActivity
         switch (status) {
             case Constants.STATUS_CHO_BAO_GIA:
                 binding.tvCurrentStageName.setText("Giai đoạn 1: Đang chờ báo giá từ các thợ lân cận");
-                updateStepperState(1, 25, R.color.primary);
+                updateStepperState(1, false, 25, R.color.primary);
                 binding.cardAcceptedTech.setVisibility(View.GONE);
                 binding.layoutLiveTrackingMap.setVisibility(View.GONE);
                 binding.btnCallTech.setVisibility(View.GONE);
@@ -277,7 +394,7 @@ public class RequestTrackingActivity extends AppCompatActivity
 
             case Constants.STATUS_DA_CHOT:
                 binding.tvCurrentStageName.setText("Giai đoạn 2: Đã chốt thợ, thợ đang di chuyển tới");
-                updateStepperState(2, 50, R.color.primary);
+                updateStepperState(2, false, 50, R.color.primary);
                 displayAcceptedTechInfo(request, true);
                 binding.btnOpenReviewDialog.setVisibility(View.GONE);
                 hideQuotesAuctionSection();
@@ -286,7 +403,7 @@ public class RequestTrackingActivity extends AppCompatActivity
 
             case Constants.STATUS_DANG_SUA:
                 binding.tvCurrentStageName.setText("Giai đoạn 3: Thợ đang tiến hành sửa chữa");
-                updateStepperState(3, 75, R.color.primary);
+                updateStepperState(3, false, 75, R.color.primary);
                 displayAcceptedTechInfo(request, true);
                 binding.btnOpenReviewDialog.setVisibility(View.GONE);
                 hideQuotesAuctionSection();
@@ -295,7 +412,7 @@ public class RequestTrackingActivity extends AppCompatActivity
 
             case Constants.STATUS_CHO_NGHIEM_THU:
                 binding.tvCurrentStageName.setText("Giai đoạn 4: Thợ đã hoàn tất - Chờ bạn nghiệm thu");
-                updateStepperState(4, 90, R.color.tertiary_container);
+                updateStepperState(4, false, 90, R.color.tertiary_container);
                 displayAcceptedTechInfo(request, false);
                 binding.btnOpenReviewDialog.setVisibility(View.VISIBLE);
                 hideQuotesAuctionSection();
@@ -305,7 +422,7 @@ public class RequestTrackingActivity extends AppCompatActivity
 
             case Constants.STATUS_HOAN_THANH:
                 binding.tvCurrentStageName.setText("Giai đoạn 4: Đã hoàn tất sửa chữa & Kích hoạt bảo hành");
-                updateStepperState(4, 100, R.color.tertiary_container);
+                updateStepperState(4, true, 100, R.color.tertiary_container);
                 displayAcceptedTechInfo(request, false);
                 binding.btnOpenReviewDialog.setVisibility(View.GONE);
                 hideQuotesAuctionSection();
@@ -314,7 +431,7 @@ public class RequestTrackingActivity extends AppCompatActivity
 
             case Constants.STATUS_DA_HUY:
                 binding.tvCurrentStageName.setText("Yêu cầu sửa chữa này đã được hủy");
-                updateStepperState(0, 0, R.color.error);
+                updateStepperState(0, false, 0, R.color.error);
                 binding.cardAcceptedTech.setVisibility(View.GONE);
                 binding.layoutLiveTrackingMap.setVisibility(View.GONE);
                 binding.btnCallTech.setVisibility(View.GONE);
@@ -363,23 +480,46 @@ public class RequestTrackingActivity extends AppCompatActivity
         }
     }
 
-    private void updateStepperState(int activeSteps, int progress, int indicatorColorRes) {
+    private void updateStepperState(int currentStep, boolean allDone, int progress, int indicatorColorRes) {
+        stopActiveStepPulse();
         binding.progressStepper.setProgress(progress);
         binding.progressStepper.setIndicatorColor(ContextCompat.getColor(this, indicatorColorRes));
 
-        styleStepNode(binding.tvStepCircle1, binding.tvStep1, activeSteps >= 1);
-        styleStepNode(binding.tvStepCircle2, binding.tvStep2, activeSteps >= 2);
-        styleStepNode(binding.tvStepCircle3, binding.tvStep3, activeSteps >= 3);
-        styleStepNode(binding.tvStepCircle4, binding.tvStep4, activeSteps >= 4);
+        styleStepNode(binding.tvStepCircle1, binding.ivStepCheck1, binding.tvStep1, 1, currentStep, allDone);
+        styleStepNode(binding.tvStepCircle2, binding.ivStepCheck2, binding.tvStep2, 2, currentStep, allDone);
+        styleStepNode(binding.tvStepCircle3, binding.ivStepCheck3, binding.tvStep3, 3, currentStep, allDone);
+        styleStepNode(binding.tvStepCircle4, binding.ivStepCheck4, binding.tvStep4, 4, currentStep, allDone);
     }
 
-    private void styleStepNode(TextView circle, TextView label, boolean isActive) {
-        if (isActive) {
+    private void styleStepNode(
+            TextView circle,
+            ImageView checkIcon,
+            TextView label,
+            int stepIndex,
+            int currentStep,
+            boolean allDone
+    ) {
+        boolean isCompleted = currentStep > 0 && (allDone || stepIndex < currentStep);
+        boolean isActive = currentStep > 0 && !allDone && stepIndex == currentStep;
+
+        if (isCompleted) {
+            circle.setVisibility(View.GONE);
+            checkIcon.setVisibility(View.VISIBLE);
+            label.setTextColor(ContextCompat.getColor(this, R.color.pill_success_fg));
+            label.setTypeface(null, Typeface.BOLD);
+        } else if (isActive) {
+            checkIcon.setVisibility(View.GONE);
+            circle.setVisibility(View.VISIBLE);
             circle.setBackgroundResource(R.drawable.bg_stepper_circle_active);
             circle.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
             label.setTextColor(ContextCompat.getColor(this, R.color.primary));
             label.setTypeface(null, Typeface.BOLD);
+
+            pulsingStepView = circle;
+            activeStepPulseAnimator = FixBotFeedbackHelper.startPulseAnimation(circle);
         } else {
+            checkIcon.setVisibility(View.GONE);
+            circle.setVisibility(View.VISIBLE);
             circle.setBackgroundResource(R.drawable.bg_stepper_circle_inactive);
             circle.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
             label.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
@@ -442,16 +582,19 @@ public class RequestTrackingActivity extends AppCompatActivity
             );
 
             double distKm = LocationHelper.distanceInMeters(custLat, custLng, techLat, techLng) / 1000.0;
+            int etaMinutes = Math.max(2, (int) Math.round(distKm * 3.5));
             binding.tvLiveTrackingStatus.setText(String.format(
                     Locale.getDefault(),
                     "Thợ đang di chuyển • Cách bạn %.1f km",
                     distKm
             ));
+            binding.tvMapEtaBadge.setText(getString(R.string.tracking_eta_live, distKm, etaMinutes));
 
             GeoPoint midpoint = new GeoPoint((custLat + techLat) / 2.0, (custLng + techLng) / 2.0);
             binding.mapViewTracking.getController().animateTo(midpoint);
         } else {
             binding.tvLiveTrackingStatus.setText("Đang chờ cập nhật vị trí trực tiếp từ thợ...");
+            binding.tvMapEtaBadge.setText(R.string.tracking_eta_waiting);
             binding.mapViewTracking.getController().animateTo(new GeoPoint(custLat, custLng));
         }
     }
@@ -459,14 +602,14 @@ public class RequestTrackingActivity extends AppCompatActivity
     private void callTechnician() {
         String phone = currentRequest != null ? currentRequest.getSoDienThoaiTho() : null;
         if (phone == null || phone.trim().isEmpty()) {
-            Toast.makeText(this, "Chưa có số điện thoại của thợ", Toast.LENGTH_SHORT).show();
+            FixNowToast.showWarning(this, R.string.tracking_no_tech_phone);
             return;
         }
         Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.trim()));
         try {
             startActivity(dialIntent);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Thiết bị không hỗ trợ mở trình quay số", Toast.LENGTH_SHORT).show();
+            FixNowToast.showError(this, R.string.tracking_dialer_unsupported);
         }
     }
 
@@ -490,27 +633,36 @@ public class RequestTrackingActivity extends AppCompatActivity
     @Override
     public void onCompleted(BaoHanhDanhGia baoHanh) {
         if (!isFinishing() && !isDestroyed()) {
-            Toast.makeText(RequestTrackingActivity.this, "Cảm ơn bạn đã đánh giá dịch vụ!", Toast.LENGTH_SHORT).show();
+            FixNowToast.showSuccess(RequestTrackingActivity.this, R.string.tracking_review_thanks);
         }
     }
 
     private void showConfirmAcceptQuoteDialog(BaoGia quote) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Xác nhận chọn thợ")
-                .setMessage("Bạn có chắc chắn muốn chọn thợ " + quote.getTenTho() +
-                        " với mức giá thỏa thuận " + RepairRepository.formatVnd(quote.getGiaDeXuat()) + " không?")
-                .setPositiveButton("Đồng ý", (dialog, which) -> viewModel.acceptQuotation(requestId, quote))
-                .setNegativeButton("Xem lại", null)
-                .show();
+        String techName = (quote.getTenTho() != null && !quote.getTenTho().trim().isEmpty())
+                ? quote.getTenTho().trim()
+                : "Thợ sửa chữa";
+        String priceText = RepairRepository.formatVnd(quote.getGiaDeXuat());
+        FixNowConfirmBottomSheet.show(
+                this,
+                getString(R.string.tracking_confirm_accept_title),
+                getString(R.string.tracking_confirm_accept_msg, techName, priceText),
+                getString(R.string.tracking_confirm_accept_ok),
+                getString(R.string.tracking_confirm_accept_cancel),
+                false,
+                () -> viewModel.acceptQuotation(requestId, quote)
+        );
     }
 
     private void showCancelConfirmDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Hủy yêu cầu sửa chữa")
-                .setMessage("Bạn có chắc chắn muốn hủy yêu cầu sửa chữa này không? Các thợ sẽ không thể gửi báo giá nữa.")
-                .setPositiveButton("Hủy yêu cầu", (dialog, which) -> viewModel.cancelRequest(requestId))
-                .setNegativeButton("Giữ lại", null)
-                .show();
+        FixNowConfirmBottomSheet.show(
+                this,
+                getString(R.string.tracking_confirm_cancel_title),
+                getString(R.string.tracking_confirm_cancel_msg),
+                getString(R.string.tracking_confirm_cancel_ok),
+                getString(R.string.tracking_confirm_cancel_keep),
+                true,
+                () -> viewModel.cancelRequest(requestId)
+        );
     }
 
     private List<String> extractQuoteIds(List<BaoGia> quotations) {

@@ -1,6 +1,8 @@
 package com.fixnow.app.ui.profile;
 
-import android.net.Uri;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -9,7 +11,6 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -23,9 +24,17 @@ import com.bumptech.glide.Glide;
 import com.fixnow.app.R;
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.NhaTro;
+import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.databinding.ActivityProfileBinding;
+import com.fixnow.app.ui.auth.LoginActivity;
+import com.fixnow.app.ui.auth.OnboardingDialogFragment;
+import com.fixnow.app.ui.common.FixNowConfirmBottomSheet;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.ProfileViewModel;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.ThemePreferenceHelper;
+import com.fixnow.app.utils.UiMotionHelper;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -64,10 +73,82 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void setupViews() {
-        binding.toolbarProfile.setNavigationOnClickListener(v -> finish());
+        binding.toolbarProfile.setNavigationOnClickListener(v -> {
+            finish();
+            UiMotionHelper.applyBackTransition(this);
+        });
+
+        UiMotionHelper.attachPressScale(binding.btnSaveProfile);
+        UiMotionHelper.attachPressScale(binding.cardOnboardingGuide);
+        UiMotionHelper.attachPressScale(binding.cardProfileLogout);
+
         binding.btnChangeAvatar.setOnClickListener(v -> avatarPickerLauncher.launch("image/*"));
         binding.btnProfileAddProperty.setOnClickListener(v -> showPropertyEditorDialog(-1, null));
         binding.btnSaveProfile.setOnClickListener(v -> submitProfileSave());
+
+        setupAppearanceSelector();
+
+        binding.cardOnboardingGuide.setOnClickListener(v ->
+                OnboardingDialogFragment.showSafe(getSupportFragmentManager())
+        );
+
+        binding.cardProfileLogout.setOnClickListener(v -> showLogoutConfirmSheet());
+    }
+
+    private void setupAppearanceSelector() {
+        int currentMode = ThemePreferenceHelper.getSavedMode(this);
+        renderThemeModeSelection(currentMode);
+
+        binding.btnThemeLight.setOnClickListener(v -> applyThemeMode(ThemePreferenceHelper.MODE_LIGHT));
+        binding.btnThemeDark.setOnClickListener(v -> applyThemeMode(ThemePreferenceHelper.MODE_DARK));
+        binding.btnThemeSystem.setOnClickListener(v -> applyThemeMode(ThemePreferenceHelper.MODE_SYSTEM));
+    }
+
+    private void applyThemeMode(int mode) {
+        int previousMode = ThemePreferenceHelper.getSavedMode(this);
+        renderThemeModeSelection(mode);
+        if (previousMode != mode) {
+            ThemePreferenceHelper.saveAndApplyMode(this, mode);
+        }
+    }
+
+    private void renderThemeModeSelection(int selectedMode) {
+        styleThemePill(binding.btnThemeLight, selectedMode == ThemePreferenceHelper.MODE_LIGHT);
+        styleThemePill(binding.btnThemeDark, selectedMode == ThemePreferenceHelper.MODE_DARK);
+        styleThemePill(binding.btnThemeSystem, selectedMode == ThemePreferenceHelper.MODE_SYSTEM);
+    }
+
+    private void styleThemePill(MaterialButton button, boolean selected) {
+        int bgColor = selected
+                ? ContextCompat.getColor(this, R.color.primary)
+                : Color.TRANSPARENT;
+        int textColor = ContextCompat.getColor(
+                this,
+                selected ? R.color.on_primary : R.color.on_surface_variant
+        );
+        button.setBackgroundTintList(ColorStateList.valueOf(bgColor));
+        button.setTextColor(textColor);
+    }
+
+    private void showLogoutConfirmSheet() {
+        FixNowConfirmBottomSheet.show(
+                this,
+                getString(R.string.logout_confirm_title),
+                getString(R.string.logout_confirm_message),
+                getString(R.string.action_logout),
+                getString(R.string.action_cancel),
+                true,
+                this::performLogout
+        );
+    }
+
+    private void performLogout() {
+        AuthRepository.getInstance().signOut();
+        Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        UiMotionHelper.applyBackTransition(this);
+        finish();
     }
 
     private void observeViewModel() {
@@ -99,7 +180,13 @@ public class ProfileActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, msg -> {
             if (msg != null && !msg.isEmpty()) {
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                if (msg.contains("thành công") || msg.contains("Đã tải ảnh")) {
+                    FixNowToast.showSuccess(this, msg);
+                } else if (msg.contains("cần") || msg.contains("không được để trống") || msg.contains("Đang tải")) {
+                    FixNowToast.showWarning(this, msg);
+                } else {
+                    FixNowToast.showError(this, msg);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -109,6 +196,7 @@ public class ProfileActivity extends AppCompatActivity {
                 viewModel.clearSaveSuccess();
                 setResult(RESULT_OK);
                 finish();
+                UiMotionHelper.applyBackTransition(this);
             }
         });
     }
@@ -184,7 +272,7 @@ public class ProfileActivity extends AppCompatActivity {
             return;
         }
         float density = getResources().getDisplayMetrics().density;
-        int pad = Math.round(10 * density);
+        int pad = Math.round(12 * density);
         int gap = Math.round(8 * density);
         int iconSize = Math.round(36 * density);
 
@@ -198,7 +286,7 @@ public class ProfileActivity extends AppCompatActivity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackgroundColor(ContextCompat.getColor(this, R.color.surface_container_low));
+            row.setBackgroundResource(R.drawable.bg_card_rounded_soft);
             row.setPadding(pad, pad, pad, pad);
             LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,

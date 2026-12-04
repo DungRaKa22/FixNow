@@ -7,7 +7,6 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.ColorRes;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,8 +19,10 @@ import com.fixnow.app.R;
 import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.databinding.ActivityRegisterRoleBinding;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.RegisterRoleViewModel;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.textfield.TextInputLayout;
@@ -47,14 +48,25 @@ public class RegisterRoleActivity extends AppCompatActivity {
     }
 
     private void setupViews() {
-        binding.toolbarRegister.setNavigationOnClickListener(v -> finish());
+        binding.toolbarRegister.setNavigationOnClickListener(v -> {
+            finish();
+            UiMotionHelper.applyBackTransition(this);
+        });
+
+        UiMotionHelper.attachPressScale(binding.cardRoleKhachHang);
+        UiMotionHelper.attachPressScale(binding.cardRoleChuTro);
+        UiMotionHelper.attachPressScale(binding.cardRoleTho);
+        UiMotionHelper.attachPressScale(binding.btnRegister);
 
         binding.cardRoleKhachHang.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_KHACH_HANG));
         binding.cardRoleChuTro.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_CHU_TRO));
         binding.cardRoleTho.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_THO));
 
         binding.btnRegister.setOnClickListener(v -> performRegister());
-        binding.tvGoToLogin.setOnClickListener(v -> finish());
+        binding.tvGoToLogin.setOnClickListener(v -> {
+            finish();
+            UiMotionHelper.applyBackTransition(this);
+        });
     }
 
     private void observeViewModel() {
@@ -76,11 +88,13 @@ public class RegisterRoleActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, message -> {
             if (message != null && !message.isEmpty()) {
-                int duration = ("Đăng ký thành công!".equals(message)
-                        || "Thợ sửa chữa phải chọn ít nhất 1 chuyên môn kỹ năng".equals(message))
-                        ? Toast.LENGTH_SHORT
-                        : Toast.LENGTH_LONG;
-                Toast.makeText(RegisterRoleActivity.this, message, duration).show();
+                if ("Đăng ký thành công!".equals(message)) {
+                    FixNowToast.showSuccess(RegisterRoleActivity.this, message);
+                } else if ("Thợ sửa chữa phải chọn ít nhất 1 chuyên môn kỹ năng".equals(message)) {
+                    FixNowToast.showWarning(RegisterRoleActivity.this, message);
+                } else {
+                    FixNowToast.showError(RegisterRoleActivity.this, message);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -208,6 +222,7 @@ public class RegisterRoleActivity extends AppCompatActivity {
         Intent intent = new Intent(RegisterRoleActivity.this, targetClass);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
+        UiMotionHelper.applyForwardTransition(this);
         finish();
     }
 

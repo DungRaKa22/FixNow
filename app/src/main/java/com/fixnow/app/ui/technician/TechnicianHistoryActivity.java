@@ -1,8 +1,8 @@
 package com.fixnow.app.ui.technician;
 
+import android.animation.ObjectAnimator;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -11,7 +11,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.fixnow.app.R;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityTechnicianHistoryBinding;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.TechnicianHistoryViewModel;
+import com.fixnow.app.utils.UiMotionHelper;
 
 import java.util.Locale;
 
@@ -20,6 +22,7 @@ public class TechnicianHistoryActivity extends AppCompatActivity {
     private ActivityTechnicianHistoryBinding binding;
     private TechnicianHistoryViewModel viewModel;
     private TechnicianHistoryAdapter adapter;
+    private ObjectAnimator shimmerAnimator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,7 +40,10 @@ public class TechnicianHistoryActivity extends AppCompatActivity {
     }
 
     private void setupViews() {
-        binding.toolbarTechHistory.setNavigationOnClickListener(v -> finish());
+        binding.toolbarTechHistory.setNavigationOnClickListener(v -> {
+            finish();
+            UiMotionHelper.applyBackTransition(this);
+        });
 
         adapter = new TechnicianHistoryAdapter();
         binding.rvTechHistory.setLayoutManager(new LinearLayoutManager(this));
@@ -50,9 +56,19 @@ public class TechnicianHistoryActivity extends AppCompatActivity {
     private void observeViewModel() {
         viewModel.getIsLoading().observe(this, loading -> {
             boolean busy = Boolean.TRUE.equals(loading);
-            binding.progressTechHistory.setVisibility(busy ? View.VISIBLE : View.GONE);
+            binding.progressTechHistory.setVisibility(View.GONE);
             if (busy) {
+                startHistoryShimmer();
                 binding.layoutEmptyTechHistory.setVisibility(View.GONE);
+                binding.rvTechHistory.setVisibility(View.GONE);
+            } else {
+                stopHistoryShimmer();
+                TechnicianHistoryViewModel.EarningsSummary currentSummary = viewModel.getSummary().getValue();
+                if (currentSummary != null) {
+                    boolean empty = currentSummary.displayedRecords.isEmpty();
+                    binding.layoutEmptyTechHistory.setVisibility(empty ? View.VISIBLE : View.GONE);
+                    binding.rvTechHistory.setVisibility(empty ? View.GONE : View.VISIBLE);
+                }
             }
         });
 
@@ -78,18 +94,42 @@ public class TechnicianHistoryActivity extends AppCompatActivity {
             binding.tvAvgRating.setText(String.format(Locale.getDefault(), "%.1f", summary.averageRating));
 
             boolean empty = summary.displayedRecords.isEmpty();
-            if (!Boolean.TRUE.equals(viewModel.getIsLoading().getValue())) {
+            boolean busy = Boolean.TRUE.equals(viewModel.getIsLoading().getValue());
+            if (!busy) {
                 binding.layoutEmptyTechHistory.setVisibility(empty ? View.VISIBLE : View.GONE);
+                binding.rvTechHistory.setVisibility(empty ? View.GONE : View.VISIBLE);
             }
-            binding.rvTechHistory.setVisibility(empty ? View.GONE : View.VISIBLE);
             adapter.submitList(summary.displayedRecords);
         });
 
         viewModel.getErrorMessage().observe(this, msg -> {
             if (msg != null && !msg.isEmpty()) {
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                FixNowToast.showError(this, msg);
                 viewModel.clearErrorMessage();
             }
         });
+    }
+
+    private void startHistoryShimmer() {
+        View shimmerRoot = binding.layoutShimmerTechHistory.getRoot();
+        shimmerRoot.setVisibility(View.VISIBLE);
+        if (shimmerAnimator == null) {
+            shimmerAnimator = UiMotionHelper.startShimmerPulse(shimmerRoot);
+        }
+    }
+
+    private void stopHistoryShimmer() {
+        View shimmerRoot = binding.layoutShimmerTechHistory.getRoot();
+        UiMotionHelper.stopShimmerPulse(shimmerAnimator, shimmerRoot);
+        shimmerAnimator = null;
+        shimmerRoot.setVisibility(View.GONE);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (binding != null) {
+            stopHistoryShimmer();
+        }
+        super.onDestroy();
     }
 }

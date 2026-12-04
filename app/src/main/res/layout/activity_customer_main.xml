@@ -22,53 +22,64 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="16dp"
+            android:paddingTop="14dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="20dp">
+            android:paddingBottom="24dp">
 
-            <!-- Top Bar: Greeting, Location Pill Chip, Circular Initial Avatar -->
+            <!-- Branded Top Bar: FixNow Logo + Greeting + Location Pill | Notification Bell + Avatar -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/layoutTopBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
+                <ImageView
+                    android:id="@+id/ivBrandLogo"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:contentDescription="@string/customer_brand_logo_desc"
+                    android:src="@drawable/ic_fixnow_logo"
+                    app:layout_constraintBottom_toBottomOf="@id/tvCustomerGreeting"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/tvCustomerGreeting" />
+
                 <TextView
                     android:id="@+id/tvCustomerGreeting"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="12dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="Xin chào!"
-                    android:textColor="@color/primary"
-                    android:textSize="20sp"
+                    android:textColor="@color/on_surface"
+                    android:textSize="18sp"
                     android:textStyle="bold"
-                    app:layout_constraintEnd_toStartOf="@id/cardUserAvatar"
-                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/flNotificationBell"
+                    app:layout_constraintStart_toEndOf="@id/ivBrandLogo"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <LinearLayout
                     android:id="@+id/layoutLocationPill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginEnd="12dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="10dp"
                     android:background="@drawable/bg_pill_primary_tonal"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="10dp"
-                    android:paddingTop="6dp"
+                    android:paddingTop="5dp"
                     android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
+                    android:paddingBottom="5dp"
                     app:layout_constrainedWidth="true"
-                    app:layout_constraintEnd_toStartOf="@id/cardUserAvatar"
+                    app:layout_constraintEnd_toStartOf="@id/flNotificationBell"
                     app:layout_constraintHorizontal_bias="0"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tvCustomerGreeting">
+                    app:layout_constraintTop_toBottomOf="@id/ivBrandLogo">
 
                     <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_location_pin"
                         app:tint="@color/secondary_container" />
@@ -86,10 +97,57 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Notification Bell Button with Live Unread Red Dot -->
+                <FrameLayout
+                    android:id="@+id/flNotificationBell"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="8dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/cardUserAvatar"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/btnNotificationBell"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:clickable="true"
+                        android:contentDescription="@string/customer_notifications_desc"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/surface"
+                        app:cardCornerRadius="22dp"
+                        app:cardElevation="1dp"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_bell"
+                            app:tint="@color/primary" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <View
+                        android:id="@+id/viewNotificationUnreadDot"
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/bg_customer_unread_dot"
+                        android:elevation="4dp"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <!-- Profile Avatar -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardUserAvatar"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:cardBackgroundColor="@color/primary"
                     app:cardCornerRadius="22dp"
                     app:cardElevation="2dp"
@@ -286,7 +344,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- AI Vision Hero Banner -->
+            <!-- Richer AI Vision Hero Banner -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAiHeroBanner"
                 android:layout_width="match_parent"
@@ -300,18 +358,18 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_hero_ai_gradient"
-                    android:padding="18dp">
+                    android:padding="20dp">
 
                     <LinearLayout
                         android:id="@+id/layoutHeroBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="#33FFFFFF"
+                        android:background="@drawable/bg_customer_hero_badge_pill"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingStart="10dp"
                         android:paddingTop="4dp"
-                        android:paddingEnd="10dp"
+                        android:paddingEnd="12dp"
                         android:paddingBottom="4dp"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent">
@@ -327,9 +385,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="5dp"
+                            android:letterSpacing="0.04"
                             android:text="@string/badge_ai_vision"
                             android:textColor="@color/white"
-                            android:textSize="11sp"
+                            android:textSize="10.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -337,11 +396,12 @@
                         android:id="@+id/tvHeroTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginEnd="10dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:lineSpacingExtra="2dp"
                         android:text="Chẩn đoán sự cố tức thì bằng AI"
                         android:textColor="@color/white"
-                        android:textSize="18sp"
+                        android:textSize="19sp"
                         android:textStyle="bold"
                         app:layout_constraintEnd_toStartOf="@id/ivHeroMascotScan"
                         app:layout_constraintStart_toStartOf="parent"
@@ -351,11 +411,12 @@
                         android:id="@+id/tvHeroSubtitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginEnd="10dp"
-                        android:text="Chụp ảnh vị trí hỏng hóc, FixBot sẽ phân tích lỗi và đưa ra mức giá thị trường minh bạch."
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="12dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Chụp ảnh vị trí hỏng hóc, FixBot phân tích lỗi &amp; neo khung giá minh bạch."
                         android:textColor="#E2ECFF"
-                        android:textSize="12sp"
+                        android:textSize="12.5sp"
                         app:layout_constraintEnd_toStartOf="@id/ivHeroMascotScan"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/tvHeroTitle" />
@@ -375,7 +436,7 @@
                         style="@style/Widget.FixNow.SecondaryCtaButton"
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:minHeight="44dp"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
@@ -408,31 +469,34 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
-            <!-- 5 Pastel Category Cards with Vector Icons -->
-            <HorizontalScrollView
+            <!-- 2-Row Visual Service Category Grid (3x2) -->
+            <LinearLayout
+                android:id="@+id/layoutCategoryGrid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:scrollbars="none">
+                android:orientation="vertical">
 
+                <!-- Row 1: Điện, Nước, Điều hòa -->
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
                     <!-- Điện -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardCatDien"
-                        android:layout_width="96dp"
+                        android:layout_width="0dp"
                         android:layout_height="104dp"
                         android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
                         app:cardBackgroundColor="@color/cat_dien_bg"
-                        app:cardCornerRadius="16dp"
+                        app:cardCornerRadius="18dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#FFE082"
-                        app:strokeWidth="1dp">
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="0.75dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -444,8 +508,8 @@
                             <com.google.android.material.card.MaterialCardView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
-                                app:cardBackgroundColor="@color/white"
-                                app:cardCornerRadius="12dp"
+                                app:cardBackgroundColor="@color/surface"
+                                app:cardCornerRadius="14dp"
                                 app:cardElevation="0dp"
                                 app:strokeWidth="0dp">
 
@@ -462,6 +526,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:text="@string/skill_dien"
                                 android:textColor="@color/cat_dien_fg"
                                 android:textSize="13sp"
@@ -472,16 +538,17 @@
                     <!-- Nước -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardCatNuoc"
-                        android:layout_width="96dp"
+                        android:layout_width="0dp"
                         android:layout_height="104dp"
                         android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
                         app:cardBackgroundColor="@color/cat_nuoc_bg"
-                        app:cardCornerRadius="16dp"
+                        app:cardCornerRadius="18dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#B2EBF2"
-                        app:strokeWidth="1dp">
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="0.75dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -493,8 +560,8 @@
                             <com.google.android.material.card.MaterialCardView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
-                                app:cardBackgroundColor="@color/white"
-                                app:cardCornerRadius="12dp"
+                                app:cardBackgroundColor="@color/surface"
+                                app:cardCornerRadius="14dp"
                                 app:cardElevation="0dp"
                                 app:strokeWidth="0dp">
 
@@ -511,6 +578,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:text="@string/skill_nuoc"
                                 android:textColor="@color/cat_nuoc_fg"
                                 android:textSize="13sp"
@@ -521,16 +590,16 @@
                     <!-- Điều hòa -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardCatDieuHoa"
-                        android:layout_width="96dp"
+                        android:layout_width="0dp"
                         android:layout_height="104dp"
-                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
                         app:cardBackgroundColor="@color/cat_dieu_hoa_bg"
-                        app:cardCornerRadius="16dp"
+                        app:cardCornerRadius="18dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#C5CAE9"
-                        app:strokeWidth="1dp">
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="0.75dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -542,8 +611,8 @@
                             <com.google.android.material.card.MaterialCardView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
-                                app:cardBackgroundColor="@color/white"
-                                app:cardCornerRadius="12dp"
+                                app:cardBackgroundColor="@color/surface"
+                                app:cardCornerRadius="14dp"
                                 app:cardElevation="0dp"
                                 app:strokeWidth="0dp">
 
@@ -560,26 +629,37 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:text="@string/skill_dieu_hoa"
                                 android:textColor="@color/cat_dieu_hoa_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- Row 2: Máy tính, Gia dụng, Chẩn đoán AI -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
 
                     <!-- Máy tính -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardCatMayTinh"
-                        android:layout_width="96dp"
+                        android:layout_width="0dp"
                         android:layout_height="104dp"
                         android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
                         app:cardBackgroundColor="@color/cat_may_tinh_bg"
-                        app:cardCornerRadius="16dp"
+                        app:cardCornerRadius="18dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#E1BEE7"
-                        app:strokeWidth="1dp">
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="0.75dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -591,8 +671,8 @@
                             <com.google.android.material.card.MaterialCardView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
-                                app:cardBackgroundColor="@color/white"
-                                app:cardCornerRadius="12dp"
+                                app:cardBackgroundColor="@color/surface"
+                                app:cardCornerRadius="14dp"
                                 app:cardElevation="0dp"
                                 app:strokeWidth="0dp">
 
@@ -609,6 +689,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:text="@string/skill_may_tinh"
                                 android:textColor="@color/cat_may_tinh_fg"
                                 android:textSize="13sp"
@@ -619,15 +701,17 @@
                     <!-- Gia dụng -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardCatGiaDung"
-                        android:layout_width="96dp"
+                        android:layout_width="0dp"
                         android:layout_height="104dp"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
                         app:cardBackgroundColor="@color/cat_gia_dung_bg"
-                        app:cardCornerRadius="16dp"
+                        app:cardCornerRadius="18dp"
                         app:cardElevation="1dp"
-                        app:strokeColor="#D7CCC8"
-                        app:strokeWidth="1dp">
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="0.75dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -639,8 +723,8 @@
                             <com.google.android.material.card.MaterialCardView
                                 android:layout_width="44dp"
                                 android:layout_height="44dp"
-                                app:cardBackgroundColor="@color/white"
-                                app:cardCornerRadius="12dp"
+                                app:cardBackgroundColor="@color/surface"
+                                app:cardCornerRadius="14dp"
                                 app:cardElevation="0dp"
                                 app:strokeWidth="0dp">
 
@@ -657,14 +741,67 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:text="@string/skill_gia_dung"
                                 android:textColor="@color/cat_gia_dung_fg"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Quick Chẩn đoán AI Tile -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardCatAiScan"
+                        android:layout_width="0dp"
+                        android:layout_height="104dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/surface_container"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="1dp"
+                        app:strokeColor="@color/primary"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="8dp">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                app:cardBackgroundColor="@color/primary"
+                                app:cardCornerRadius="14dp"
+                                app:cardElevation="0dp"
+                                app:strokeWidth="0dp">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/customer_cat_ai_quick"
+                                    android:src="@drawable/ic_sparkles"
+                                    app:tint="@color/on_primary" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/customer_cat_ai_quick"
+                                android:textColor="@color/primary"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
-            </HorizontalScrollView>
+            </LinearLayout>
 
             <!-- Map View Radar Section -->
             <TextView
@@ -686,7 +823,7 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="228dp"
                 android:layout_marginTop="12dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
@@ -720,6 +857,31 @@
                         android:textColor="@color/pill_success_fg"
                         android:textSize="11sp"
                         android:textStyle="bold" />
+
+                    <!-- Floating "Định vị tôi" Button -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/btnLocateMe"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_margin="12dp"
+                        android:clickable="true"
+                        android:contentDescription="@string/customer_locate_me_desc"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/surface"
+                        app:cardCornerRadius="21dp"
+                        app:cardElevation="4dp"
+                        app:strokeColor="@color/outline_variant"
+                        app:strokeWidth="1dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_my_location"
+                            app:tint="@color/primary" />
+                    </com.google.android.material.card.MaterialCardView>
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 

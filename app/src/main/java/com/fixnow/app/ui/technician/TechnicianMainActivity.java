@@ -1,19 +1,22 @@
 package com.fixnow.app.ui.technician;
 
 import android.Manifest;
+import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -23,6 +26,12 @@ import com.fixnow.app.R;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.databinding.ActivityTechnicianMainBinding;
 import com.fixnow.app.ui.auth.LoginActivity;
+import com.fixnow.app.ui.common.FixNowBanner;
+import com.fixnow.app.ui.common.FixNowConfirmBottomSheet;
+import com.fixnow.app.ui.common.FixNowNotificationHelper;
+import com.fixnow.app.ui.common.FixNowToast;
+import com.fixnow.app.ui.common.NotificationCenterBottomSheet;
+import com.fixnow.app.ui.common.NotificationInboxStore;
 import com.fixnow.app.ui.profile.ProfileActivity;
 import com.fixnow.app.ui.viewmodel.TechnicianMainViewModel;
 import com.fixnow.app.utils.AlertFeedbackHelper;
@@ -31,26 +40,40 @@ import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.OsmMapHelper;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.fixnow.app.utils.UiMotionHelper;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class TechnicianMainActivity extends AppCompatActivity {
+public class TechnicianMainActivity extends AppCompatActivity
+        implements NotificationCenterBottomSheet.OnInboxChangedListener {
 
     private ActivityTechnicianMainBinding binding;
     private TechnicianMainViewModel viewModel;
+    private BottomSheetBehavior<View> radarBottomSheetBehavior;
 
     private NearbyJobAdapter adapter;
     private double currentLat = LocationHelper.DEFAULT_LAT;
     private double currentLng = LocationHelper.DEFAULT_LNG;
 
     private ObjectAnimator radarAnimator;
+    private AnimatorSet radarRippleAnimator;
     private boolean isUpdatingSwitchProgrammatically = false;
     private final AlertTransitionDetector alertTransitionDetector = new AlertTransitionDetector();
     private AlertFeedbackHelper alertFeedbackHelper;
     private boolean skipInitialPlaceholderNearbyJobs = true;
+
+    private final FragmentManager.FragmentLifecycleCallbacks notificationSheetCallbacks =
+            new FragmentManager.FragmentLifecycleCallbacks() {
+                @Override
+                public void onFragmentDestroyed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                    if (f instanceof NotificationCenterBottomSheet) {
+                        refreshUnreadNotificationDot();
+                    }
+                }
+            };
 
     private final ActivityResultLauncher<Intent> profileLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -65,7 +88,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
                     return;
                 }
                 if (!LocationHelper.hasLocationPermission(this)) {
-                    Toast.makeText(this, R.string.perm_location_denied, Toast.LENGTH_SHORT).show();
+                    FixNowToast.showWarning(this, R.string.perm_location_denied);
                 }
                 refreshCurrentLocationAndMap();
             });
@@ -78,6 +101,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
 
         alertFeedbackHelper = new AlertFeedbackHelper(this);
         viewModel = new ViewModelProvider(this).get(TechnicianMainViewModel.class);
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(notificationSheetCallbacks, false);
 
         setupUI();
         observeViewModel();
@@ -87,17 +111,26 @@ public class TechnicianMainActivity extends AppCompatActivity {
     }
 
     private void setupUI() {
+        radarBottomSheetBehavior = BottomSheetBehavior.from(binding.cardRadarSummary);
+        radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+
         adapter = new NearbyJobAdapter(currentLat, currentLng, (job, distanceKm) -> {
             Intent intent = new Intent(TechnicianMainActivity.this, JobDetailQuoteActivity.class);
             intent.putExtra("job", job);
             intent.putExtra("distanceKm", distanceKm);
             startActivity(intent);
+            UiMotionHelper.applyForwardTransition(this);
         });
 
         binding.rvNearbyJobs.setLayoutManager(new LinearLayoutManager(this));
         binding.rvNearbyJobs.setAdapter(adapter);
 
         updateOnlinePillVisual(binding.switchOnline.isChecked());
+
+        UiMotionHelper.attachPressScale(binding.btnRecenterMap);
+        UiMotionHelper.attachPressScale(binding.layoutKpiNearby);
+        UiMotionHelper.attachPressScale(binding.layoutKpiHistory);
+        UiMotionHelper.attachPressScale(binding.btnViewActiveJob);
 
         binding.switchOnline.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isUpdatingSwitchProgrammatically) {
@@ -107,13 +140,76 @@ public class TechnicianMainActivity extends AppCompatActivity {
             viewModel.updateOnlineStatus(isChecked, currentLat, currentLng);
         });
 
-        binding.cardTechAvatar.setOnClickListener(v ->
-                profileLauncher.launch(new Intent(TechnicianMainActivity.this, ProfileActivity.class)));
-        binding.btnTechHistory.setOnClickListener(v ->
-                startActivity(new Intent(TechnicianMainActivity.this, TechnicianHistoryActivity.class)));
-        binding.layoutTechInfo.setOnClickListener(v ->
-                startActivity(new Intent(TechnicianMainActivity.this, TechnicianHistoryActivity.class)));
+        binding.cardTechAvatar.setOnClickListener(v -> {
+            profileLauncher.launch(new Intent(TechnicianMainActivity.this, ProfileActivity.class));
+            UiMotionHelper.applyForwardTransition(this);
+        });
+        binding.btnNotifications.setOnClickListener(v -> openNotificationCenter());
+        binding.btnTechHistory.setOnClickListener(v -> openHistoryScreen());
+        binding.layoutTechInfo.setOnClickListener(v -> openHistoryScreen());
+        binding.layoutKpiHistory.setOnClickListener(v -> openHistoryScreen());
+        binding.layoutKpiNearby.setOnClickListener(v -> toggleRadarSheetExpansion());
+        binding.btnRecenterMap.setOnClickListener(v -> {
+            refreshCurrentLocationAndMap();
+            FixNowToast.showInfo(this, R.string.tech_recenter_map_desc);
+        });
         binding.btnLogout.setOnClickListener(v -> showLogoutConfirmDialog());
+
+        refreshUnreadNotificationDot();
+    }
+
+    private void openNotificationCenter() {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved() || fm.findFragmentByTag("notifications") != null) {
+            return;
+        }
+        NotificationCenterBottomSheet.newInstance().show(fm, "notifications");
+    }
+
+    private void openHistoryScreen() {
+        startActivity(new Intent(TechnicianMainActivity.this, TechnicianHistoryActivity.class));
+        UiMotionHelper.applyForwardTransition(this);
+    }
+
+    private void openActiveJob(YeuCauSuaChua job) {
+        if (job == null) {
+            return;
+        }
+        Intent intent = new Intent(TechnicianMainActivity.this, ActiveJobProgressActivity.class);
+        intent.putExtra(ActiveJobProgressActivity.EXTRA_JOB, job);
+        startActivity(intent);
+        UiMotionHelper.applyForwardTransition(this);
+    }
+
+    private void expandRadarSheet() {
+        if (radarBottomSheetBehavior != null) {
+            radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
+        }
+    }
+
+    private void toggleRadarSheetExpansion() {
+        if (radarBottomSheetBehavior == null) {
+            return;
+        }
+        int state = radarBottomSheetBehavior.getState();
+        if (state == BottomSheetBehavior.STATE_COLLAPSED) {
+            radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
+        } else {
+            radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+        }
+    }
+
+    @Override
+    public void onNotificationInboxChanged() {
+        refreshUnreadNotificationDot();
+    }
+
+    private void refreshUnreadNotificationDot() {
+        if (binding == null) {
+            return;
+        }
+        boolean hasUnread = NotificationInboxStore.getUnreadCount(this) > 0;
+        binding.viewUnreadDot.setVisibility(hasUnread ? View.VISIBLE : View.GONE);
     }
 
     private void observeViewModel() {
@@ -166,7 +262,11 @@ public class TechnicianMainActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, message -> {
             if (message != null && !message.isEmpty()) {
-                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+                if (message.contains("Lỗi") || message.contains("thất bại") || message.contains("Không thể")) {
+                    FixNowToast.showError(this, message);
+                } else {
+                    FixNowToast.showInfo(this, message);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -182,28 +282,32 @@ public class TechnicianMainActivity extends AppCompatActivity {
     private void updateOnlinePillVisual(boolean isOnline) {
         if (isOnline) {
             binding.layoutOnlinePill.setBackgroundResource(R.drawable.bg_pill_success);
-            binding.switchOnline.setText("Trực tuyến");
+            binding.switchOnline.setText(R.string.tech_radar_online);
             binding.switchOnline.setTextColor(ContextCompat.getColor(this, R.color.pill_success_fg));
         } else {
             binding.layoutOnlinePill.setBackgroundResource(R.drawable.bg_pill_primary_tonal);
-            binding.switchOnline.setText("Tạm nghỉ");
+            binding.switchOnline.setText(R.string.tech_radar_offline);
             binding.switchOnline.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
         }
     }
 
     private void showLogoutConfirmDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.logout_confirm_title)
-                .setMessage(R.string.logout_confirm_message)
-                .setPositiveButton(R.string.action_logout, (dialog, which) -> {
+        FixNowConfirmBottomSheet.show(
+                this,
+                getString(R.string.logout_confirm_title),
+                getString(R.string.logout_confirm_message),
+                getString(R.string.action_logout),
+                getString(R.string.action_cancel),
+                true,
+                () -> {
                     viewModel.logout();
                     Intent intent = new Intent(TechnicianMainActivity.this, LoginActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
+                    UiMotionHelper.applyBackTransition(this);
                     finish();
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
+                }
+        );
     }
 
     private void requestNeededRuntimePermissions() {
@@ -264,6 +368,8 @@ public class TechnicianMainActivity extends AppCompatActivity {
 
     private void renderNearbyJobs(@Nullable List<YeuCauSuaChua> jobs) {
         setupMapWithCurrentCoordinates();
+        int jobCount = jobs != null ? jobs.size() : 0;
+        binding.tvKpiNearbyCount.setText(getString(R.string.tech_kpi_nearby_format, jobCount));
 
         if (jobs == null || jobs.isEmpty()) {
             binding.layoutNoJobs.setVisibility(View.VISIBLE);
@@ -279,8 +385,8 @@ public class TechnicianMainActivity extends AppCompatActivity {
             stopRadarPulse();
             binding.layoutNoJobs.setVisibility(View.GONE);
             binding.rvNearbyJobs.setVisibility(View.VISIBLE);
-            binding.tvRadarStatus.setText("Radar 5km: Phát hiện " + jobs.size() + " yêu cầu");
-            binding.tvFloatingRadarBanner.setText("Phát hiện " + jobs.size() + " yêu cầu sửa chữa trong bán kính 5km");
+            binding.tvRadarStatus.setText("Radar 5km: Phát hiện " + jobCount + " yêu cầu");
+            binding.tvFloatingRadarBanner.setText("Phát hiện " + jobCount + " yêu cầu sửa chữa trong bán kính 5km");
             adapter.updateJobs(jobs, currentLat, currentLng);
 
             for (YeuCauSuaChua j : jobs) {
@@ -303,9 +409,22 @@ public class TechnicianMainActivity extends AppCompatActivity {
                 return;
             }
         }
-        if (alertTransitionDetector.onNearbyJobsUpdated(extractJobIds(jobs))
-                && alertFeedbackHelper != null) {
-            alertFeedbackHelper.playQuoteAlert();
+        if (alertTransitionDetector.onNearbyJobsUpdated(extractJobIds(jobs))) {
+            if (alertFeedbackHelper != null) {
+                alertFeedbackHelper.playQuoteAlert();
+            }
+            String title = getString(R.string.tech_banner_new_job_title);
+            String msg = getString(R.string.tech_banner_new_job_msg, jobCount);
+            FixNowBanner.show(
+                    this,
+                    FixNowBanner.Type.JOB,
+                    title,
+                    msg,
+                    getString(R.string.tech_banner_new_job_action),
+                    this::expandRadarSheet
+            );
+            FixNowNotificationHelper.postNearbyJobAlert(this, title, msg);
+            refreshUnreadNotificationDot();
         }
     }
 
@@ -322,22 +441,52 @@ public class TechnicianMainActivity extends AppCompatActivity {
     }
 
     private void startRadarPulse() {
-        if (radarAnimator == null && binding.layoutNoJobs.getVisibility() == View.VISIBLE) {
+        if (binding.layoutNoJobs.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        if (radarAnimator == null) {
             radarAnimator = FixBotFeedbackHelper.startPulseAnimation(binding.ivMascotRadar);
+        }
+        if (radarRippleAnimator == null) {
+            radarRippleAnimator = UiMotionHelper.startRadarRipple(binding.viewRadarRing);
         }
     }
 
     private void stopRadarPulse() {
         FixBotFeedbackHelper.stopPulseAnimation(radarAnimator, binding.ivMascotRadar);
         radarAnimator = null;
+        UiMotionHelper.stopRadarRipple(radarRippleAnimator, binding.viewRadarRing);
+        radarRippleAnimator = null;
     }
 
     private void renderActiveAssignedJob(@Nullable YeuCauSuaChua job) {
         String jobId = job != null ? job.getMaYeuCau() : null;
         String status = job != null ? job.getTrangThai() : null;
-        if (alertTransitionDetector.onActiveJobUpdated(jobId, status)
-                && alertFeedbackHelper != null) {
-            alertFeedbackHelper.playSuccessAlert();
+        if (alertTransitionDetector.onActiveJobUpdated(jobId, status)) {
+            if (alertFeedbackHelper != null) {
+                alertFeedbackHelper.playSuccessAlert();
+            }
+            if (job != null) {
+                String title = getString(R.string.tech_banner_assigned_title);
+                String address = job.getDiaChiText() != null && !job.getDiaChiText().trim().isEmpty()
+                        ? job.getDiaChiText().trim()
+                        : "khách hàng";
+                String msg = getString(
+                        R.string.tech_banner_assigned_msg,
+                        job.getMaYeuCau() != null ? job.getMaYeuCau() : "",
+                        address
+                );
+                FixNowBanner.show(
+                        this,
+                        FixNowBanner.Type.SUCCESS,
+                        title,
+                        msg,
+                        getString(R.string.tech_banner_assigned_action),
+                        () -> openActiveJob(job)
+                );
+                FixNowNotificationHelper.postStatusAlert(this, job.getMaYeuCau(), title, msg);
+                refreshUnreadNotificationDot();
+            }
         }
 
         if (job != null) {
@@ -345,11 +494,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
             binding.tvActiveJobDesc.setText("Đơn #" + job.getMaYeuCau() + ": " +
                     (job.getTenKhachHang() != null ? job.getTenKhachHang() : "Khách hàng") +
                     " (" + (job.getDiaChiText() != null ? job.getDiaChiText() : "") + ")");
-            binding.btnViewActiveJob.setOnClickListener(v -> {
-                Intent intent = new Intent(TechnicianMainActivity.this, ActiveJobProgressActivity.class);
-                intent.putExtra(ActiveJobProgressActivity.EXTRA_JOB, job);
-                startActivity(intent);
-            });
+            binding.btnViewActiveJob.setOnClickListener(v -> openActiveJob(job));
         } else {
             binding.cardActiveJob.setVisibility(View.GONE);
         }
@@ -367,6 +512,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshUnreadNotificationDot();
         if (binding.mapViewTechnician != null) {
             binding.mapViewTechnician.onResume();
         }
@@ -390,7 +536,7 @@ public class TechnicianMainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
+        getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(notificationSheetCallbacks);
         if (alertFeedbackHelper != null) {
             alertFeedbackHelper.release();
             alertFeedbackHelper = null;
@@ -399,5 +545,6 @@ public class TechnicianMainActivity extends AppCompatActivity {
         if (binding.mapViewTechnician != null) {
             binding.mapViewTechnician.onDetach();
         }
+        super.onDestroy();
     }
 }

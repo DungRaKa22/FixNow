@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Lock night configuration to Light M3 Expressive so category pastels and surfaces remain consistent -->
-    <style name="Base.Theme.Fixnow" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Dark Mode Base Theme: Deep Navy surface, crisp light status/navigation bar icons -->
+    <style name="Base.Theme.Fixnow" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -36,10 +36,19 @@
         <item name="colorErrorContainer">@color/error_container</item>
         <item name="colorOnErrorContainer">@color/on_error_container</item>
 
-        <item name="android:statusBarColor">@color/surface</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <!-- Global Be Vietnam Pro typography -->
+        <item name="android:fontFamily">@font/font_fixnow</item>
+        <item name="fontFamily">@font/font_fixnow</item>
+
+        <!-- Polished Material 3 component defaults -->
+        <item name="materialCardViewStyle">@style/Widget.FixNow.Card</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.FixNow.BottomSheetDialog</item>
+
+        <!-- System bar styling (Dark) -->
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/surface</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>
 
     <style name="Theme.Fixnow" parent="Base.Theme.Fixnow" />

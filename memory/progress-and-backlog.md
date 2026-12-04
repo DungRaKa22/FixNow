@@ -1,11 +1,11 @@
 # Tiến Độ Thực Hiện & Danh Mục Việc Còn Lại (Progress & Backlog)
 
-**Cập nhật lần cuối**: `2026-11-22`  
+**Cập nhật lần cuối**: `2026-12-04`  
 **Trạng thái Build & Test hiện tại**:
-* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`24 test suites`, `121 tests`, `0 failures`, `0 skipped`).
+* `./gradlew testDebugUnitTest --console=plain`: **PASS 100%** (`26 test suites`, `132 tests`, `0 failures`, `0 skipped`).
+* `./gradlew connectedDebugAndroidTest --console=plain`: **PASS 100%** trên `Pixel_4a(AVD) - 17` (`16/16 tests`, `0 failures`, `0 skipped`, Espresso `3.7.0`).
 * `./gradlew assembleDebug --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/debug/app-debug.apk` — 19,095,536 bytes).
 * `./gradlew assembleRelease --console=plain`: **BUILD SUCCESSFUL** qua R8 minify & shrinkResources (`app/build/outputs/apk/release/app-release-unsigned.apk` — 8,635,485 bytes; toàn bộ 7 `@Keep` POJOs giữ nguyên không bị obfuscate).
-* `./gradlew assembleDebugAndroidTest --console=plain`: **BUILD SUCCESSFUL** (`app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` — 638,769 bytes; 7 bộ Espresso UI Tests, chưa chạy trên thiết bị do chưa gắn emulator/máy thật).
 
 ---
 
@@ -38,7 +38,7 @@
 - [x] **Tách 10 `ViewModel` chuẩn MVVM**: Đưa toàn bộ gọi Repository, `FirebaseFirestore` listener, `ExecutorService`, nén/upload ảnh & chẩn đoán AI vào 10 lớp trong `com.fixnow.app.ui.viewmodel.*` (`LoginViewModel`, `RegisterRoleViewModel`, `CustomerMainViewModel`, `CreateRequestViewModel`, `RequestTrackingViewModel`, `TechnicianMainViewModel`, `JobDetailQuoteViewModel`, `ActiveJobProgressViewModel`, `WarrantyHistoryViewModel`, `CompleteReviewViewModel`), kèm 10 bộ Unit Test (36 test mới) dùng `InstantTaskExecutorRule`.
 - [x] **Dọn dẹp template thừa**: Đã xóa `MainActivity.java`, `activity_main.xml` và khai báo `.MainActivity` khỏi `AndroidManifest.xml`.
 - [x] **ProGuard / R8 cho bản Release**: Đã gắn `@Keep` cho toàn bộ 6 POJO (`data/model/*`), tạo `app/proguard-rules.pro`, cập nhật `app/src/main/keepRules/rules.keep` và bật `isMinifyEnabled = true` + `isShrinkResources = true` trong `release` (kiểm chứng trực tiếp qua `./gradlew assembleRelease` và `mapping.txt`).
-- [x] **Kiểm thử giao diện Espresso (`app/src/androidTest/`)**: Đã bổ sung 7 bộ Espresso Instrumentation Tests (`LoginActivityTest`, `RegisterRoleActivityTest`, `CreateRequestActivityTest`, `JobDetailQuoteActivityTest`, `WarrantyHistoryActivityTest`, `ProfileActivityTest`, `TechnicianHistoryActivityTest`), biên dịch đóng gói thành công `./gradlew assembleDebugAndroidTest`.
+- [x] **Kiểm thử giao diện Espresso (`app/src/androidTest/`)**: Đã bổ sung 7 bộ Espresso Instrumentation Tests (`LoginActivityTest`, `RegisterRoleActivityTest`, `CreateRequestActivityTest`, `JobDetailQuoteActivityTest`, `WarrantyHistoryActivityTest`, `ProfileActivityTest`, `TechnicianHistoryActivityTest`), nâng cấp Espresso `3.7.0` tương thích Android 17 (API 37) và chạy thực tế vượt qua **16/16 tests** trên `Pixel_4a(AVD) - 17`.
 
 ### Giai đoạn D — Cấu hình Local Nhóm 1 & Nhóm 2 Phần 3 (Tài khoản, Lịch sử Thợ & Bảo hành mở rộng)
 - [x] **Nhóm 1 (Local Config & Rules/Indexes)**: Đã nạp `GEMINI_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` vào `local.properties` và tạo sẵn `firebase.json`, `firestore.indexes.json`, `firestore.rules` (do `firestore-rules-author` soạn & cập nhật).
@@ -52,13 +52,18 @@
 - [x] **Phần 2 — Quay, tải lên & phát Video sự cố (`videoUrl` + `ExoPlayer`)**: Thêm `CloudinaryUploader.uploadVideo` (`resource_type=video`, kiểm tra `<= 25MB`), dải đính kèm quay (tối đa 15s) / chọn video trên `CreateRequestActivity` + `CreateRequestViewModel`, và khung phát `PlayerView` (`ExoPlayer`, lifecycle `onStart`/`onStop`) trên `JobDetailQuoteActivity`.
 - [x] **Phần 4 — Marker Thợ trực tuyến trên bản đồ Khách (`tho_truc_tuyen`)**: Thêm `@Keep OnlineTechnician` (9 trường công khai phi-PII, không email/SĐT), đồng bộ nguyên tử qua `WriteBatch` trong `GeoTechnicianRepository`, quét bán kính 5 km theo `geohash` *(0 Composite Index mới)* + lọc freshness 24h, vẽ marker `ic_marker_tech` + badge đếm số thợ trên `CustomerMainActivity`, và bổ sung `match /tho_truc_tuyen/{techId}` vào `firestore.rules` qua `firestore-rules-author`.
 
+### Giai đoạn F — Nâng Cấp Giao Diện M3 Cao Cấp, Dark Mode, Onboarding & Trung Tâm Thông Báo
+- [x] **SplashScreen, Bộ Icon Launcher & Onboarding 3 bước (`OnboardingDialogFragment`)**: Bổ sung `androidx.core:core-splashscreen`, bộ icon adaptive launcher mới (`ic_fixnow_logo`, `ic_launcher_*`), bộ font chuẩn Be Vietnam Pro, hiệu ứng nhấn `UiMotionHelper` và hộp thoại hướng dẫn 3 bước trên `LoginActivity`.
+- [x] **Chế độ Sáng / Tối (`ThemePreferenceHelper` + `values-night/colors.xml`)**: Lưu và áp dụng chế độ giao diện Sáng / Tối / Theo hệ thống ngay từ `FixNowApplication`, kèm `ThemePreferenceHelperTest`.
+- [x] **Hệ thống Thông báo Nội bộ & Thành phần UI Đồng bộ (`ui/common/*`)**: Xây dựng `NotificationInboxStore` (`@Keep NotificationItem`, lưu tối đa 30 thông báo qua `SharedPreferences` + JSON, kèm unit test), `NotificationCenterBottomSheet`, `FixNowNotificationHelper`, `FixNowBanner`, `FixNowToast`, `FixNowConfirmBottomSheet` và khung tải `Shimmer` trên danh sách Bảo hành & Lịch sử Thợ.
+
 ---
 
 ## 2. Danh Sách Những Phần Chưa Làm Tới (Backlog)
 
 ### Ưu tiên 1 — Hoàn tất xuất bản Firebase Console & Chạy Live trên thiết bị
-- [ ] **Publish `firestore.rules` mới nhất lên Firebase Console (`fixnow-f5dd2`)**: Copy file `firestore.rules` (đã cập nhật cả `soDienThoaiTho` cho `bao_hanh_danh_gia` và collection phi-PII `tho_truc_tuyen`) dán vào `Firestore → Rules → Publish` trước khi test live trên máy thật.
-- [ ] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Hiện `adb devices` chưa gắn máy thật/AVD; cần chạy kiểm thử Espresso & test end-to-end thực tế trên máy Android trước khi phát hành.
+- [x] **Publish `firestore.rules` mới nhất lên Firebase Console (`fixnow-f5dd2`)**: Đã xuất bản `firestore.rules` (gồm `soDienThoaiTho` cho `bao_hanh_danh_gia` và collection phi-PII `tho_truc_tuyen`) lên Firebase Console.
+- [x] **Chạy thực thi `connectedDebugAndroidTest` trên thiết bị/Emulator**: Đã chạy trên `Pixel_4a(AVD) - 17` — vượt qua **16/16 bài kiểm thử giao diện Espresso** (`0 failed, 0 skipped`) và cài đặt sẵn `FixNow` để kiểm thử live end-to-end.
 
 ### Ưu tiên 2 — Mở Rộng Tùy Chọn (Ngoài MVP/Phase 2)
 - [ ] **Mở rộng đăng nhập MXH (Google/Zalo)** *(tùy chọn sau khi cần vượt ngoài Email/Password)*.

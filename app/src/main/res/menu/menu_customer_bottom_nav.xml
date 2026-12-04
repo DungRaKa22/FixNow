@@ -13,7 +13,7 @@
         android:icon="@drawable/ic_shield_check"
         android:title="@string/nav_warranty" />
     <item
-        android:id="@+id/nav_logout"
-        android:icon="@drawable/ic_logout"
-        android:title="@string/nav_logout" />
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_profile" />
 </menu>

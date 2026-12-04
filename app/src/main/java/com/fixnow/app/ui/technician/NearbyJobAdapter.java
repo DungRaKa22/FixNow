@@ -21,6 +21,7 @@ import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ItemNearbyJobBinding;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
@@ -135,6 +136,7 @@ public class NearbyJobAdapter extends RecyclerView.Adapter<NearbyJobAdapter.JobV
         public JobViewHolder(ItemNearbyJobBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            UiMotionHelper.attachPressScale(binding.btnQuoteNow);
         }
 
         public void bind(YeuCauSuaChua job) {

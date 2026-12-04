@@ -15,6 +15,7 @@ import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ItemBaoGiaBinding;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.UiMotionHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,6 +126,7 @@ public class BaoGiaAdapter extends RecyclerView.Adapter<BaoGiaAdapter.BaoGiaView
         public BaoGiaViewHolder(ItemBaoGiaBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            UiMotionHelper.attachPressScale(binding.btnAcceptQuote);
         }
 
         public void bind(BaoGia quote, boolean isBestRecommendation) {
@@ -177,7 +179,7 @@ public class BaoGiaAdapter extends RecyclerView.Adapter<BaoGiaAdapter.BaoGiaView
                 binding.cardBaoGia.setStrokeWidth(Math.round(2 * density));
             } else if (highAlert) {
                 binding.cardBaoGia.setStrokeColor(ContextCompat.getColor(context, R.color.error));
-                binding.cardBaoGia.setStrokeWidth(Math.round(1 * density));
+                binding.cardBaoGia.setStrokeWidth(Math.round(1.5f * density));
             } else {
                 binding.cardBaoGia.setStrokeColor(ContextCompat.getColor(context, R.color.outline_variant));
                 binding.cardBaoGia.setStrokeWidth(Math.round(1 * density));

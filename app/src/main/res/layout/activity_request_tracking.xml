@@ -32,6 +32,7 @@
     </com.google.android.material.appbar.MaterialToolbar>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollTracking"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -42,7 +43,7 @@
             android:layout_height="wrap_content"
             android:padding="16dp">
 
-            <!-- 4-Node Circular Stepper Progress Card -->
+            <!-- 4-Node Circular Stepper Progress Card with Completed Checkmarks -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardStepper"
                 android:layout_width="match_parent"
@@ -97,16 +98,32 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/tvStepCircle1"
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:background="@drawable/bg_stepper_circle_active"
-                                android:gravity="center"
-                                android:text="1"
-                                android:textColor="@color/on_primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                            <FrameLayout
+                                android:layout_width="32dp"
+                                android:layout_height="32dp">
+
+                                <TextView
+                                    android:id="@+id/tvStepCircle1"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/bg_stepper_circle_active"
+                                    android:gravity="center"
+                                    android:text="1"
+                                    android:textColor="@color/on_primary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/ivStepCheck1"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check_circle"
+                                    android:visibility="gone"
+                                    app:tint="@color/tertiary_container" />
+                            </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvStep1"
@@ -128,16 +145,32 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/tvStepCircle2"
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:background="@drawable/bg_stepper_circle_inactive"
-                                android:gravity="center"
-                                android:text="2"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                            <FrameLayout
+                                android:layout_width="32dp"
+                                android:layout_height="32dp">
+
+                                <TextView
+                                    android:id="@+id/tvStepCircle2"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/bg_stepper_circle_inactive"
+                                    android:gravity="center"
+                                    android:text="2"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/ivStepCheck2"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check_circle"
+                                    android:visibility="gone"
+                                    app:tint="@color/tertiary_container" />
+                            </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvStep2"
@@ -158,16 +191,32 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/tvStepCircle3"
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:background="@drawable/bg_stepper_circle_inactive"
-                                android:gravity="center"
-                                android:text="3"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                            <FrameLayout
+                                android:layout_width="32dp"
+                                android:layout_height="32dp">
+
+                                <TextView
+                                    android:id="@+id/tvStepCircle3"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/bg_stepper_circle_inactive"
+                                    android:gravity="center"
+                                    android:text="3"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/ivStepCheck3"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check_circle"
+                                    android:visibility="gone"
+                                    app:tint="@color/tertiary_container" />
+                            </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvStep3"
@@ -188,16 +237,32 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/tvStepCircle4"
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:background="@drawable/bg_stepper_circle_inactive"
-                                android:gravity="center"
-                                android:text="4"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                            <FrameLayout
+                                android:layout_width="32dp"
+                                android:layout_height="32dp">
+
+                                <TextView
+                                    android:id="@+id/tvStepCircle4"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/bg_stepper_circle_inactive"
+                                    android:gravity="center"
+                                    android:text="4"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/ivStepCheck4"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_check_circle"
+                                    android:visibility="gone"
+                                    app:tint="@color/tertiary_container" />
+                            </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvStep4"
@@ -350,7 +415,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Accepted Technician & Live-Tracking Map Card (Visible when DA_CHOT / DANG_SUA / CHO_NGHIEM_THU / HOAN_THANH) -->
+            <!-- Accepted Technician & Live-Tracking Map Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAcceptedTech"
                 android:layout_width="match_parent"
@@ -452,7 +517,7 @@
                         app:iconSize="18dp"
                         app:iconTint="@color/on_secondary" />
 
-                    <!-- Live-Tracking Map (Visible when DA_CHOT or DANG_SUA) -->
+                    <!-- Live-Tracking Map with Floating Live Status/ETA Pill -->
                     <LinearLayout
                         android:id="@+id/layoutLiveTrackingMap"
                         android:layout_width="match_parent"
@@ -477,17 +542,58 @@
 
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
-                            android:layout_height="210dp"
+                            android:layout_height="220dp"
                             android:layout_marginTop="8dp"
                             app:cardCornerRadius="14dp"
                             app:cardElevation="0dp"
                             app:strokeColor="@color/outline_variant"
                             app:strokeWidth="1dp">
 
-                            <org.osmdroid.views.MapView
-                                android:id="@+id/mapViewTracking"
+                            <FrameLayout
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent" />
+                                android:layout_height="match_parent">
+
+                                <org.osmdroid.views.MapView
+                                    android:id="@+id/mapViewTracking"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent" />
+
+                                <!-- Floating Live ETA / Status Pill -->
+                                <LinearLayout
+                                    android:id="@+id/layoutMapEtaPill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="top|start"
+                                    android:layout_margin="10dp"
+                                    android:background="@drawable/bg_customer_map_eta_pill"
+                                    android:elevation="4dp"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="10dp"
+                                    android:paddingTop="6dp"
+                                    android:paddingEnd="12dp"
+                                    android:paddingBottom="6dp">
+
+                                    <ImageView
+                                        android:layout_width="14dp"
+                                        android:layout_height="14dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_my_location"
+                                        app:tint="@color/tertiary_container" />
+
+                                    <TextView
+                                        android:id="@+id/tvMapEtaBadge"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="6dp"
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        android:text="@string/tracking_eta_waiting"
+                                        android:textColor="@color/on_surface"
+                                        android:textSize="11.5sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </FrameLayout>
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
 
@@ -499,6 +605,7 @@
                         android:layout_marginTop="12dp"
                         android:minHeight="46dp"
                         android:text="@string/cta_complete_warranty"
+                        android:textColor="@color/on_tertiary_container"
                         android:textSize="13sp"
                         android:visibility="gone"
                         app:backgroundTint="@color/tertiary_container" />
@@ -530,7 +637,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvQuotesHeader" />
 
-            <!-- Waiting / Empty State with FixBot Radar -->
+            <!-- Waiting / Empty State with Pulsing Radar Ring behind FixBot Radar -->
             <LinearLayout
                 android:id="@+id/layoutWaitingQuotes"
                 android:layout_width="match_parent"
@@ -544,18 +651,32 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvQuotesSubheader">
 
-                <ImageView
-                    android:id="@+id/ivMascotRadar"
-                    android:layout_width="96dp"
-                    android:layout_height="90dp"
-                    android:contentDescription="@string/fixbot_name"
-                    android:src="@drawable/ic_mascot_fixbot_radar" />
+                <FrameLayout
+                    android:layout_width="132dp"
+                    android:layout_height="132dp"
+                    android:clipChildren="false">
+
+                    <View
+                        android:id="@+id/viewRadarRing"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_radar_ring" />
+
+                    <ImageView
+                        android:id="@+id/ivMascotRadar"
+                        android:layout_width="92dp"
+                        android:layout_height="86dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/fixbot_name"
+                        android:src="@drawable/ic_mascot_fixbot_radar" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvWaitingQuotes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:text="@string/fixbot_radar_searching"
                     android:textColor="@color/primary"

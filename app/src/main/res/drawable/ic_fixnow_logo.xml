@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Deep FixNow Navy geometric shield -->
+    <path
+        android:fillColor="#FF00378D"
+        android:pathData="M24,3 L41,9.5 C42.2,10 43,11.1 43,12.4 L43,24.2 C43,34.4 35.4,41.8 25.1,44.7 C24.4,44.9 23.6,44.9 22.9,44.7 C12.6,41.8 5,34.4 5,24.2 L5,12.4 C5,11.1 5.8,10 7,9.5 L24,3 Z" />
+
+    <!-- Right-half royal blue facet for subtle dimensional depth -->
+    <path
+        android:fillColor="#FF0D5AD1"
+        android:pathData="M24,5.4 L40.5,11.7 L40.5,24.0 C40.5,32.9 33.8,39.5 24,42.3 L24,5.4 Z" />
+
+    <!-- Crisp inner highlight edge -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M24,5.2 L39.8,11.2 C40.5,11.5 41,12.2 41,13.0 L41,24.0 C41,33.1 34.1,39.8 24.5,42.5 C24.2,42.6 23.8,42.6 23.5,42.5 C13.9,39.8 7,33.1 7,24.0 L7,13.0 C7,12.2 7.5,11.5 8.2,11.2 L24,5.2 Z" />
+
+    <!-- Precision white wrench -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16.3,13.6 C14.5,14.6 13.3,16.5 13.3,18.7 C13.3,21.0 14.7,23.0 16.7,23.9 L16.7,33.5 C16.7,34.7 17.7,35.7 18.9,35.7 C20.1,35.7 21.1,34.7 21.1,33.5 L21.1,23.9 C23.1,23.0 24.5,21.0 24.5,18.7 C24.5,16.5 23.3,14.6 21.5,13.6 L21.5,18.3 L18.9,19.8 L16.3,18.3 Z" />
+
+    <!-- Energetic FixNow Orange lightning bolt -->
+    <path
+        android:fillColor="#FFFF8524"
+        android:pathData="M31.6,12.2 L23.4,24.4 L28.4,24.4 L26.0,36.2 L35.4,22.0 L30.2,22.0 Z" />
+
+    <!-- Subtle warm highlight facet on bolt -->
+    <path
+        android:fillColor="#FFFFB347"
+        android:pathData="M31.6,12.2 L23.4,24.4 L27.0,24.4 L31.6,12.2 Z" />
+
+</vector>

@@ -3,7 +3,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- FixNow M3 Expressive Tokens (Stitch Design System) -->
+    <!-- FixNow M3 Expressive Brand Tokens (Light) -->
     <color name="primary">#00378D</color>
     <color name="primary_container">#0A4DBA</color>
     <color name="primary_dark">#083582</color>
@@ -49,6 +49,9 @@
     <color name="badge_green_fg">#2E7D32</color>
     <color name="badge_blue_bg">#E3F2FD</color>
     <color name="badge_blue_fg">#1565C0</color>
+    <color name="price_box_success_bg">#ECFDF5</color>
+    <color name="price_box_success_border">#A7F3D0</color>
+    <color name="price_box_success_fg">#047857</color>
 
     <!-- FixBot Mascot & Semantic Pill Tokens -->
     <color name="mascot_visor_bg">#0B192C</color>
@@ -60,7 +63,7 @@
     <color name="pill_success_fg">#00695C</color>
     <color name="surface_dark_radar">#10203A</color>
 
-    <!-- Service Category Pastel Badges (Stitch Screen 1) -->
+    <!-- Service Category Pastel Badges -->
     <color name="cat_dien_bg">#FFF8E1</color>
     <color name="cat_dien_fg">#E65100</color>
     <color name="cat_nuoc_bg">#E0F7FA</color>
@@ -71,4 +74,20 @@
     <color name="cat_may_tinh_fg">#6A1B9A</color>
     <color name="cat_gia_dung_bg">#EFEBE9</color>
     <color name="cat_gia_dung_fg">#4E342E</color>
+
+    <!-- Shared Visual & Motion Tokens -->
+    <color name="hero_gradient_start">#002A6E</color>
+    <color name="hero_gradient_mid">#00378D</color>
+    <color name="hero_gradient_end">#0D5AD1</color>
+    <color name="hero_accent_glow">#26FFFFFF</color>
+    <color name="hero_accent_orange">#33FF8524</color>
+    <color name="shimmer_base">#E1E8F8</color>
+    <color name="shimmer_highlight">#F4F7FF</color>
+    <color name="radar_ring_stroke">#FF6F00</color>
+    <color name="radar_ring_fill">#22FF6F00</color>
+    <color name="scanner_laser_edge">#00FF8524</color>
+    <color name="scanner_laser_core">#FFFF8524</color>
+    <color name="scanner_laser_cyan">#FF38BDF8</color>
+    <color name="drag_handle_color">#C3C6D5</color>
+    <color name="splash_bg">#00378D</color>
 </resources>

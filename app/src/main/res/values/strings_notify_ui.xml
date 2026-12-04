@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification Center BottomSheet -->
+    <string name="notify_center_title">Thông báo FixNow</string>
+    <string name="notify_center_mark_all_read">Đọc tất cả</string>
+    <string name="notify_center_empty_title">Chưa có thông báo mới</string>
+    <string name="notify_center_empty_subtitle">FixBot sẽ báo ngay khi có báo giá, cập nhật đơn hoặc việc mới gần bạn.</string>
+    <string name="notify_center_unread_count">%1$d chưa đọc</string>
+    <string name="notify_center_all_read">Tất cả đã đọc</string>
+
+    <!-- Relative Time Labels -->
+    <string name="notify_time_just_now">Vừa xong</string>
+    <string name="notify_time_minutes_ago">%1$d phút trước</string>
+    <string name="notify_time_hours_ago">%1$d giờ trước</string>
+    <string name="notify_time_days_ago">%1$d ngày trước</string>
+
+    <!-- Android Notification Channel & System Alerts -->
+    <string name="notify_channel_alerts_name">Thông báo FixNow</string>
+    <string name="notify_channel_alerts_desc">Cập nhật báo giá mới, trạng thái đơn sửa chữa và việc quanh 5km</string>
+
+    <!-- Banner & Item Actions -->
+    <string name="notify_banner_default_action">Xem ngay</string>
+    <string name="notify_item_open_request">Xem tiến độ đơn</string>
+
+    <!-- Confirm BottomSheet Defaults -->
+    <string name="notify_confirm_default_ok">Xác nhận</string>
+    <string name="notify_confirm_default_cancel">Hủy</string>
+
+    <!-- Foreground Tracking Service Notification -->
+    <string name="notify_tracking_channel_name">Định vị thợ FixNow</string>
+    <string name="notify_tracking_channel_desc">Theo dõi vị trí thợ đang di chuyển tới khách hàng</string>
+    <string name="notify_tracking_title">FixNow • Đang trực tiếp dẫn đường</string>
+    <string name="notify_tracking_text">Hệ thống đang định vị và cập nhật vị trí thợ cho khách hàng</string>
+</resources>

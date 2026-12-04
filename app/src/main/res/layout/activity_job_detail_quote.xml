@@ -103,7 +103,7 @@
                         android:id="@+id/playerJobVideo"
                         android:layout_width="match_parent"
                         android:layout_height="220dp"
-                        android:background="#000000"
+                        android:background="@color/black"
                         app:show_buffering="when_playing"
                         app:use_controller="true" />
                 </LinearLayout>
@@ -222,7 +222,7 @@
                 app:cardBackgroundColor="@color/pill_success_bg"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#A5D6A7"
+                app:strokeColor="@color/tertiary_container"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -270,7 +270,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="180.000 ₫ – 300.000 ₫"
-                            android:textColor="@color/tertiary"
+                            android:textColor="@color/pill_success_fg"
                             android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -464,7 +464,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="center"
-                    android:indeterminateTint="@color/white"
+                    android:indeterminateTint="@color/on_secondary"
                     android:visibility="gone" />
             </FrameLayout>
 

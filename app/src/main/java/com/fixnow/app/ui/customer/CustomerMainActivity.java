@@ -8,7 +8,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -16,6 +15,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
@@ -27,12 +28,15 @@ import com.fixnow.app.data.model.NhaTro;
 import com.fixnow.app.data.model.OnlineTechnician;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.databinding.ActivityCustomerMainBinding;
-import com.fixnow.app.ui.auth.LoginActivity;
+import com.fixnow.app.ui.common.FixNowToast;
+import com.fixnow.app.ui.common.NotificationCenterBottomSheet;
+import com.fixnow.app.ui.common.NotificationInboxStore;
 import com.fixnow.app.ui.profile.ProfileActivity;
 import com.fixnow.app.ui.viewmodel.CustomerMainViewModel;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.OsmMapHelper;
+import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -45,6 +49,8 @@ import java.util.Locale;
 import java.util.Objects;
 
 public class CustomerMainActivity extends AppCompatActivity {
+
+    private static final String TAG_NOTIFICATIONS_SHEET = "notifications";
 
     private ActivityCustomerMainBinding binding;
     private CustomerMainViewModel viewModel;
@@ -64,6 +70,16 @@ public class CustomerMainActivity extends AppCompatActivity {
     private boolean isUpdatingChipSelection = false;
     private AlertDialog activeAddPropertyDialog;
 
+    private final FragmentManager.FragmentLifecycleCallbacks notificationSheetCallbacks =
+            new FragmentManager.FragmentLifecycleCallbacks() {
+                @Override
+                public void onFragmentDestroyed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                    if (f instanceof NotificationCenterBottomSheet) {
+                        refreshNotificationBadge();
+                    }
+                }
+            };
+
     private final ActivityResultLauncher<Intent> profileLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && !isFinishing() && !isDestroyed()) {
@@ -77,7 +93,7 @@ public class CustomerMainActivity extends AppCompatActivity {
                     return;
                 }
                 if (LocationHelper.hasLocationPermission(this)) {
-                    refreshDeviceLocationOnMap();
+                    refreshDeviceLocationOnMap(false);
                 }
             });
 
@@ -88,11 +104,13 @@ public class CustomerMainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         viewModel = new ViewModelProvider(this).get(CustomerMainViewModel.class);
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(notificationSheetCallbacks, false);
 
         setupUI();
         observeViewModel();
         initLocationAndMap();
         viewModel.loadUserProfile();
+        refreshNotificationBadge();
     }
 
     @Override
@@ -108,19 +126,42 @@ public class CustomerMainActivity extends AppCompatActivity {
     }
 
     private void setupUI() {
-        // 5 Category Quick-Action Cards
+        // 2-Row Service Category Grid + Quick AI Scan Tile with Press-Scale Feedback
         binding.cardCatDien.setOnClickListener(v -> openCreateRequest(Constants.CAT_DIEN));
         binding.cardCatNuoc.setOnClickListener(v -> openCreateRequest(Constants.CAT_NUOC));
         binding.cardCatDieuHoa.setOnClickListener(v -> openCreateRequest(Constants.CAT_DIEU_HOA));
         binding.cardCatMayTinh.setOnClickListener(v -> openCreateRequest(Constants.CAT_MAY_TINH));
         binding.cardCatGiaDung.setOnClickListener(v -> openCreateRequest(Constants.CAT_GIA_DUNG));
+        binding.cardCatAiScan.setOnClickListener(v -> openCreateRequest(null));
+
+        UiMotionHelper.attachPressScale(binding.cardCatDien);
+        UiMotionHelper.attachPressScale(binding.cardCatNuoc);
+        UiMotionHelper.attachPressScale(binding.cardCatDieuHoa);
+        UiMotionHelper.attachPressScale(binding.cardCatMayTinh);
+        UiMotionHelper.attachPressScale(binding.cardCatGiaDung);
+        UiMotionHelper.attachPressScale(binding.cardCatAiScan);
+        UiMotionHelper.attachPressScale(binding.btnQuickAiScan);
+        UiMotionHelper.attachPressScale(binding.btnNotificationBell);
+        UiMotionHelper.attachPressScale(binding.cardUserAvatar);
+        UiMotionHelper.attachPressScale(binding.btnLocateMe);
+
+        // Notification Center Bell CTA
+        binding.btnNotificationBell.setOnClickListener(v -> {
+            if (!isFinishing() && !isDestroyed()
+                    && getSupportFragmentManager().findFragmentByTag(TAG_NOTIFICATIONS_SHEET) == null) {
+                NotificationCenterBottomSheet.newInstance()
+                        .show(getSupportFragmentManager(), TAG_NOTIFICATIONS_SHEET);
+            }
+        });
 
         // Profile Avatar CTA
-        binding.cardUserAvatar.setOnClickListener(v ->
-                profileLauncher.launch(new Intent(CustomerMainActivity.this, ProfileActivity.class)));
+        binding.cardUserAvatar.setOnClickListener(v -> openProfileScreen());
 
         // Hero AI Scan CTA
         binding.btnQuickAiScan.setOnClickListener(v -> openCreateRequest(null));
+
+        // Floating Locate Me CTA over MapView
+        binding.btnLocateMe.setOnClickListener(v -> handleLocateMeClick());
 
         // Add landlord property CTA
         binding.btnAddProperty.setOnClickListener(v -> showAddPropertyDialog());
@@ -128,7 +169,7 @@ public class CustomerMainActivity extends AppCompatActivity {
         // Active request tracking navigation
         binding.btnViewActiveRequest.setOnClickListener(v -> openActiveTrackingScreen());
 
-        // Bottom Navigation
+        // Bottom Navigation (Profile tab replaces accidental Logout)
         binding.bottomNavCustomer.setSelectedItemId(R.id.nav_home);
         binding.bottomNavCustomer.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
@@ -141,19 +182,45 @@ public class CustomerMainActivity extends AppCompatActivity {
                 } else {
                     Snackbar.make(binding.getRoot(), R.string.no_active_order_hint, Snackbar.LENGTH_LONG)
                             .setAnchorView(binding.bottomNavCustomer)
-                            .setAction("Tạo đơn", v -> openCreateRequest(null))
+                            .setAction(R.string.customer_no_active_order_action, v -> openCreateRequest(null))
                             .show();
                 }
                 return false;
             } else if (itemId == R.id.nav_warranty) {
                 startActivity(new Intent(CustomerMainActivity.this, WarrantyHistoryActivity.class));
+                UiMotionHelper.applyForwardTransition(this);
                 return false;
-            } else if (itemId == R.id.nav_logout) {
-                showLogoutConfirmationDialog();
+            } else if (itemId == R.id.nav_profile) {
+                openProfileScreen();
                 return false;
             }
             return false;
         });
+    }
+
+    private void openProfileScreen() {
+        profileLauncher.launch(new Intent(CustomerMainActivity.this, ProfileActivity.class));
+        UiMotionHelper.applyForwardTransition(this);
+    }
+
+    private void refreshNotificationBadge() {
+        if (binding == null) {
+            return;
+        }
+        int unread = NotificationInboxStore.getUnreadCount(this);
+        binding.viewNotificationUnreadDot.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void handleLocateMeClick() {
+        if (LocationHelper.hasLocationPermission(this)) {
+            refreshDeviceLocationOnMap(true);
+        } else {
+            FixNowToast.showWarning(this, R.string.perm_location_denied);
+            locationPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
     }
 
     private void observeViewModel() {
@@ -193,7 +260,12 @@ public class CustomerMainActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, msg -> {
             if (msg != null && !msg.isEmpty()) {
-                Toast.makeText(CustomerMainActivity.this, msg, Toast.LENGTH_SHORT).show();
+                if (msg.toLowerCase(Locale.getDefault()).contains("lỗi")
+                        || msg.toLowerCase(Locale.getDefault()).contains("không thể")) {
+                    FixNowToast.showError(CustomerMainActivity.this, msg);
+                } else {
+                    FixNowToast.showSuccess(CustomerMainActivity.this, msg);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -233,6 +305,7 @@ public class CustomerMainActivity extends AppCompatActivity {
             Intent intent = new Intent(CustomerMainActivity.this, RequestTrackingActivity.class);
             intent.putExtra(RequestTrackingActivity.EXTRA_REQUEST_ID, activeRequestId);
             startActivity(intent);
+            UiMotionHelper.applyForwardTransition(this);
         }
     }
 
@@ -261,12 +334,13 @@ public class CustomerMainActivity extends AppCompatActivity {
         }
 
         startActivity(intent);
+        UiMotionHelper.applyForwardTransition(this);
     }
 
     private void initLocationAndMap() {
         renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
         if (LocationHelper.hasLocationPermission(this)) {
-            refreshDeviceLocationOnMap();
+            refreshDeviceLocationOnMap(false);
         } else {
             locationPermissionLauncher.launch(new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -275,7 +349,7 @@ public class CustomerMainActivity extends AppCompatActivity {
         }
     }
 
-    private void refreshDeviceLocationOnMap() {
+    private void refreshDeviceLocationOnMap(boolean forceRecenter) {
         LocationHelper.getCurrentLocation(this, (latitude, longitude, isFallback) -> {
             if (isFinishing() || isDestroyed()) {
                 return;
@@ -285,8 +359,12 @@ public class CustomerMainActivity extends AppCompatActivity {
             this.hasDeviceLocation = !isFallback;
 
             NhaTro currentSelected = viewModel.getSelectedProperty().getValue();
-            if (currentSelected == null || currentSelected.getViDo() == 0.0 || currentSelected.getKinhDo() == 0.0) {
+            if (forceRecenter || currentSelected == null
+                    || currentSelected.getViDo() == 0.0 || currentSelected.getKinhDo() == 0.0) {
                 renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
+                if (forceRecenter) {
+                    FixNowToast.showInfo(this, R.string.customer_locate_me_toast);
+                }
             }
         });
     }
@@ -621,21 +699,6 @@ public class CustomerMainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private void showLogoutConfirmationDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.logout_confirm_title)
-                .setMessage(R.string.logout_confirm_message)
-                .setPositiveButton(R.string.action_logout, (dialog, which) -> {
-                    viewModel.logout();
-                    Intent intent = new Intent(CustomerMainActivity.this, LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
-    }
-
     private void showActiveRequestBanner(YeuCauSuaChua req) {
         binding.cardActiveRequest.setVisibility(View.VISIBLE);
         String desc = req.getMoTaSuCo();
@@ -651,11 +714,13 @@ public class CustomerMainActivity extends AppCompatActivity {
             binding.tvActiveRequestStatus.setTextColor(getColor(R.color.pill_success_fg));
             binding.btnViewActiveRequest.setText(R.string.cta_complete_warranty);
             binding.btnViewActiveRequest.setBackgroundTintList(getColorStateList(R.color.tertiary_container));
+            binding.btnViewActiveRequest.setTextColor(getColor(R.color.on_tertiary_container));
         } else {
             binding.tvActiveRequestStatus.setBackgroundResource(R.drawable.bg_pill_primary_tonal);
             binding.tvActiveRequestStatus.setTextColor(getColor(R.color.primary));
             binding.btnViewActiveRequest.setText("THEO DÕI BÁO GIÁ & TIẾN ĐỘ");
             binding.btnViewActiveRequest.setBackgroundTintList(getColorStateList(R.color.primary));
+            binding.btnViewActiveRequest.setTextColor(getColor(R.color.on_primary));
 
             if (Constants.STATUS_CHO_BAO_GIA.equals(status)) {
                 binding.tvActiveRequestStatus.setText("ĐANG CHỜ BÁO GIÁ");
@@ -674,6 +739,7 @@ public class CustomerMainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshNotificationBadge();
         if (binding.mapViewCustomer != null) {
             binding.mapViewCustomer.onResume();
         }
@@ -690,6 +756,7 @@ public class CustomerMainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(notificationSheetCallbacks);
         if (activeAddPropertyDialog != null && activeAddPropertyDialog.isShowing()) {
             activeAddPropertyDialog.dismiss();
             activeAddPropertyDialog = null;

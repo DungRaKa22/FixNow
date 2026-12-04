@@ -1,12 +1,12 @@
 package com.fixnow.app.ui.customer;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,7 +18,10 @@ import com.fixnow.app.data.model.BaoHanhDanhGia;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.DialogCompleteAndReviewBinding;
+import com.fixnow.app.ui.common.FixNowBanner;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.CompleteReviewViewModel;
+import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 
@@ -133,6 +136,7 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
 
     private void setupListeners() {
         binding.btnConfirmReview.setOnClickListener(v -> submitReview());
+        UiMotionHelper.attachPressScale(binding.btnConfirmReview);
 
         setupQuickReviewChip(binding.chipDungGio, getString(R.string.review_chip_on_time));
         setupQuickReviewChip(binding.chipTayNgheGioi, getString(R.string.review_chip_skilled));
@@ -147,7 +151,17 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
         viewModel.getCompletedWarranty().observe(getViewLifecycleOwner(), result -> {
             if (result != null) {
                 viewModel.clearCompletedWarranty();
-                Toast.makeText(requireContext(), "Đã nghiệm thu và kích hoạt bảo hành điện tử thành công!", Toast.LENGTH_LONG).show();
+                Activity hostActivity = getActivity();
+                if (hostActivity != null && !hostActivity.isFinishing() && !hostActivity.isDestroyed()) {
+                    FixNowBanner.show(
+                            hostActivity,
+                            FixNowBanner.Type.SUCCESS,
+                            getString(R.string.warranty_review_success_title),
+                            getString(R.string.warranty_review_success_msg)
+                    );
+                } else {
+                    FixNowToast.showSuccess(requireContext(), R.string.warranty_review_success_msg);
+                }
                 if (listener != null) {
                     listener.onCompleted(result);
                 }
@@ -157,7 +171,7 @@ public class CompleteAndReviewDialog extends BottomSheetDialogFragment {
 
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), msg -> {
             if (msg != null && !msg.isEmpty()) {
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                FixNowToast.showError(requireContext(), msg);
                 viewModel.clearErrorMessage();
             }
         });

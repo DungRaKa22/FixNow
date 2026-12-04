@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom Navigation -->
+    <string name="nav_profile">Hồ sơ</string>
+
+    <!-- Customer Home Top Bar & Quick Actions -->
+    <string name="customer_notifications_desc">Trung tâm thông báo</string>
+    <string name="customer_brand_logo_desc">Logo FixNow</string>
+    <string name="customer_locate_me_desc">Định vị vị trí của tôi</string>
+    <string name="customer_locate_me_toast">Đã đưa bản đồ về vị trí hiện tại của bạn</string>
+    <string name="customer_cat_ai_quick">Chẩn đoán AI</string>
+    <string name="customer_cat_ai_sub">Quét lỗi ngay</string>
+    <string name="customer_no_active_order_action">Tạo đơn</string>
+
+    <!-- Create Request 3-Step Progress & Quick Issue Chips -->
+    <string name="create_step_1">Mô tả &amp; Ảnh</string>
+    <string name="create_step_2">AI Định giá</string>
+    <string name="create_step_3">Tìm thợ 5km</string>
+    <string name="create_quick_issues_label">Sự cố phổ biến — chạm để điền nhanh:</string>
+    <string name="create_camera_open_error">Không thể mở Camera, vui lòng chọn ảnh từ Thư viện</string>
+
+    <!-- Request Tracking & Quote Notifications -->
+    <string name="tracking_missing_id">Không tìm thấy mã yêu cầu</string>
+    <string name="tracking_quote_banner_title">Có báo giá mới từ thợ!</string>
+    <string name="tracking_quote_banner_msg">Nhấn xem ngay để so sánh giá và chọn thợ phù hợp nhất.</string>
+    <string name="tracking_quote_banner_msg_detail">%1$s báo giá %2$s — nhấn để so sánh ngay.</string>
+    <string name="tracking_quote_banner_action">Xem báo giá</string>
+    <string name="tracking_status_banner_title">Cập nhật tiến độ sửa chữa</string>
+    <string name="tracking_status_accepted_msg">Đã chốt thợ thành công! Thợ đang di chuyển tới chỗ bạn.</string>
+    <string name="tracking_status_repairing_msg">Thợ đã tới nơi và đang tiến hành sửa chữa.</string>
+    <string name="tracking_status_ready_review_msg">Thợ đã hoàn tất! Vui lòng nghiệm thu và nhận bảo hành điện tử.</string>
+    <string name="tracking_status_completed_msg">Đơn sửa chữa đã hoàn tất và kích hoạt bảo hành điện tử.</string>
+    <string name="tracking_status_cancelled_msg">Yêu cầu sửa chữa đã được hủy.</string>
+    <string name="tracking_eta_waiting">Đang cập nhật GPS thợ…</string>
+    <string name="tracking_eta_live">Cách %1$.1f km • ~%2$d phút</string>
+    <string name="tracking_confirm_accept_title">Xác nhận chọn thợ</string>
+    <string name="tracking_confirm_accept_msg">Bạn có chắc chắn muốn chọn thợ %1$s với mức giá thỏa thuận %2$s không?</string>
+    <string name="tracking_confirm_accept_ok">Chốt thợ ngay</string>
+    <string name="tracking_confirm_accept_cancel">Xem lại</string>
+    <string name="tracking_confirm_cancel_title">Hủy yêu cầu sửa chữa?</string>
+    <string name="tracking_confirm_cancel_msg">Bạn có chắc chắn muốn hủy yêu cầu sửa chữa này không? Các thợ sẽ không thể gửi thêm báo giá.</string>
+    <string name="tracking_confirm_cancel_ok">Hủy yêu cầu</string>
+    <string name="tracking_confirm_cancel_keep">Giữ lại</string>
+    <string name="tracking_review_thanks">Cảm ơn bạn đã đánh giá dịch vụ!</string>
+    <string name="tracking_no_tech_phone">Chưa có số điện thoại của thợ</string>
+    <string name="tracking_dialer_unsupported">Thiết bị không hỗ trợ mở trình quay số</string>
+
+    <!-- Warranty History & Review Bottom Sheet -->
+    <string name="warranty_guarantee_seal">FIXNOW GUARANTEE</string>
+    <string name="warranty_cert_title">CHỨNG NHẬN BẢO HÀNH SỐ</string>
+    <string name="warranty_no_tech_phone">Không có số điện thoại thợ cho phiếu này</string>
+    <string name="warranty_dialer_unsupported">Thiết bị không hỗ trợ gọi điện: %1$s</string>
+    <string name="warranty_review_success_title">Bảo hành điện tử đã kích hoạt!</string>
+    <string name="warranty_review_success_msg">Đã nghiệm thu và lưu chứng nhận bảo hành offline trong máy.</string>
+</resources>

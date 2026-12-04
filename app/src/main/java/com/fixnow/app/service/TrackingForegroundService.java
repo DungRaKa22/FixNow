@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -18,6 +19,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
 import com.fixnow.app.R;
+import com.fixnow.app.ui.technician.ActiveJobProgressActivity;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.LocationHelper;
 import com.google.android.gms.location.FusedLocationProviderClient;
@@ -89,10 +91,10 @@ public class TrackingForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "Định vị thợ FixNow",
+                    getString(R.string.notify_tracking_channel_name),
                     NotificationManager.IMPORTANCE_LOW
             );
-            channel.setDescription("Theo dõi vị trí thợ đang di chuyển tới khách hàng");
+            channel.setDescription(getString(R.string.notify_tracking_channel_desc));
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
@@ -101,11 +103,29 @@ public class TrackingForegroundService extends Service {
     }
 
     private void startForegroundServiceWithNotification() {
+        Intent tapIntent = new Intent(this, ActiveJobProgressActivity.class);
+        if (requestId != null && !requestId.trim().isEmpty()) {
+            tapIntent.putExtra(EXTRA_REQUEST_ID, requestId.trim());
+            tapIntent.putExtra("requestId", requestId.trim());
+        }
+        tapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+        PendingIntent contentIntent = PendingIntent.getActivity(
+                this,
+                NOTIFICATION_ID,
+                tapIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("FixNow - Đang trực tiếp dẫn đường")
-                .setContentText("Hệ thống đang định vị và cập nhật vị trí thợ cho khách hàng")
-                .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                .setContentTitle(getString(R.string.notify_tracking_title))
+                .setContentText(getString(R.string.notify_tracking_text))
+                .setSmallIcon(R.drawable.ic_fixnow_notification)
+                .setColor(ContextCompat.getColor(this, R.color.primary))
+                .setContentIntent(contentIntent)
                 .setOngoing(true)
+                .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build();
 

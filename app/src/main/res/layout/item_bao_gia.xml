@@ -4,10 +4,10 @@
     android:id="@+id/cardBaoGia"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="14dp"
     app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="3dp"
     app:strokeColor="@color/outline_variant"
     app:strokeWidth="1dp">
 
@@ -54,8 +54,8 @@
         <!-- Circular Tech Initial Avatar -->
         <TextView
             android:id="@+id/tvTechInitial"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:background="@drawable/bg_stepper_circle_active"
             android:gravity="center"
             android:text="H"
@@ -81,6 +81,8 @@
                 android:id="@+id/tvTechName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Nguyễn Văn Hùng"
                 android:textColor="@color/on_surface"
                 android:textSize="15sp"
@@ -190,17 +192,19 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Cost Breakdown / Materials -->
+        <!-- Rounded Soft Cost Breakdown / Materials -->
         <TextView
             android:id="@+id/tvCostBreakdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@color/surface_container_low"
-            android:padding="10dp"
+            android:background="@drawable/bg_card_rounded_soft"
+            android:lineSpacingExtra="2dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
             android:text="Công thay 100k + Aptomat LiOA 32A chính hãng bảo hành 6 tháng"
             android:textColor="@color/text_primary"
-            android:textSize="12sp"
+            android:textSize="12.5sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/layoutTechHeader" />
@@ -211,10 +215,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_pill_danger"
+            android:background="@drawable/bg_safety_box_danger"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="10dp"
+            android:paddingStart="12dp"
             android:paddingTop="8dp"
             android:paddingEnd="12dp"
             android:paddingBottom="8dp"
@@ -246,11 +250,11 @@
             android:id="@+id/btnAcceptQuote"
             style="@style/Widget.FixNow.PrimaryButton"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginTop="12dp"
-            android:minHeight="46dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:minHeight="48dp"
             android:text="@string/cta_accept_technician"
-            android:textSize="13sp"
+            android:textSize="13.5sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

@@ -1,16 +1,15 @@
 package com.fixnow.app.ui.technician;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.MediaItem;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -20,8 +19,10 @@ import com.fixnow.app.R;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityJobDetailQuoteBinding;
+import com.fixnow.app.ui.common.FixNowToast;
 import com.fixnow.app.ui.viewmodel.JobDetailQuoteViewModel;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
+import com.fixnow.app.utils.UiMotionHelper;
 
 import java.util.Locale;
 
@@ -56,7 +57,7 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
         distanceKm = getIntent().getDoubleExtra("distanceKm", 1.0);
 
         if (job == null) {
-            Toast.makeText(this, "Không tìm thấy dữ liệu yêu cầu", Toast.LENGTH_SHORT).show();
+            FixNowToast.showError(this, R.string.tech_quote_job_missing);
             finish();
             return;
         }
@@ -191,7 +192,11 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
 
         viewModel.getToastMessage().observe(this, message -> {
             if (message != null && !message.isEmpty()) {
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                if (message.contains("thành công") || message.contains("Đã gửi")) {
+                    FixNowToast.showSuccess(this, message);
+                } else {
+                    FixNowToast.showError(this, message);
+                }
                 viewModel.clearToastMessage();
             }
         });
@@ -200,12 +205,17 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
             if (quoteId != null) {
                 viewModel.clearSubmitSuccessQuoteId();
                 finish();
+                UiMotionHelper.applyBackTransition(this);
             }
         });
     }
 
     private void setupListeners() {
-        binding.toolbarJobQuote.setNavigationOnClickListener(v -> finish());
+        binding.toolbarJobQuote.setNavigationOnClickListener(v -> {
+            finish();
+            UiMotionHelper.applyBackTransition(this);
+        });
+        UiMotionHelper.attachPressScale(binding.btnSubmitQuotation);
         binding.btnSubmitQuotation.setOnClickListener(v -> submitQuote());
 
         binding.chipEta10.setOnClickListener(v -> binding.etEtaMinutes.setText("10"));
@@ -253,20 +263,20 @@ public class JobDetailQuoteActivity extends AppCompatActivity {
         switch (feedback.level) {
             case IN_AI_RANGE:
                 bgColor = ContextCompat.getColor(this, R.color.pill_success_bg);
-                strokeColor = Color.parseColor("#A5D6A7");
                 textColor = ContextCompat.getColor(this, R.color.pill_success_fg);
+                strokeColor = ColorUtils.setAlphaComponent(textColor, 96);
                 mascotRes = R.drawable.ic_mascot_fixbot_scan;
                 break;
             case SLIGHTLY_HIGH:
                 bgColor = ContextCompat.getColor(this, R.color.pill_warning_bg);
-                strokeColor = Color.parseColor("#FFCC80");
                 textColor = ContextCompat.getColor(this, R.color.pill_warning_fg);
+                strokeColor = ColorUtils.setAlphaComponent(textColor, 96);
                 mascotRes = R.drawable.ic_mascot_fixbot_alert;
                 break;
             case OVER_PRICE_ALERT:
                 bgColor = ContextCompat.getColor(this, R.color.pill_danger_bg);
-                strokeColor = Color.parseColor("#EF9A9A");
                 textColor = ContextCompat.getColor(this, R.color.pill_danger_fg);
+                strokeColor = ColorUtils.setAlphaComponent(textColor, 96);
                 mascotRes = R.drawable.ic_mascot_fixbot_alert;
                 break;
             case NO_AI_REF:

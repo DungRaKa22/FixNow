@@ -124,7 +124,7 @@
                 app:cardBackgroundColor="@color/pill_success_bg"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#A5D6A7"
+                app:strokeColor="@color/tertiary_container"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -153,7 +153,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Biên Bản Nghiệm Thu &amp; Bảo Hành Điện Tử"
-                            android:textColor="@color/tertiary"
+                            android:textColor="@color/on_surface"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -307,6 +307,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="1 tháng"
+                    android:textColor="@color/on_surface"
                     android:textSize="12sp" />
 
                 <RadioButton
@@ -316,6 +317,7 @@
                     android:layout_weight="1"
                     android:checked="true"
                     android:text="3 tháng"
+                    android:textColor="@color/on_surface"
                     android:textSize="12sp" />
 
                 <RadioButton
@@ -324,6 +326,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="6 tháng"
+                    android:textColor="@color/on_surface"
                     android:textSize="12sp" />
 
                 <RadioButton
@@ -332,6 +335,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="12 tháng"
+                    android:textColor="@color/on_surface"
                     android:textSize="12sp" />
             </RadioGroup>
 
@@ -377,7 +381,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="center"
-                    android:indeterminateTint="@color/white"
+                    android:indeterminateTint="@color/on_secondary"
                     android:visibility="gone" />
             </FrameLayout>
 

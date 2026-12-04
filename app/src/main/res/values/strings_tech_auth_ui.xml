@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Login & Onboarding Walkthrough -->
+    <string name="login_explore_onboarding">Khám phá FixNow (3 bước)</string>
+    <string name="onboarding_skip">Bỏ qua</string>
+    <string name="onboarding_prev">Quay lại</string>
+    <string name="onboarding_next">Tiếp theo</string>
+    <string name="onboarding_start">Bắt đầu ngay</string>
+    <string name="onboarding_step_badge">Bước %1$d / 3</string>
+
+    <string name="onboarding_slide1_title">Chẩn đoán lỗi tức thì với Vision AI</string>
+    <string name="onboarding_slide1_desc">Chụp ảnh hoặc quay video sự cố — FixBot AI tự động nhận diện hỏng hóc, cảnh báo an toàn và ước tính khung giá minh bạch.</string>
+    <string name="onboarding_slide1_point1">Nhận diện sự cố Điện, Nước, Điều hòa, Máy tính, Gia dụng</string>
+    <string name="onboarding_slide1_point2">Cảnh báo rủi ro an toàn điện nước trước khi thợ tới</string>
+
+    <string name="onboarding_slide2_title">Phát sóng 5km &amp; Báo giá minh bạch</string>
+    <string name="onboarding_slide2_desc">Kết nối trực tiếp thợ xác thực trong bán kính 5km. So sánh báo giá trọn gói đối chiếu chuẩn AI, theo dõi GPS trực tiếp.</string>
+    <string name="onboarding_slide2_point1">Nhiều thợ gửi báo giá cạnh tranh, không phí ẩn</string>
+    <string name="onboarding_slide2_point2">Đánh dấu rõ mức giá chuẩn khung AI hay vượt ngưỡng</string>
+
+    <string name="onboarding_slide3_title">Nghiệm thu &amp; Bảo hành điện tử Offline</string>
+    <string name="onboarding_slide3_desc">Mọi đơn hoàn tất đều có ảnh nghiệm thu và phiếu bảo hành điện tử lưu sẵn ngay trên máy, tra cứu mọi lúc không cần mạng.</string>
+    <string name="onboarding_slide3_point1">Sổ bảo hành điện tử lưu offline an toàn trên thiết bị</string>
+    <string name="onboarding_slide3_point2">Gọi lại thợ hoặc yêu cầu bảo hành chỉ với 1 chạm</string>
+
+    <!-- Profile: Appearance, Guide & Logout -->
+    <string name="profile_appearance_title">Giao diện hiển thị</string>
+    <string name="profile_appearance_subtitle">Tùy chọn chế độ Sáng, Tối hoặc đồng bộ theo hệ thống</string>
+    <string name="profile_theme_mode_light">Sáng</string>
+    <string name="profile_theme_mode_dark">Tối</string>
+    <string name="profile_theme_mode_system">Hệ thống</string>
+
+    <string name="profile_guide_title">Xem hướng dẫn FixNow</string>
+    <string name="profile_guide_subtitle">Khám phá 3 bước chẩn đoán AI, báo giá 5km &amp; bảo hành</string>
+
+    <string name="profile_logout_title">Đăng xuất tài khoản</string>
+    <string name="profile_logout_subtitle">Thoát phiên hiện tại và quay lại màn hình đăng nhập</string>
+
+    <!-- Technician Main Dashboard -->
+    <string name="tech_notifications_desc">Trung tâm thông báo</string>
+    <string name="tech_recenter_map_desc">Về vị trí hiện tại</string>
+    <string name="tech_kpi_nearby_format">%1$d đơn quanh 5km</string>
+    <string name="tech_kpi_history_cta">Thu nhập</string>
+    <string name="tech_radar_online">Trực tuyến</string>
+    <string name="tech_radar_offline">Tạm nghỉ</string>
+    <string name="tech_banner_new_job_title">Có đơn mới quanh bán kính 5km!</string>
+    <string name="tech_banner_new_job_msg">Phát hiện %1$d yêu cầu sửa chữa đang chờ bạn báo giá.</string>
+    <string name="tech_banner_new_job_action">Xem đơn</string>
+    <string name="tech_banner_assigned_title">Khách hàng đã chốt đơn của bạn!</string>
+    <string name="tech_banner_assigned_msg">Đơn #%1$s tại %2$s đang chờ bạn di chuyển tới.</string>
+    <string name="tech_banner_assigned_action">Mở đơn ngay</string>
+    <string name="tech_drag_hint">Kéo lên để xem thêm đơn</string>
+
+    <!-- Technician Quote & Progress -->
+    <string name="tech_quote_job_missing">Không tìm thấy dữ liệu yêu cầu</string>
+    <string name="tech_active_job_missing">Không tìm thấy thông tin đơn</string>
+    <string name="tech_active_no_phone">Chưa có số điện thoại khách hàng</string>
+    <string name="tech_active_no_dialer">Thiết bị không hỗ trợ ứng dụng gọi điện</string>
+    <string name="tech_active_camera_fallback">Không thể mở Camera, bạn có thể chọn ảnh từ Thư viện</string>
+</resources>

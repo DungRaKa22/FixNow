@@ -7,9 +7,9 @@
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
     app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="18dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="2dp"
-    app:strokeColor="#00897B"
+    app:strokeColor="@color/tertiary_container"
     app:strokeWidth="1.5dp">
 
     <LinearLayout
@@ -17,16 +17,16 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Digital Certificate Teal Accent Strip -->
+        <!-- Digital Certificate Header Strip (Dark-Mode Safe) -->
         <LinearLayout
             android:id="@+id/layoutCertificateHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#E0F2F1"
+            android:background="@color/pill_success_bg"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="10dp">
+            android:paddingVertical="12dp">
 
             <ImageView
                 android:id="@+id/ivWarrantyBadgeMascot"
@@ -42,21 +42,42 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <LinearLayout
+                    android:id="@+id/layoutGuaranteeSeal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="CHỨNG NHẬN BẢO HÀNH SỐ"
-                    android:textColor="#00695C"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:background="@drawable/bg_customer_warranty_seal"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="7dp"
+                    android:paddingVertical="2dp">
+
+                    <ImageView
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_shield_check"
+                        app:tint="@color/pill_success_fg" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:letterSpacing="0.04"
+                        android:text="@string/warranty_guarantee_seal"
+                        android:textColor="@color/pill_success_fg"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvWarrantyCode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:text="#BH-REQ-8291"
-                    android:textColor="#00453E"
-                    android:textSize="13sp"
+                    android:textColor="@color/tertiary"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -184,7 +205,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Hiệu lực đến 17/05/2027 • 6 tháng"
-                        android:textColor="#00695C"
+                        android:textColor="@color/pill_success_fg"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -193,7 +214,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="95%"
-                        android:textColor="#00897B"
+                        android:textColor="@color/pill_success_fg"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -205,8 +226,8 @@
                     android:layout_marginTop="6dp"
                     android:max="100"
                     android:progress="85"
-                    app:indicatorColor="#00897B"
-                    app:trackColor="#E0F2F1"
+                    app:indicatorColor="@color/tertiary_container"
+                    app:trackColor="@color/surface_container_high"
                     app:trackCornerRadius="6dp"
                     app:trackThickness="8dp" />
             </LinearLayout>
@@ -259,17 +280,19 @@
                     android:textStyle="bold" />
             </RelativeLayout>
 
-            <!-- Terms Preview -->
+            <!-- Rounded Terms Preview -->
             <TextView
                 android:id="@+id/tvTermsPreview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@color/surface_container_low"
-                android:padding="10dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_rounded_soft"
+                android:lineSpacingExtra="2dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
                 android:text="Bảo hành miễn phí linh kiện thay thế trong 3 tháng."
                 android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                android:textSize="11.5sp" />
 
             <!-- Warranty Actions Row: Call Technician & Re-Request Warranty -->
             <LinearLayout
@@ -309,10 +332,10 @@
                     android:insetBottom="0dp"
                     android:text="@string/cta_re_warranty"
                     android:textAllCaps="false"
-                    android:textColor="@color/on_primary"
+                    android:textColor="@color/on_tertiary_container"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
-                    app:backgroundTint="#00897B"
+                    app:backgroundTint="@color/tertiary_container"
                     app:cornerRadius="12dp" />
             </LinearLayout>
 

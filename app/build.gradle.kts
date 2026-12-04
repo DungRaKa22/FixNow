@@ -68,6 +68,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.constraintlayout)
     implementation(libs.activity.ktx)
+    implementation(libs.core.splashscreen)
 
     // Lifecycle
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.7")
@@ -111,5 +112,5 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation("androidx.test:rules:1.6.1")
-    androidTestImplementation("androidx.test.espresso:espresso-intents:3.6.1")
+    androidTestImplementation("androidx.test.espresso:espresso-intents:3.7.0")
 }

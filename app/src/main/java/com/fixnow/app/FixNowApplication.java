@@ -3,6 +3,7 @@ package com.fixnow.app;
 import android.app.Application;
 
 import com.cloudinary.android.MediaManager;
+import com.fixnow.app.utils.ThemePreferenceHelper;
 import com.google.firebase.FirebaseApp;
 
 import org.osmdroid.config.Configuration;
@@ -15,6 +16,9 @@ public class FixNowApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Áp dụng chế độ Sáng/Tối đã lưu trước khi khởi tạo UI
+        ThemePreferenceHelper.applySavedMode(this);
 
         // Khởi tạo Firebase SDK
         FirebaseApp.initializeApp(this);

@@ -12,13 +12,13 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- BottomSheet Drag Handle -->
+        <!-- Branded BottomSheet Drag Handle -->
         <View
             android:layout_width="40dp"
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="14dp"
-            android:background="@color/outline_variant" />
+            android:background="@drawable/bg_drag_handle" />
 
         <!-- Hero Header with FixBot Warranty Badge -->
         <LinearLayout
@@ -59,7 +59,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Repair Info Card -->
+        <!-- Repair Info Card (Dark-Mode Safe) -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -67,7 +67,7 @@
             app:cardBackgroundColor="@color/surface_container_low"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="#00897B"
+            app:strokeColor="@color/tertiary_container"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -91,7 +91,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Thời hạn bảo hành: 6 tháng"
-                    android:textColor="#00695C"
+                    android:textColor="@color/pill_success_fg"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -144,9 +144,9 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="6dp"
             android:numStars="5"
-            android:progressTint="#FFB300"
+            android:progressTint="@color/secondary_container"
             android:rating="5.0"
-            android:secondaryProgressTint="#FFD54F"
+            android:secondaryProgressTint="@color/pill_warning_fg"
             android:stepSize="1.0"
             android:theme="@style/Widget.AppCompat.RatingBar" />
 
@@ -239,7 +239,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="center"
-                android:indeterminateTint="@color/white"
+                android:indeterminateTint="@color/on_primary"
                 android:visibility="gone" />
         </FrameLayout>
 
