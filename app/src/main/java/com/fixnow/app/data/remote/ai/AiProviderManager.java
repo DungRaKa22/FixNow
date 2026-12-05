@@ -60,7 +60,7 @@ public class AiProviderManager implements AiDiagnosticService {
         geminiClient.diagnoseIssue(base64Image, description, new Callback() {
             @Override
             public void onSuccess(KetQuaChanDoanAi result) {
-                logInfo("Chẩn đoán thành công bằng Google Gemini 2.5 Flash");
+                logInfo("Chẩn đoán thành công bằng Google Gemini Vision");
                 if (callback != null) {
                     callback.onSuccess(result);
                 }

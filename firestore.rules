@@ -4,116 +4,39 @@ rules_version = '2';
 // Assumed Data Model (FixNow Android App - Firebase project: fixnow-f5dd2)
 // ===============================================================
 //
-// Collection: nguoi_dung
-// Document ID: {userId} (must equal request.auth.uid)
-// Fields:
-//   - uid: string (required, immutable, == userId)
-//   - hoTen: string (required, 1..100 chars)
-//   - email: string (required, immutable, 5..254 chars, valid email)
-//   - soDienThoai: string (required, 1..20 chars)
-//   - anhDaiDien: string | null (optional/nullable, empty or http(s) URL <= 1000 chars)
-//   - vaiTro: string (required, immutable, in ['KHACH_HANG', 'CHU_TRO', 'THO'])
-//   - trangThaiTrucTuyen: bool (required; only 'THO' may toggle)
-//   - kyNang: list<string> (required, <= 5 items, values in ['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG']; >= 1 if THO)
-//   - gioiThieu: string | null (optional/nullable, <= 1000 chars)
-//   - viDo: number (required, -90..90)
-//   - kinhDo: number (required, -180..180)
-//   - geohash: string | null (optional/nullable, <= 20 chars)
-//   - diemDanhGia: number (required, 0..5 on create; 1..5 on cross-user job completion rating update)
-//   - soDonHoanThanh: int (required, == 0 on create; >= 0, atomic +1 on cross-user completion update)
-//   - danhSachNhaTro: list<map> (required, <= 50 items; >= 1 if CHU_TRO; each item: {tenNhaTro, diaChi, viDo, kinhDo, geohash})
-//   - ngayTao: int (required, immutable, >= 0, epoch millis)
+// Collection: nguoi_dung/{userId} (userId == request.auth.uid)
+//   uid, hoTen, email, soDienThoai, anhDaiDien?, vaiTro, trangThaiTrucTuyen,
+//   kyNang, gioiThieu?, viDo, kinhDo, geohash?, diemDanhGia, soDonHoanThanh,
+//   danhSachNhaTro, ngayTao
 //
-// Collection: yeu_cau_sua_chua
-// Document ID: {requestId}
-// Fields:
-//   - maYeuCau: string (required, immutable, == requestId)
-//   - maKhachHang: string (required, immutable, == request.auth.uid on create)
-//   - tenKhachHang: string (required, immutable, 1..100 chars)
-//   - soDienThoaiKhach: string | null (required key, immutable, <= 20 chars)
-//   - chuyenMon: string (required, immutable, in ['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG'])
-//   - moTaSuCo: string (required, immutable, 1..2000 chars)
-//   - danhSachAnh: list<string> (required, immutable, <= 10 items, URLs <= 1000 chars)
-//   - videoUrl: string | null (optional/nullable, immutable, empty or URL <= 1000 chars)
-//   - viDo: number (required, immutable, -90..90)
-//   - kinhDo: number (required, immutable, -180..180)
-//   - geohash: string | null (optional/nullable, immutable, <= 20 chars)
-//   - diaChiText: string (required, immutable, 1..300 chars)
-//   - thoiGianHen: string | null (optional/nullable, immutable, <= 100 chars)
-//   - chanDoanAi: map | null (optional/nullable, immutable, KetQuaChanDoanAi schema)
-//   - trangThai: string (required, state machine: CHO_BAO_GIA -> DA_HUY | DA_CHOT -> DANG_SUA -> CHO_NGHIEM_THU -> HOAN_THANH; DA_CHOT -> CHO_NGHIEM_THU also allowed)
-//   - maBaoGiaDuocChon: string | null (null on create; set once at CHO_BAO_GIA -> DA_CHOT)
-//   - maThoDuocChon: string | null (null on create; set once at CHO_BAO_GIA -> DA_CHOT)
-//   - tenThoDuocChon: string | null (null on create; set once at CHO_BAO_GIA -> DA_CHOT)
-//   - soDienThoaiTho: string | null (null on create; set once at CHO_BAO_GIA -> DA_CHOT)
-//   - giaThoaThuan: int (0 on create; > 0 at CHO_BAO_GIA -> DA_CHOT)
-//   - viDoThoHienTai: number (0 on create; -90..90 while DA_CHOT or DANG_SUA)
-//   - kinhDoThoHienTai: number (0 on create; -180..180 while DA_CHOT or DANG_SUA)
-//   - giaCuoiCung: int (0 on create; > 0 at -> CHO_NGHIEM_THU)
-//   - danhSachAnhSauSua: list<string> (empty on create; <= 10 items at -> CHO_NGHIEM_THU)
-//   - soThangBaoHanh: int (0 on create; 0..120 at -> CHO_NGHIEM_THU)
-//   - dieuKhoanBaoHanh: string | null (null on create; <= 2000 chars at -> CHO_NGHIEM_THU)
-//   - ngayTao: int (required, immutable, >= 0)
-//   - ngayCapNhat: int (required, >= 0)
+// Collection: yeu_cau_sua_chua/{requestId}
+//   maYeuCau, maKhachHang, tenKhachHang, soDienThoaiKhach?, chuyenMon,
+//   moTaSuCo, danhSachAnh, videoUrl?, viDo, kinhDo, geohash?, diaChiText,
+//   thoiGianHen?, chanDoanAi?, trangThai, maBaoGiaDuocChon?, maThoDuocChon?,
+//   tenThoDuocChon?, soDienThoaiTho?, giaThoaThuan, viDoThoHienTai,
+//   kinhDoThoHienTai, giaCuoiCung, danhSachAnhSauSua, soThangBaoHanh,
+//   dieuKhoanBaoHanh?, ngayTao, ngayCapNhat
 //
-// Subcollection: yeu_cau_sua_chua/{requestId}/bao_gia
-// Document ID: {quoteId}
-// Fields:
-//   - maBaoGia: string (required, immutable, == quoteId)
-//   - maYeuCau: string (required, immutable, == requestId)
-//   - maTho: string (required, immutable, == request.auth.uid on create)
-//   - tenTho: string (required, immutable, 1..100 chars)
-//   - soDienThoaiTho: string | null (optional/nullable, immutable, <= 20 chars)
-//   - anhTho: string | null (optional/nullable, immutable, empty or URL <= 1000 chars)
-//   - diemDanhGiaTho: number (required, immutable, 0..5)
-//   - soDonThoHoanThanh: int (required, immutable, >= 0)
-//   - khoangCachKm: number (required, immutable, 0..20000)
-//   - giaDeXuat: int (required, immutable, 1..1000000000)
-//   - chiTietChiPhi: string | null (optional/nullable, immutable, <= 1000 chars)
-//   - thoiGianDuKienPhut: int (required, immutable, 1..10080)
-//   - trangThai: string (required, CHO_DUYET on create; CHO_DUYET -> CHAP_NHAN | TU_CHOI by parent customer)
-//   - ngayTao: int (required, immutable, >= 0)
+// Subcollection: yeu_cau_sua_chua/{requestId}/bao_gia/{quoteId}
+//   maBaoGia, maYeuCau, maTho, tenTho, soDienThoaiTho?, anhTho?,
+//   diemDanhGiaTho, soDonThoHoanThanh, khoangCachKm, giaDeXuat,
+//   chiTietChiPhi?, thoiGianDuKienPhut, trangThai, ngayTao
 //
-// Collection: bao_hanh_danh_gia
-// Document ID: {warrantyId} (must equal 'BH-' + maYeuCau)
-// Fields (immutable once created):
-//   - maHoSo: string (required, == warrantyId, == 'BH-' + maYeuCau)
-//   - maYeuCau: string (required, 1..100 chars)
-//   - maKhachHang: string (required, == request.auth.uid)
-//   - maTho: string (required, 1..100 chars, matches parent request maThoDuocChon)
-//   - tenTho: string | null (optional/nullable, <= 100 chars)
-//   - soDienThoaiTho: string | null (optional/nullable, <= 20 chars)
-//   - chuyenMon: string (required, in ['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG'])
-//   - tomTatSuCo: string | null (optional/nullable, <= 2000 chars)
-//   - giaCuoiCung: int (required, 1..1000000000, matches parent request giaCuoiCung)
-//   - danhSachAnhSauSua: list<string> (required, <= 10 items)
-//   - soThangBaoHanh: int (required, 0..120, matches parent request soThangBaoHanh)
-//   - dieuKhoanBaoHanh: string | null (optional/nullable, <= 2000 chars)
-//   - ngayHetHanBaoHanh: int (required, >= ngayHoanThanh)
-//   - soSaoDanhGia: number (required, 1..5)
-//   - nhanXet: string | null (optional/nullable, <= 2000 chars)
-//   - ngayHoanThanh: int (required, >= 0)
+// Collection: bao_hanh_danh_gia/{warrantyId} (warrantyId == 'BH-' + maYeuCau)
+//   maHoSo, maYeuCau, maKhachHang, maTho, tenTho?, soDienThoaiTho?,
+//   chuyenMon, tomTatSuCo?, giaCuoiCung, danhSachAnhSauSua, soThangBaoHanh,
+//   dieuKhoanBaoHanh?, ngayHetHanBaoHanh, soSaoDanhGia, nhanXet?, ngayHoanThanh
 //
-// Collection: tho_truc_tuyen
-// Document ID: {techId} (must equal technician's uid; non-PII public presence ONLY — NO email, NO phone)
-// Fields:
-//   - uid: string (required, immutable, == techId, == request.auth.uid on write)
-//   - hoTen: string (required, 1..100 chars)
-//   - kyNang: list<string> (required, <= 5 items, values in ['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG'])
-//   - viDo: number (required, -90..90)
-//   - kinhDo: number (required, -180..180)
-//   - geohash: string | null (optional/nullable, <= 20 chars)
-//   - diemDanhGia: number (required, 0..5)
-//   - trangThaiTrucTuyen: bool (required)
-//   - ngayCapNhat: int (required, >= 0)
-//
+// Collection: tho_truc_tuyen/{techId} (non-PII public presence; NO email/phone)
+//   uid, hoTen, kyNang, viDo, kinhDo, geohash?, diemDanhGia,
+//   trangThaiTrucTuyen, ngayCapNhat
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===============================================================
-    // Helper Functions
+    // Compact Helper Functions (tuned for Firestore's 1,000-expr limit)
     // ===============================================================
 
     function isAuthenticated() {
@@ -124,76 +47,35 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function isDocOwner() {
-      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    function isStr(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
     }
 
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid;
+    function isOptStr(data, k, maxLen) {
+      return !(k in data) || data[k] == null || (data[k] is string && data[k].size() <= maxLen);
     }
 
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == resource.data.uid;
+    function isOptUrl(data, k) {
+      return !(k in data) || data[k] == null || data[k] == '' ||
+        (data[k] is string && data[k].size() <= 1000 && data[k].matches('^https?://.*'));
     }
 
-    function hasRequiredFields(fields) {
-      return request.resource.data.keys().hasAll(fields);
+    function isUrlList(l, maxItems) {
+      return l is list && l.size() <= maxItems &&
+        (l.size() == 0 || (l[0] is string && l[0].size() <= 1000 && l[0].matches('^https?://.*')));
     }
 
-    function hasOnlyAllowedFields(fields) {
-      return request.resource.data.keys().hasOnly(fields);
+    function isLat(v) {
+      return v is number && v >= -90.0 && v <= 90.0;
     }
 
-    function areImmutableFieldsUnchanged(fields) {
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    function isLng(v) {
+      return v is number && v >= -180.0 && v <= 180.0;
     }
 
     function isValidEmail(email) {
-      return email is string &&
-        email.size() >= 5 &&
-        email.size() <= 254 &&
-        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
-    }
-
-    function isValidUrl(url) {
-      return url is string &&
-        (url.matches("^https://.*") || url.matches("^http://.*"));
-    }
-
-    function isValidLat(lat) {
-      return lat is number && lat >= -90.0 && lat <= 90.0;
-    }
-
-    function isValidLng(lng) {
-      return lng is number && lng >= -180.0 && lng <= 180.0;
-    }
-
-    function isNonEmptyString(val, minLen, maxLen) {
-      return val is string && val.size() >= minLen && val.size() <= maxLen;
-    }
-
-    function isNullableString(data, field, minLen, maxLen) {
-      return !(field in data) ||
-        data[field] == null ||
-        (data[field] is string &&
-         data[field].size() >= minLen &&
-         data[field].size() <= maxLen);
-    }
-
-    function isNullableUrlOrEmpty(data, field, maxLen) {
-      return !(field in data) ||
-        data[field] == null ||
-        data[field] == "" ||
-        (isValidUrl(data[field]) && data[field].size() <= maxLen);
-    }
-
-    function isValidUrlList(listData, maxItems) {
-      return listData is list &&
-        listData.size() <= maxItems &&
-        (listData.size() == 0 || (isValidUrl(listData[0]) && listData[0].size() <= 1000)) &&
-        (listData.size() <= 1 || (isValidUrl(listData[listData.size() - 1]) && listData[listData.size() - 1].size() <= 1000));
+      return email is string && email.size() >= 5 && email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
     }
 
     function isValidCategory(cat) {
@@ -240,8 +122,7 @@ service cloud.firestore {
     function isValidRequestCompletion(requestId) {
       let warrantyId = 'BH-' + requestId;
       let warrantyAfter = getAfter(/databases/$(database)/documents/bao_hanh_danh_gia/$(warrantyId));
-      return warrantyAfter != null &&
-        warrantyAfter.data.maYeuCau == requestId;
+      return warrantyAfter != null && warrantyAfter.data.maYeuCau == requestId;
     }
 
     function isValidWarrantyCreation(data) {
@@ -259,209 +140,215 @@ service cloud.firestore {
     // Domain Validators
     // ===============================================================
 
-    function isValidNhaTro(prop) {
-      return prop is map &&
-        prop.keys().hasOnly(['tenNhaTro', 'diaChi', 'viDo', 'kinhDo', 'geohash']) &&
-        prop.keys().hasAll(['tenNhaTro', 'viDo', 'kinhDo']) &&
-        isNonEmptyString(prop.tenNhaTro, 1, 100) &&
-        isNullableString(prop, 'diaChi', 0, 300) &&
-        isValidLat(prop.viDo) &&
-        isValidLng(prop.kinhDo) &&
-        isNullableString(prop, 'geohash', 0, 20);
+    function isValidNhaTro(p) {
+      return p is map &&
+        p.keys().size() <= 5 &&
+        isStr(p.tenNhaTro, 1, 100) &&
+        isOptStr(p, 'diaChi', 300) &&
+        isLat(p.viDo) && isLng(p.kinhDo) &&
+        isOptStr(p, 'geohash', 20);
     }
 
     function isValidUser(data, userId) {
-      return hasOnlyAllowedFields([
-          'uid', 'hoTen', 'email', 'soDienThoai', 'anhDaiDien',
-          'vaiTro', 'trangThaiTrucTuyen', 'kyNang', 'gioiThieu',
-          'viDo', 'kinhDo', 'geohash', 'diemDanhGia', 'soDonHoanThanh',
-          'danhSachNhaTro', 'ngayTao'
-        ]) &&
-        hasRequiredFields([
-          'uid', 'hoTen', 'email', 'soDienThoai',
-          'vaiTro', 'trangThaiTrucTuyen', 'kyNang',
-          'viDo', 'kinhDo', 'diemDanhGia', 'soDonHoanThanh',
-          'danhSachNhaTro', 'ngayTao'
-        ]) &&
-        data.uid is string && data.uid == userId &&
-        isNonEmptyString(data.hoTen, 1, 100) &&
+      return data.keys().size() <= 16 &&
+        data.uid == userId &&
+        isStr(data.hoTen, 1, 100) &&
         isValidEmail(data.email) &&
-        isNonEmptyString(data.soDienThoai, 1, 20) &&
-        isNullableUrlOrEmpty(data, 'anhDaiDien', 1000) &&
+        isStr(data.soDienThoai, 1, 20) &&
+        isOptUrl(data, 'anhDaiDien') &&
         data.vaiTro in ['KHACH_HANG', 'CHU_TRO', 'THO'] &&
         data.trangThaiTrucTuyen is bool &&
-        data.kyNang is list &&
-        data.kyNang.size() <= 5 &&
+        data.kyNang is list && data.kyNang.size() <= 5 &&
         data.kyNang.hasOnly(['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG']) &&
         (data.vaiTro != 'THO' || data.kyNang.size() >= 1) &&
-        isNullableString(data, 'gioiThieu', 0, 1000) &&
-        isValidLat(data.viDo) &&
-        isValidLng(data.kinhDo) &&
-        isNullableString(data, 'geohash', 0, 20) &&
+        isOptStr(data, 'gioiThieu', 1000) &&
+        isLat(data.viDo) && isLng(data.kinhDo) &&
+        isOptStr(data, 'geohash', 20) &&
         data.diemDanhGia is number && data.diemDanhGia >= 0.0 && data.diemDanhGia <= 5.0 &&
         data.soDonHoanThanh is int && data.soDonHoanThanh >= 0 &&
-        data.danhSachNhaTro is list &&
-        data.danhSachNhaTro.size() <= 50 &&
+        data.danhSachNhaTro is list && data.danhSachNhaTro.size() <= 50 &&
         (data.vaiTro != 'CHU_TRO' || data.danhSachNhaTro.size() >= 1) &&
         (data.danhSachNhaTro.size() == 0 || isValidNhaTro(data.danhSachNhaTro[0])) &&
-        (data.danhSachNhaTro.size() <= 1 || isValidNhaTro(data.danhSachNhaTro[data.danhSachNhaTro.size() - 1])) &&
         data.ngayTao is int && data.ngayTao >= 0;
     }
 
     function isValidAiDiagnosis(ai) {
       return ai is map &&
-        ai.keys().hasOnly([
-          'validIssue', 'isValidIssue', 'categoryCode', 'detectedIssue',
-          'severity', 'estimatedMinPrice', 'estimatedMaxPrice',
-          'priceExplanation', 'recommendedSkills', 'safetyAdvice'
-        ]) &&
+        ai.keys().size() <= 10 &&
         ('validIssue' in ai || 'isValidIssue' in ai) &&
         (!('validIssue' in ai) || ai.validIssue is bool) &&
         (!('isValidIssue' in ai) || ai.isValidIssue is bool) &&
-        isNullableString(ai, 'categoryCode', 0, 50) &&
-        isNullableString(ai, 'detectedIssue', 0, 500) &&
-        isNullableString(ai, 'severity', 0, 50) &&
         (!('estimatedMinPrice' in ai) || (ai.estimatedMinPrice is int && ai.estimatedMinPrice >= 0 && ai.estimatedMinPrice <= 1000000000)) &&
         (!('estimatedMaxPrice' in ai) || (ai.estimatedMaxPrice is int && ai.estimatedMaxPrice >= 0 && ai.estimatedMaxPrice <= 1000000000)) &&
-        isNullableString(ai, 'priceExplanation', 0, 2000) &&
-        (!('recommendedSkills' in ai) || ai.recommendedSkills == null || (ai.recommendedSkills is list && ai.recommendedSkills.size() <= 10)) &&
-        isNullableString(ai, 'safetyAdvice', 0, 1000);
+        (!('recommendedSkills' in ai) || ai.recommendedSkills == null || (ai.recommendedSkills is list && ai.recommendedSkills.size() <= 10));
     }
 
     function isValidRepairRequest(data, requestId) {
-      return hasOnlyAllowedFields([
-          'maYeuCau', 'maKhachHang', 'tenKhachHang', 'soDienThoaiKhach',
-          'chuyenMon', 'moTaSuCo', 'danhSachAnh', 'videoUrl',
-          'viDo', 'kinhDo', 'geohash', 'diaChiText', 'thoiGianHen',
-          'chanDoanAi', 'trangThai', 'maBaoGiaDuocChon', 'maThoDuocChon',
-          'tenThoDuocChon', 'soDienThoaiTho', 'giaThoaThuan',
-          'viDoThoHienTai', 'kinhDoThoHienTai', 'giaCuoiCung',
-          'danhSachAnhSauSua', 'soThangBaoHanh', 'dieuKhoanBaoHanh',
-          'ngayTao', 'ngayCapNhat'
-        ]) &&
-        hasRequiredFields([
-          'maYeuCau', 'maKhachHang', 'tenKhachHang', 'chuyenMon',
-          'moTaSuCo', 'danhSachAnh', 'viDo', 'kinhDo', 'diaChiText',
-          'trangThai', 'giaThoaThuan', 'viDoThoHienTai', 'kinhDoThoHienTai',
-          'giaCuoiCung', 'danhSachAnhSauSua', 'soThangBaoHanh',
-          'ngayTao', 'ngayCapNhat'
-        ]) &&
-        data.maYeuCau is string && data.maYeuCau == requestId &&
-        isNonEmptyString(data.maKhachHang, 1, 128) &&
-        isNonEmptyString(data.tenKhachHang, 1, 100) &&
-        isNullableString(data, 'soDienThoaiKhach', 0, 20) &&
+      return data.keys().size() <= 28 &&
+        data.maYeuCau == requestId &&
+        isStr(data.maKhachHang, 1, 128) &&
+        isStr(data.tenKhachHang, 1, 100) &&
+        isOptStr(data, 'soDienThoaiKhach', 20) &&
         isValidCategory(data.chuyenMon) &&
-        isNonEmptyString(data.moTaSuCo, 1, 2000) &&
-        isValidUrlList(data.danhSachAnh, 10) &&
-        isNullableUrlOrEmpty(data, 'videoUrl', 1000) &&
-        isValidLat(data.viDo) &&
-        isValidLng(data.kinhDo) &&
-        isNullableString(data, 'geohash', 0, 20) &&
-        isNonEmptyString(data.diaChiText, 1, 300) &&
-        isNullableString(data, 'thoiGianHen', 0, 100) &&
+        isStr(data.moTaSuCo, 1, 2000) &&
+        isUrlList(data.danhSachAnh, 10) &&
+        isOptUrl(data, 'videoUrl') &&
+        isLat(data.viDo) && isLng(data.kinhDo) &&
+        isOptStr(data, 'geohash', 20) &&
+        isStr(data.diaChiText, 1, 300) &&
+        isOptStr(data, 'thoiGianHen', 100) &&
         (!('chanDoanAi' in data) || data.chanDoanAi == null || isValidAiDiagnosis(data.chanDoanAi)) &&
         data.trangThai in ['CHO_BAO_GIA', 'DA_CHOT', 'DANG_SUA', 'CHO_NGHIEM_THU', 'HOAN_THANH', 'DA_HUY'] &&
-        isNullableString(data, 'maBaoGiaDuocChon', 0, 128) &&
-        isNullableString(data, 'maThoDuocChon', 0, 128) &&
-        isNullableString(data, 'tenThoDuocChon', 0, 100) &&
-        isNullableString(data, 'soDienThoaiTho', 0, 20) &&
+        isOptStr(data, 'maBaoGiaDuocChon', 128) &&
+        isOptStr(data, 'maThoDuocChon', 128) &&
+        isOptStr(data, 'tenThoDuocChon', 100) &&
+        isOptStr(data, 'soDienThoaiTho', 20) &&
         data.giaThoaThuan is int && data.giaThoaThuan >= 0 && data.giaThoaThuan <= 1000000000 &&
-        isValidLat(data.viDoThoHienTai) &&
-        isValidLng(data.kinhDoThoHienTai) &&
+        isLat(data.viDoThoHienTai) && isLng(data.kinhDoThoHienTai) &&
         data.giaCuoiCung is int && data.giaCuoiCung >= 0 && data.giaCuoiCung <= 1000000000 &&
-        isValidUrlList(data.danhSachAnhSauSua, 10) &&
+        isUrlList(data.danhSachAnhSauSua, 10) &&
         data.soThangBaoHanh is int && data.soThangBaoHanh >= 0 && data.soThangBaoHanh <= 120 &&
-        isNullableString(data, 'dieuKhoanBaoHanh', 0, 2000) &&
+        isOptStr(data, 'dieuKhoanBaoHanh', 2000) &&
         data.ngayTao is int && data.ngayTao >= 0 &&
         data.ngayCapNhat is int && data.ngayCapNhat >= 0;
     }
 
     function isValidQuotation(data, requestId, quoteId) {
-      return hasOnlyAllowedFields([
-          'maBaoGia', 'maYeuCau', 'maTho', 'tenTho', 'soDienThoaiTho',
-          'anhTho', 'diemDanhGiaTho', 'soDonThoHoanThanh', 'khoangCachKm',
-          'giaDeXuat', 'chiTietChiPhi', 'thoiGianDuKienPhut', 'trangThai', 'ngayTao'
-        ]) &&
-        hasRequiredFields([
-          'maBaoGia', 'maYeuCau', 'maTho', 'tenTho',
-          'diemDanhGiaTho', 'soDonThoHoanThanh', 'khoangCachKm',
-          'giaDeXuat', 'thoiGianDuKienPhut', 'trangThai', 'ngayTao'
-        ]) &&
-        data.maBaoGia is string && data.maBaoGia == quoteId &&
-        data.maYeuCau is string && data.maYeuCau == requestId &&
-        isNonEmptyString(data.maTho, 1, 128) &&
-        isNonEmptyString(data.tenTho, 1, 100) &&
-        isNullableString(data, 'soDienThoaiTho', 0, 20) &&
-        isNullableUrlOrEmpty(data, 'anhTho', 1000) &&
+      return data.keys().size() <= 14 &&
+        data.maBaoGia == quoteId &&
+        data.maYeuCau == requestId &&
+        isStr(data.maTho, 1, 128) &&
+        isStr(data.tenTho, 1, 100) &&
+        isOptStr(data, 'soDienThoaiTho', 20) &&
+        isOptUrl(data, 'anhTho') &&
         data.diemDanhGiaTho is number && data.diemDanhGiaTho >= 0.0 && data.diemDanhGiaTho <= 5.0 &&
         data.soDonThoHoanThanh is int && data.soDonThoHoanThanh >= 0 &&
         data.khoangCachKm is number && data.khoangCachKm >= 0.0 && data.khoangCachKm <= 20000.0 &&
         data.giaDeXuat is int && data.giaDeXuat > 0 && data.giaDeXuat <= 1000000000 &&
-        isNullableString(data, 'chiTietChiPhi', 0, 1000) &&
+        isOptStr(data, 'chiTietChiPhi', 1000) &&
         data.thoiGianDuKienPhut is int && data.thoiGianDuKienPhut > 0 && data.thoiGianDuKienPhut <= 10080 &&
         data.trangThai in ['CHO_DUYET', 'CHAP_NHAN', 'TU_CHOI'] &&
         data.ngayTao is int && data.ngayTao >= 0;
     }
 
     function isValidWarrantyRecord(data, warrantyId) {
-      return hasOnlyAllowedFields([
-          'maHoSo', 'maYeuCau', 'maKhachHang', 'maTho', 'tenTho', 'soDienThoaiTho',
-          'chuyenMon', 'tomTatSuCo', 'giaCuoiCung', 'danhSachAnhSauSua',
-          'soThangBaoHanh', 'dieuKhoanBaoHanh', 'ngayHetHanBaoHanh',
-          'soSaoDanhGia', 'nhanXet', 'ngayHoanThanh'
-        ]) &&
-        hasRequiredFields([
-          'maHoSo', 'maYeuCau', 'maKhachHang', 'maTho',
-          'chuyenMon', 'giaCuoiCung', 'danhSachAnhSauSua',
-          'soThangBaoHanh', 'ngayHetHanBaoHanh', 'soSaoDanhGia', 'ngayHoanThanh'
-        ]) &&
-        data.maHoSo is string && data.maHoSo == warrantyId &&
-        isNonEmptyString(data.maYeuCau, 1, 128) &&
+      return data.keys().size() <= 16 &&
+        data.maHoSo == warrantyId &&
+        isStr(data.maYeuCau, 1, 128) &&
         data.maHoSo == 'BH-' + data.maYeuCau &&
-        isNonEmptyString(data.maKhachHang, 1, 128) &&
-        isNonEmptyString(data.maTho, 1, 128) &&
-        isNullableString(data, 'tenTho', 0, 100) &&
-        isNullableString(data, 'soDienThoaiTho', 0, 20) &&
+        isStr(data.maKhachHang, 1, 128) &&
+        isStr(data.maTho, 1, 128) &&
+        isOptStr(data, 'tenTho', 100) &&
+        isOptStr(data, 'soDienThoaiTho', 20) &&
         isValidCategory(data.chuyenMon) &&
-        isNullableString(data, 'tomTatSuCo', 0, 2000) &&
+        isOptStr(data, 'tomTatSuCo', 2000) &&
         data.giaCuoiCung is int && data.giaCuoiCung > 0 && data.giaCuoiCung <= 1000000000 &&
-        isValidUrlList(data.danhSachAnhSauSua, 10) &&
+        isUrlList(data.danhSachAnhSauSua, 10) &&
         data.soThangBaoHanh is int && data.soThangBaoHanh >= 0 && data.soThangBaoHanh <= 120 &&
-        isNullableString(data, 'dieuKhoanBaoHanh', 0, 2000) &&
+        isOptStr(data, 'dieuKhoanBaoHanh', 2000) &&
         data.ngayHoanThanh is int && data.ngayHoanThanh >= 0 &&
         data.ngayHetHanBaoHanh is int && data.ngayHetHanBaoHanh >= data.ngayHoanThanh &&
         data.soSaoDanhGia is number && data.soSaoDanhGia >= 1.0 && data.soSaoDanhGia <= 5.0 &&
-        isNullableString(data, 'nhanXet', 0, 2000);
+        isOptStr(data, 'nhanXet', 2000);
     }
 
     function isValidOnlineTechnician(data, techId) {
-      return hasOnlyAllowedFields([
-          'uid', 'hoTen', 'kyNang', 'viDo', 'kinhDo',
-          'geohash', 'diemDanhGia', 'trangThaiTrucTuyen', 'ngayCapNhat'
-        ]) &&
-        hasRequiredFields([
-          'uid', 'hoTen', 'kyNang', 'viDo', 'kinhDo',
-          'diemDanhGia', 'trangThaiTrucTuyen', 'ngayCapNhat'
-        ]) &&
-        data.uid is string && data.uid == techId && data.uid == request.auth.uid &&
-        isNonEmptyString(data.hoTen, 1, 100) &&
-        data.kyNang is list &&
-        data.kyNang.size() <= 5 &&
+      return data.keys().size() <= 9 &&
+        data.uid == techId && data.uid == request.auth.uid &&
+        isStr(data.hoTen, 1, 100) &&
+        data.kyNang is list && data.kyNang.size() <= 5 &&
         data.kyNang.hasOnly(['DIEN', 'NUOC', 'DIEU_HOA', 'MAY_TINH', 'GIA_DUNG']) &&
-        isValidLat(data.viDo) &&
-        isValidLng(data.kinhDo) &&
-        isNullableString(data, 'geohash', 0, 20) &&
+        isLat(data.viDo) && isLng(data.kinhDo) &&
+        isOptStr(data, 'geohash', 20) &&
         data.diemDanhGia is number && data.diemDanhGia >= 0.0 && data.diemDanhGia <= 5.0 &&
         data.trangThaiTrucTuyen is bool &&
         data.ngayCapNhat is int && data.ngayCapNhat >= 0;
     }
 
     // ===============================================================
+    // Update Transition Helpers (compute diff once to save expressions)
+    // ===============================================================
+
+    function isValidUserUpdate(userId) {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return (
+        // 1. Self-update by profile owner
+        (isOwner(userId) &&
+         resource.data.uid == request.auth.uid &&
+         affected.hasOnly([
+           'danhSachNhaTro', 'trangThaiTrucTuyen', 'viDo', 'kinhDo', 'geohash',
+           'hoTen', 'soDienThoai', 'anhDaiDien', 'gioiThieu', 'kyNang'
+         ]) &&
+         (!affected.hasAny(['danhSachNhaTro']) || resource.data.vaiTro == 'CHU_TRO') &&
+         (!affected.hasAny(['trangThaiTrucTuyen', 'viDo', 'kinhDo', 'geohash', 'kyNang']) ||
+          resource.data.vaiTro == 'THO'))
+        ||
+        // 2. Cross-user rating & completed-job counter update during job review transaction
+        (isAuthenticated() &&
+         request.auth.uid != userId &&
+         resource.data.vaiTro == 'THO' &&
+         affected.hasOnly(['diemDanhGia', 'soDonHoanThanh']) &&
+         request.resource.data.soDonHoanThanh == resource.data.soDonHoanThanh + 1 &&
+         request.resource.data.diemDanhGia >= 1.0 &&
+         request.resource.data.diemDanhGia <= 5.0)
+      );
+    }
+
+    function isValidCustomerRequestUpdate(requestId) {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      let oldStatus = resource.data.trangThai;
+      let newStatus = request.resource.data.trangThai;
+      return resource.data.maKhachHang == request.auth.uid && (
+        // (a) Cancel open request: CHO_BAO_GIA -> DA_HUY
+        (oldStatus == 'CHO_BAO_GIA' && newStatus == 'DA_HUY' &&
+         affected.hasOnly(['trangThai', 'ngayCapNhat']))
+        ||
+        // (b) Accept quotation in transaction: CHO_BAO_GIA -> DA_CHOT
+        (oldStatus == 'CHO_BAO_GIA' && newStatus == 'DA_CHOT' &&
+         affected.hasOnly([
+           'trangThai', 'maBaoGiaDuocChon', 'maThoDuocChon',
+           'tenThoDuocChon', 'soDienThoaiTho', 'giaThoaThuan', 'ngayCapNhat'
+         ]) &&
+         isStr(request.resource.data.maBaoGiaDuocChon, 1, 128) &&
+         isStr(request.resource.data.maThoDuocChon, 1, 128) &&
+         request.resource.data.giaThoaThuan > 0 &&
+         exists(/databases/$(database)/documents/yeu_cau_sua_chua/$(requestId)/bao_gia/$(request.resource.data.maBaoGiaDuocChon)) &&
+         isValidAcceptQuotation(requestId))
+        ||
+        // (c) Complete & review in transaction: CHO_NGHIEM_THU -> HOAN_THANH
+        (oldStatus == 'CHO_NGHIEM_THU' && newStatus == 'HOAN_THANH' &&
+         affected.hasOnly(['trangThai', 'ngayCapNhat']) &&
+         isValidRequestCompletion(requestId))
+      );
+    }
+
+    function isValidTechRequestUpdate() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      let oldStatus = resource.data.trangThai;
+      let newStatus = request.resource.data.trangThai;
+      return resource.data.maThoDuocChon == request.auth.uid && (
+        // (a) Live GPS updates while en route / repairing
+        (oldStatus in ['DA_CHOT', 'DANG_SUA'] && newStatus == oldStatus &&
+         affected.hasOnly(['viDoThoHienTai', 'kinhDoThoHienTai', 'ngayCapNhat']))
+        ||
+        // (b) Start repair: DA_CHOT -> DANG_SUA
+        (oldStatus == 'DA_CHOT' && newStatus == 'DANG_SUA' &&
+         affected.hasOnly(['trangThai', 'ngayCapNhat']))
+        ||
+        // (c) Submit repair for customer review: (DA_CHOT | DANG_SUA) -> CHO_NGHIEM_THU
+        (oldStatus in ['DA_CHOT', 'DANG_SUA'] && newStatus == 'CHO_NGHIEM_THU' &&
+         affected.hasOnly([
+           'trangThai', 'giaCuoiCung', 'soThangBaoHanh',
+           'dieuKhoanBaoHanh', 'danhSachAnhSauSua', 'ngayCapNhat'
+         ]) &&
+         request.resource.data.giaCuoiCung > 0 &&
+         request.resource.data.soThangBaoHanh >= 0)
+      );
+    }
+
+    // ===============================================================
     // Collection: nguoi_dung/{userId}
     // ===============================================================
-    // Note (Spark tier): Customers running ReviewWarrantyRepository.completeJobAndReviewTransaction
-    // directly read & update the assigned technician's nguoi_dung doc (diemDanhGia, soDonHoanThanh).
-    // List is denied to prevent user enumeration; non-technician profiles are strictly owner-only.
 
     match /nguoi_dung/{userId} {
       allow get: if isOwner(userId) ||
@@ -470,37 +357,14 @@ service cloud.firestore {
       allow list: if false;
 
       allow create: if isOwner(userId) &&
-        uidUnchanged() &&
         isValidUser(request.resource.data, userId) &&
         request.resource.data.soDonHoanThanh == 0 &&
         (!('email' in request.auth.token) ||
          request.auth.token.email == null ||
          request.resource.data.email.lower() == request.auth.token.email.lower());
 
-      allow update: if isValidUser(request.resource.data, userId) && (
-        // 1. Self-update by profile owner (landlord properties, tech online/GPS, safe profile fields)
-        (isOwner(userId) &&
-         isDocOwner() &&
-         uidNotModified() &&
-         areImmutableFieldsUnchanged(['uid', 'email', 'vaiTro', 'diemDanhGia', 'soDonHoanThanh', 'ngayTao']) &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-           'danhSachNhaTro', 'trangThaiTrucTuyen', 'viDo', 'kinhDo', 'geohash',
-           'hoTen', 'soDienThoai', 'anhDaiDien', 'gioiThieu', 'kyNang'
-         ]) &&
-         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['danhSachNhaTro']) ||
-          resource.data.vaiTro == 'CHU_TRO') &&
-         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['trangThaiTrucTuyen', 'viDo', 'kinhDo', 'geohash', 'kyNang']) ||
-          resource.data.vaiTro == 'THO'))
-        ||
-        // 2. Cross-user rating & completed-job counter update during job review transaction
-        (isAuthenticated() &&
-         request.auth.uid != userId &&
-         resource.data.vaiTro == 'THO' &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['diemDanhGia', 'soDonHoanThanh']) &&
-         request.resource.data.soDonHoanThanh == resource.data.soDonHoanThanh + 1 &&
-         request.resource.data.diemDanhGia >= 1.0 &&
-         request.resource.data.diemDanhGia <= 5.0)
-      );
+      allow update: if isValidUser(request.resource.data, userId) &&
+        isValidUserUpdate(userId);
 
       allow delete: if false;
     }
@@ -510,8 +374,6 @@ service cloud.firestore {
     // ===============================================================
 
     match /yeu_cau_sua_chua/{requestId} {
-      // Supports customer active-request queries, assigned tech active-job queries,
-      // and GeoTechnicianRepository's geohash-range radar queries (by verified THO role).
       allow read: if isAuthenticated() && (
         resource.data.maKhachHang == request.auth.uid ||
         resource.data.maThoDuocChon == request.auth.uid ||
@@ -519,7 +381,6 @@ service cloud.firestore {
       );
 
       allow create: if isAuthenticated() &&
-        isValidRepairRequest(request.resource.data, requestId) &&
         request.resource.data.maKhachHang == request.auth.uid &&
         request.resource.data.trangThai == 'CHO_BAO_GIA' &&
         (!('maBaoGiaDuocChon' in request.resource.data) || request.resource.data.maBaoGiaDuocChon == null) &&
@@ -529,64 +390,12 @@ service cloud.firestore {
         request.resource.data.giaThoaThuan == 0 &&
         request.resource.data.giaCuoiCung == 0 &&
         request.resource.data.soThangBaoHanh == 0 &&
-        request.resource.data.danhSachAnhSauSua.size() == 0;
+        request.resource.data.danhSachAnhSauSua.size() == 0 &&
+        isValidRepairRequest(request.resource.data, requestId);
 
       allow update: if isAuthenticated() &&
-        isValidRepairRequest(request.resource.data, requestId) && (
-          // Customer transitions
-          (resource.data.maKhachHang == request.auth.uid && (
-            // (a) Cancel open request: CHO_BAO_GIA -> DA_HUY
-            (resource.data.trangThai == 'CHO_BAO_GIA' &&
-             request.resource.data.trangThai == 'DA_HUY' &&
-             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['trangThai', 'ngayCapNhat']))
-            ||
-            // (b) Accept quotation in transaction: CHO_BAO_GIA -> DA_CHOT
-            (resource.data.trangThai == 'CHO_BAO_GIA' &&
-             request.resource.data.trangThai == 'DA_CHOT' &&
-             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-               'trangThai', 'maBaoGiaDuocChon', 'maThoDuocChon',
-               'tenThoDuocChon', 'soDienThoaiTho', 'giaThoaThuan', 'ngayCapNhat'
-             ]) &&
-             request.resource.data.maBaoGiaDuocChon is string &&
-             request.resource.data.maBaoGiaDuocChon.size() > 0 &&
-             request.resource.data.maThoDuocChon is string &&
-             request.resource.data.maThoDuocChon.size() > 0 &&
-             request.resource.data.giaThoaThuan > 0 &&
-             exists(/databases/$(database)/documents/yeu_cau_sua_chua/$(requestId)/bao_gia/$(request.resource.data.maBaoGiaDuocChon)) &&
-             isValidAcceptQuotation(requestId))
-            ||
-            // (c) Complete & review in transaction: CHO_NGHIEM_THU -> HOAN_THANH
-            (resource.data.trangThai == 'CHO_NGHIEM_THU' &&
-             request.resource.data.trangThai == 'HOAN_THANH' &&
-             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['trangThai', 'ngayCapNhat']) &&
-             isValidRequestCompletion(requestId))
-          ))
-          ||
-          // Assigned Technician transitions
-          (resource.data.maThoDuocChon == request.auth.uid && (
-            // (a) Live GPS updates while en route / repairing
-            (resource.data.trangThai in ['DA_CHOT', 'DANG_SUA'] &&
-             request.resource.data.trangThai == resource.data.trangThai &&
-             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-               'viDoThoHienTai', 'kinhDoThoHienTai', 'ngayCapNhat'
-             ]))
-            ||
-            // (b) Start repair: DA_CHOT -> DANG_SUA
-            (resource.data.trangThai == 'DA_CHOT' &&
-             request.resource.data.trangThai == 'DANG_SUA' &&
-             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['trangThai', 'ngayCapNhat']))
-            ||
-            // (c) Submit repair for customer review: (DA_CHOT | DANG_SUA) -> CHO_NGHIEM_THU
-            (resource.data.trangThai in ['DA_CHOT', 'DANG_SUA'] &&
-             request.resource.data.trangThai == 'CHO_NGHIEM_THU' &&
-             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-               'trangThai', 'giaCuoiCung', 'soThangBaoHanh',
-               'dieuKhoanBaoHanh', 'danhSachAnhSauSua', 'ngayCapNhat'
-             ]) &&
-             request.resource.data.giaCuoiCung > 0 &&
-             request.resource.data.soThangBaoHanh >= 0)
-          ))
-        );
+        isValidRepairRequest(request.resource.data, requestId) &&
+        (isValidCustomerRequestUpdate(requestId) || isValidTechRequestUpdate());
 
       allow delete: if false;
 
@@ -603,17 +412,17 @@ service cloud.firestore {
           );
 
         allow create: if isTechnician() &&
-          isValidQuotation(request.resource.data, requestId, quoteId) &&
           request.resource.data.maTho == request.auth.uid &&
           request.resource.data.trangThai == 'CHO_DUYET' &&
+          isValidQuotation(request.resource.data, requestId, quoteId) &&
           parentRequestExists(requestId) &&
           getParentRequest(requestId).data.trangThai == 'CHO_BAO_GIA';
 
         allow update: if isParentCustomer(requestId) &&
-          isValidQuotation(request.resource.data, requestId, quoteId) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['trangThai']) &&
           resource.data.trangThai == 'CHO_DUYET' &&
-          getParentRequest(requestId).data.trangThai == 'CHO_BAO_GIA' && (
+          getParentRequest(requestId).data.trangThai == 'CHO_BAO_GIA' &&
+          isValidQuotation(request.resource.data, requestId, quoteId) && (
             (request.resource.data.trangThai == 'CHAP_NHAN' &&
              isParentRequestAcceptingQuote(requestId, quoteId))
             ||
@@ -635,8 +444,8 @@ service cloud.firestore {
       );
 
       allow create: if isAuthenticated() &&
-        isValidWarrantyRecord(request.resource.data, warrantyId) &&
         request.resource.data.maKhachHang == request.auth.uid &&
+        isValidWarrantyRecord(request.resource.data, warrantyId) &&
         parentRequestExists(request.resource.data.maYeuCau) &&
         isValidWarrantyCreation(request.resource.data);
 
@@ -646,9 +455,6 @@ service cloud.firestore {
     // ===============================================================
     // Collection: tho_truc_tuyen/{techId}
     // ===============================================================
-    // Public non-PII presence collection for live online technician markers on CustomerMainActivity.
-    // Supports GeoFireUtils geohash-range queries (.orderBy("geohash").startAt(...).endAt(...))
-    // from signed-in customers/landlords without exposing email or phone PII from nguoi_dung.
 
     match /tho_truc_tuyen/{techId} {
       allow read: if isAuthenticated();

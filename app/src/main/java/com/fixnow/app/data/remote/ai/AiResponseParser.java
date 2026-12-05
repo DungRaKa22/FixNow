@@ -21,10 +21,9 @@ public class AiResponseParser {
         try {
             KetQuaChanDoanAi result = gson.fromJson(cleanedJson, KetQuaChanDoanAi.class);
             if (result != null) {
-                // Đảm bảo các trường không bị rỗng và khoảng giá hợp lệ
-                if (result.getCategoryCode() == null || result.getCategoryCode().isEmpty()) {
-                    result.setCategoryCode(Constants.CAT_GIA_DUNG);
-                }
+                // Đảm bảo mã chuyên môn luôn khớp 5 giá trị hợp lệ của firestore.rules
+                String normalizedCat = normalizeCategoryCode(result.getCategoryCode());
+                result.setCategoryCode(normalizedCat);
                 if (result.getEstimatedMinPrice() <= 0) {
                     result.setEstimatedMinPrice(100000);
                 }
@@ -32,8 +31,12 @@ public class AiResponseParser {
                     result.setEstimatedMaxPrice(result.getEstimatedMinPrice() + 150000);
                 }
                 if (result.getRecommendedSkills() == null || result.getRecommendedSkills().isEmpty()) {
-                    result.setRecommendedSkills(Collections.singletonList(result.getCategoryCode()));
+                    result.setRecommendedSkills(Collections.singletonList(normalizedCat));
                 }
+                result.setDetectedIssue(truncate(result.getDetectedIssue(), 500));
+                result.setSeverity(truncate(result.getSeverity(), 50));
+                result.setPriceExplanation(truncate(result.getPriceExplanation(), 2000));
+                result.setSafetyAdvice(truncate(result.getSafetyAdvice(), 1000));
                 return result;
             }
         } catch (Exception e) {
@@ -55,6 +58,36 @@ public class AiResponseParser {
             trimmed = trimmed.substring(0, trimmed.length() - 3);
         }
         return trimmed.trim();
+    }
+
+    public static String normalizeCategoryCode(String rawCategory) {
+        if (rawCategory == null || rawCategory.trim().isEmpty()) {
+            return Constants.CAT_GIA_DUNG;
+        }
+        String decomposed = java.text.Normalizer.normalize(rawCategory.trim(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        String normalized = decomposed
+                .toUpperCase(java.util.Locale.ROOT)
+                .replace('Đ', 'D')
+                .replaceAll("\\s+", "_");
+        if (Constants.CAT_DIEN.equals(normalized) || normalized.contains("DIEN")) {
+            return Constants.CAT_DIEN;
+        }
+        if (Constants.CAT_NUOC.equals(normalized) || normalized.contains("NUOC")) {
+            return Constants.CAT_NUOC;
+        }
+        if (Constants.CAT_DIEU_HOA.equals(normalized) || normalized.contains("DIEU_HOA") || normalized.contains("LANH")) {
+            return Constants.CAT_DIEU_HOA;
+        }
+        if (Constants.CAT_MAY_TINH.equals(normalized) || normalized.contains("MAY_TINH") || normalized.contains("LAPTOP")) {
+            return Constants.CAT_MAY_TINH;
+        }
+        return Constants.CAT_GIA_DUNG;
+    }
+
+    private static String truncate(String value, int maxLen) {
+        if (value == null) return null;
+        return value.length() <= maxLen ? value : value.substring(0, maxLen);
     }
 
     public static KetQuaChanDoanAi createFallbackResult(String description) {
