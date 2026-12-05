@@ -47,7 +47,7 @@ public class GeminiVisionClient implements AiDiagnosticService {
             "}";
 
     private static final String GEMINI_ENDPOINT =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
     private final OkHttpClient client;
     private final Gson gson;
@@ -61,7 +61,7 @@ public class GeminiVisionClient implements AiDiagnosticService {
         this.apiKey = apiKey != null ? apiKey.trim() : "";
         this.client = new OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(20, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
                 .writeTimeout(20, TimeUnit.SECONDS)
                 .build();
         this.gson = new Gson();
