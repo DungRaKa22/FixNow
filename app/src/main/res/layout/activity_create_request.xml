@@ -499,9 +499,15 @@
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusTopStart="14dp"
+                app:endIconContentDescription="@string/base_address_use_gps"
+                app:endIconDrawable="@drawable/ic_my_location"
+                app:endIconMode="custom"
+                app:endIconTint="@color/primary"
+                app:helperText="Nhập tay, lấy GPS hoặc chấm trực tiếp trên bản đồ"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tilDescription"
+                app:placeholderText="@string/base_address_hint"
                 app:startIconDrawable="@drawable/ic_location_pin"
                 app:startIconTint="@color/secondary_container">
 
@@ -509,9 +515,58 @@
                     android:id="@+id/etAddress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="123 Xuân Thủy, Cầu Giấy, Hà Nội" />
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Quick Address Actions: GPS + Pick on Map -->
+            <LinearLayout
+                android:id="@+id/layoutAddressActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tilAddress">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCreateUseGps"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="40dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/base_address_use_gps_short"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_my_location"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCreatePickMap"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1.25"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="40dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/base_address_pick_map"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_location_pin"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp" />
+            </LinearLayout>
 
             <!-- Button AI Diagnose -->
             <com.google.android.material.button.MaterialButton
@@ -527,7 +582,7 @@
                 app:iconTint="@color/on_secondary"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tilAddress" />
+                app:layout_constraintTop_toBottomOf="@id/layoutAddressActions" />
 
             <ProgressBar
                 android:id="@+id/progressAi"

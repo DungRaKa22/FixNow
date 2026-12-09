@@ -95,6 +95,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".ui.common.MapPickerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan" />
+
         <service
             android:name=".service.TrackingForegroundService"
             android:exported="false"

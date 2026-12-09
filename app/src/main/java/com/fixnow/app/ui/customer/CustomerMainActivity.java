@@ -28,11 +28,14 @@ import com.fixnow.app.data.model.NhaTro;
 import com.fixnow.app.data.model.OnlineTechnician;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.databinding.ActivityCustomerMainBinding;
+import com.fixnow.app.ui.common.BaseAddressDialogHelper;
 import com.fixnow.app.ui.common.FixNowToast;
+import com.fixnow.app.ui.common.MapPickerActivity;
 import com.fixnow.app.ui.common.NotificationCenterBottomSheet;
 import com.fixnow.app.ui.common.NotificationInboxStore;
 import com.fixnow.app.ui.profile.ProfileActivity;
 import com.fixnow.app.ui.viewmodel.CustomerMainViewModel;
+import com.fixnow.app.utils.AddressGeocoderHelper;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.OsmMapHelper;
@@ -69,6 +72,9 @@ public class CustomerMainActivity extends AppCompatActivity {
     private String activeRequestId;
     private boolean isUpdatingChipSelection = false;
     private AlertDialog activeAddPropertyDialog;
+    private BaseAddressDialogHelper.Session activeBaseAddressDialogSession;
+    private boolean pendingGpsFetchInDialog = false;
+    private String currentReverseGeocodedAddress = "";
 
     private final FragmentManager.FragmentLifecycleCallbacks notificationSheetCallbacks =
             new FragmentManager.FragmentLifecycleCallbacks() {
@@ -87,9 +93,34 @@ public class CustomerMainActivity extends AppCompatActivity {
                 }
             });
 
+    private final ActivityResultLauncher<Intent> mapPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null
+                        && !isFinishing() && !isDestroyed()) {
+                    Intent data = result.getData();
+                    String pickedAddr = data.getStringExtra(MapPickerActivity.RESULT_ADDRESS);
+                    double pickedLat = data.getDoubleExtra(MapPickerActivity.RESULT_LAT, 0.0);
+                    double pickedLng = data.getDoubleExtra(MapPickerActivity.RESULT_LNG, 0.0);
+                    if (activeBaseAddressDialogSession != null && activeBaseAddressDialogSession.isShowing()) {
+                        activeBaseAddressDialogSession.applyPickedLocation(pickedAddr, pickedLat, pickedLng);
+                    }
+                }
+            });
+
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (pendingGpsFetchInDialog) {
+                    pendingGpsFetchInDialog = false;
+                    if (LocationHelper.hasLocationPermission(this)) {
+                        if (activeBaseAddressDialogSession != null && activeBaseAddressDialogSession.isShowing()) {
+                            activeBaseAddressDialogSession.fetchGpsNow();
+                        }
+                    } else {
+                        FixNowToast.showWarning(this, R.string.perm_location_denied);
+                    }
                     return;
                 }
                 if (LocationHelper.hasLocationPermission(this)) {
@@ -144,6 +175,10 @@ public class CustomerMainActivity extends AppCompatActivity {
         UiMotionHelper.attachPressScale(binding.btnNotificationBell);
         UiMotionHelper.attachPressScale(binding.cardUserAvatar);
         UiMotionHelper.attachPressScale(binding.btnLocateMe);
+        UiMotionHelper.attachPressScale(binding.layoutLocationPill);
+
+        // Quick Base Address Edit Pill CTA (all roles)
+        binding.layoutLocationPill.setOnClickListener(v -> showBaseAddressDialog());
 
         // Notification Center Bell CTA
         binding.btnNotificationBell.setOnClickListener(v -> {
@@ -298,6 +333,98 @@ public class CustomerMainActivity extends AppCompatActivity {
         } else {
             binding.cardLandlordProperties.setVisibility(View.GONE);
         }
+
+        // Cập nhật địa chỉ gốc & tâm bản đồ cho mọi vai trò khi hồ sơ tải về
+        applyAddressAndMapForState(user, viewModel.getSelectedProperty().getValue());
+    }
+
+    private void showBaseAddressDialog() {
+        NguoiDung user = viewModel.getUserProfile().getValue();
+        String initialAddr = (user != null && user.getDiaChiGoc() != null && !user.getDiaChiGoc().trim().isEmpty())
+                ? user.getDiaChiGoc().trim()
+                : currentReverseGeocodedAddress;
+        double initialLat = (user != null && user.hasValidBaseCoordinates())
+                ? user.getViDo()
+                : (hasDeviceLocation ? currentLat : 0.0);
+        double initialLng = (user != null && user.hasValidBaseCoordinates())
+                ? user.getKinhDo()
+                : (hasDeviceLocation ? currentLng : 0.0);
+
+        activeBaseAddressDialogSession = BaseAddressDialogHelper.show(
+                this,
+                initialAddr,
+                initialLat,
+                initialLng,
+                () -> {
+                    pendingGpsFetchInDialog = true;
+                    locationPermissionLauncher.launch(new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    });
+                },
+                () -> {
+                    double seedLat = activeBaseAddressDialogSession != null
+                            ? activeBaseAddressDialogSession.getSelectedLat() : initialLat;
+                    double seedLng = activeBaseAddressDialogSession != null
+                            ? activeBaseAddressDialogSession.getSelectedLng() : initialLng;
+                    String seedAddr = activeBaseAddressDialogSession != null
+                            ? activeBaseAddressDialogSession.getCurrentInputText() : initialAddr;
+                    mapPickerLauncher.launch(MapPickerActivity.createIntent(this, seedLat, seedLng, seedAddr));
+                    UiMotionHelper.applyForwardTransition(this);
+                },
+                (addressText, lat, lng, geohash) -> viewModel.updateBaseAddress(addressText, lat, lng, geohash)
+        );
+    }
+
+    private void applyAddressAndMapForState(@Nullable NguoiDung user, @Nullable NhaTro property) {
+        if (property != null) {
+            String displayAddress = formatPropertyAddress(property);
+            if (!displayAddress.isEmpty()) {
+                binding.tvCurrentAddress.setText(displayAddress);
+            } else if (user != null && user.getDiaChiGoc() != null && !user.getDiaChiGoc().trim().isEmpty()) {
+                binding.tvCurrentAddress.setText(user.getDiaChiGoc().trim());
+            } else if (!currentReverseGeocodedAddress.isEmpty()) {
+                binding.tvCurrentAddress.setText(currentReverseGeocodedAddress);
+            } else {
+                binding.tvCurrentAddress.setText(R.string.base_address_tap_to_set);
+            }
+
+            if (property.getViDo() != 0.0 || property.getKinhDo() != 0.0) {
+                renderMapAt(
+                        property.getViDo(),
+                        property.getKinhDo(),
+                        property.getTenNhaTro(),
+                        property.getDiaChi()
+                );
+                return;
+            }
+            if (user != null && user.hasValidBaseCoordinates()) {
+                renderMapAt(user.getViDo(), user.getKinhDo(), property.getTenNhaTro(), displayAddress);
+                return;
+            }
+            renderMapAt(currentLat, currentLng, property.getTenNhaTro(), displayAddress);
+            return;
+        }
+
+        String baseAddr = (user != null && user.getDiaChiGoc() != null) ? user.getDiaChiGoc().trim() : "";
+        if (!baseAddr.isEmpty()) {
+            binding.tvCurrentAddress.setText(baseAddr);
+        } else if (!currentReverseGeocodedAddress.isEmpty()) {
+            binding.tvCurrentAddress.setText(currentReverseGeocodedAddress);
+        } else {
+            binding.tvCurrentAddress.setText(R.string.base_address_tap_to_set);
+        }
+
+        if (user != null && user.hasValidBaseCoordinates()) {
+            renderMapAt(
+                    user.getViDo(),
+                    user.getKinhDo(),
+                    !baseAddr.isEmpty() ? baseAddr : "Địa chỉ gốc của bạn",
+                    "Khu vực mặc định"
+            );
+        } else {
+            renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
+        }
     }
 
     private void openActiveTrackingScreen() {
@@ -315,22 +442,41 @@ public class CustomerMainActivity extends AppCompatActivity {
             intent.putExtra(CreateRequestActivity.EXTRA_CATEGORY, category);
         }
 
+        NguoiDung user = viewModel.getUserProfile().getValue();
+        String baseAddr = (user != null && user.getDiaChiGoc() != null) ? user.getDiaChiGoc().trim() : "";
         NhaTro currentSelected = viewModel.getSelectedProperty().getValue();
         if (currentSelected != null) {
             String formattedAddress = formatPropertyAddress(currentSelected);
             if (!formattedAddress.isEmpty()) {
                 intent.putExtra(CreateRequestActivity.EXTRA_ADDRESS, formattedAddress);
+            } else if (!baseAddr.isEmpty()) {
+                intent.putExtra(CreateRequestActivity.EXTRA_ADDRESS, baseAddr);
+            } else if (!currentReverseGeocodedAddress.isEmpty()) {
+                intent.putExtra(CreateRequestActivity.EXTRA_ADDRESS, currentReverseGeocodedAddress);
             }
             if (currentSelected.getViDo() != 0.0 && currentSelected.getKinhDo() != 0.0) {
                 intent.putExtra(CreateRequestActivity.EXTRA_LAT, currentSelected.getViDo());
                 intent.putExtra(CreateRequestActivity.EXTRA_LNG, currentSelected.getKinhDo());
+            } else if (user != null && user.hasValidBaseCoordinates()) {
+                intent.putExtra(CreateRequestActivity.EXTRA_LAT, user.getViDo());
+                intent.putExtra(CreateRequestActivity.EXTRA_LNG, user.getKinhDo());
             } else if (hasDeviceLocation) {
                 intent.putExtra(CreateRequestActivity.EXTRA_LAT, currentLat);
                 intent.putExtra(CreateRequestActivity.EXTRA_LNG, currentLng);
             }
-        } else if (hasDeviceLocation) {
-            intent.putExtra(CreateRequestActivity.EXTRA_LAT, currentLat);
-            intent.putExtra(CreateRequestActivity.EXTRA_LNG, currentLng);
+        } else {
+            if (!baseAddr.isEmpty()) {
+                intent.putExtra(CreateRequestActivity.EXTRA_ADDRESS, baseAddr);
+            } else if (!currentReverseGeocodedAddress.isEmpty()) {
+                intent.putExtra(CreateRequestActivity.EXTRA_ADDRESS, currentReverseGeocodedAddress);
+            }
+            if (user != null && user.hasValidBaseCoordinates()) {
+                intent.putExtra(CreateRequestActivity.EXTRA_LAT, user.getViDo());
+                intent.putExtra(CreateRequestActivity.EXTRA_LNG, user.getKinhDo());
+            } else if (hasDeviceLocation) {
+                intent.putExtra(CreateRequestActivity.EXTRA_LAT, currentLat);
+                intent.putExtra(CreateRequestActivity.EXTRA_LNG, currentLng);
+            }
         }
 
         startActivity(intent);
@@ -358,9 +504,30 @@ public class CustomerMainActivity extends AppCompatActivity {
             this.currentLng = longitude;
             this.hasDeviceLocation = !isFallback;
 
+            if (!isFallback) {
+                AddressGeocoderHelper.reverseGeocode(this, latitude, longitude, result -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    this.currentReverseGeocodedAddress = result.addressText;
+                    NguoiDung user = viewModel.getUserProfile().getValue();
+                    NhaTro prop = viewModel.getSelectedProperty().getValue();
+                    boolean hasBaseAddr = user != null && user.getDiaChiGoc() != null
+                            && !user.getDiaChiGoc().trim().isEmpty();
+                    boolean hasPropAddr = prop != null && !formatPropertyAddress(prop).isEmpty();
+                    if (!hasBaseAddr && !hasPropAddr && !result.addressText.isEmpty()) {
+                        binding.tvCurrentAddress.setText(result.addressText);
+                    }
+                });
+            }
+
+            NguoiDung user = viewModel.getUserProfile().getValue();
+            boolean hasUserBaseCoords = user != null && user.hasValidBaseCoordinates();
             NhaTro currentSelected = viewModel.getSelectedProperty().getValue();
-            if (forceRecenter || currentSelected == null
-                    || currentSelected.getViDo() == 0.0 || currentSelected.getKinhDo() == 0.0) {
+            boolean hasPropCoords = currentSelected != null
+                    && (currentSelected.getViDo() != 0.0 || currentSelected.getKinhDo() != 0.0);
+
+            if (forceRecenter || (!hasUserBaseCoords && !hasPropCoords)) {
                 renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
                 if (forceRecenter) {
                     FixNowToast.showInfo(this, R.string.customer_locate_me_toast);
@@ -550,25 +717,7 @@ public class CustomerMainActivity extends AppCompatActivity {
 
     private void applySelectedProperty(@Nullable NhaTro property) {
         syncSelectedChip(property);
-        if (property == null) {
-            binding.tvCurrentAddress.setText("Xuân Thủy, Cầu Giấy, Hà Nội");
-            renderMapAt(currentLat, currentLng, "Vị trí của bạn", "Khách hàng");
-            return;
-        }
-        String displayAddress = formatPropertyAddress(property);
-        if (!displayAddress.isEmpty()) {
-            binding.tvCurrentAddress.setText(displayAddress);
-        }
-        if (property.getViDo() != 0.0 && property.getKinhDo() != 0.0) {
-            renderMapAt(
-                    property.getViDo(),
-                    property.getKinhDo(),
-                    property.getTenNhaTro(),
-                    property.getDiaChi()
-            );
-        } else {
-            renderMapAt(currentLat, currentLng, property.getTenNhaTro(), displayAddress);
-        }
+        applyAddressAndMapForState(viewModel.getUserProfile().getValue(), property);
     }
 
     private void syncSelectedChip(@Nullable NhaTro selected) {
@@ -636,9 +785,9 @@ public class CustomerMainActivity extends AppCompatActivity {
         TextInputLayout tilName = new TextInputLayout(
                 this, null, com.google.android.material.R.attr.textInputOutlinedStyle);
         tilName.setHint(getString(R.string.landlord_property_name_label));
+        tilName.setPlaceholderText(getString(R.string.landlord_property_name_hint));
         tilName.setBoxCornerRadii(dpToPx(12), dpToPx(12), dpToPx(12), dpToPx(12));
         TextInputEditText etName = new TextInputEditText(tilName.getContext());
-        etName.setHint(getString(R.string.landlord_property_name_hint));
         etName.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         tilName.addView(etName);
         container.addView(tilName, new LinearLayout.LayoutParams(
@@ -647,12 +796,12 @@ public class CustomerMainActivity extends AppCompatActivity {
         TextInputLayout tilAddress = new TextInputLayout(
                 this, null, com.google.android.material.R.attr.textInputOutlinedStyle);
         tilAddress.setHint(getString(R.string.landlord_property_address_label));
+        tilAddress.setPlaceholderText(getString(R.string.landlord_property_address_hint));
         tilAddress.setBoxCornerRadii(dpToPx(12), dpToPx(12), dpToPx(12), dpToPx(12));
         LinearLayout.LayoutParams addressParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         addressParams.topMargin = dpToPx(12);
         TextInputEditText etAddress = new TextInputEditText(tilAddress.getContext());
-        etAddress.setHint(getString(R.string.landlord_property_address_hint));
         etAddress.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         tilAddress.addView(etAddress);
         container.addView(tilAddress, addressParams);
@@ -760,6 +909,10 @@ public class CustomerMainActivity extends AppCompatActivity {
         if (activeAddPropertyDialog != null && activeAddPropertyDialog.isShowing()) {
             activeAddPropertyDialog.dismiss();
             activeAddPropertyDialog = null;
+        }
+        if (activeBaseAddressDialogSession != null && activeBaseAddressDialogSession.isShowing()) {
+            activeBaseAddressDialogSession.dismiss();
+            activeBaseAddressDialogSession = null;
         }
         if (binding != null && binding.mapViewCustomer != null) {
             binding.mapViewCustomer.onDetach();

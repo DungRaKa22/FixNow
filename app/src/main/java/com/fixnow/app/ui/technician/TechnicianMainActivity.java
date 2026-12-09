@@ -3,10 +3,12 @@ package com.fixnow.app.ui.technician;
 import android.Manifest;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -23,17 +25,19 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
 import com.fixnow.app.R;
+import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.model.YeuCauSuaChua;
 import com.fixnow.app.databinding.ActivityTechnicianMainBinding;
-import com.fixnow.app.ui.auth.LoginActivity;
+import com.fixnow.app.ui.common.BaseAddressDialogHelper;
 import com.fixnow.app.ui.common.FixNowBanner;
-import com.fixnow.app.ui.common.FixNowConfirmBottomSheet;
 import com.fixnow.app.ui.common.FixNowNotificationHelper;
 import com.fixnow.app.ui.common.FixNowToast;
+import com.fixnow.app.ui.common.MapPickerActivity;
 import com.fixnow.app.ui.common.NotificationCenterBottomSheet;
 import com.fixnow.app.ui.common.NotificationInboxStore;
 import com.fixnow.app.ui.profile.ProfileActivity;
 import com.fixnow.app.ui.viewmodel.TechnicianMainViewModel;
+import com.fixnow.app.utils.AddressGeocoderHelper;
 import com.fixnow.app.utils.AlertFeedbackHelper;
 import com.fixnow.app.utils.AlertTransitionDetector;
 import com.fixnow.app.utils.Constants;
@@ -41,7 +45,7 @@ import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.OsmMapHelper;
 import com.fixnow.app.utils.UiMotionHelper;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +56,6 @@ public class TechnicianMainActivity extends AppCompatActivity
 
     private ActivityTechnicianMainBinding binding;
     private TechnicianMainViewModel viewModel;
-    private BottomSheetBehavior<View> radarBottomSheetBehavior;
 
     private NearbyJobAdapter adapter;
     private double currentLat = LocationHelper.DEFAULT_LAT;
@@ -64,6 +67,13 @@ public class TechnicianMainActivity extends AppCompatActivity
     private final AlertTransitionDetector alertTransitionDetector = new AlertTransitionDetector();
     private AlertFeedbackHelper alertFeedbackHelper;
     private boolean skipInitialPlaceholderNearbyJobs = true;
+
+    @Nullable
+    private YeuCauSuaChua currentActiveJob;
+    @Nullable
+    private BaseAddressDialogHelper.Session activeBaseAddressDialogSession;
+    private boolean pendingGpsFetchInDialog = false;
+    private String reverseGeocodedHintAddress = "";
 
     private final FragmentManager.FragmentLifecycleCallbacks notificationSheetCallbacks =
             new FragmentManager.FragmentLifecycleCallbacks() {
@@ -82,15 +92,40 @@ public class TechnicianMainActivity extends AppCompatActivity
                 }
             });
 
+    private final ActivityResultLauncher<Intent> mapPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null
+                        && !isFinishing() && !isDestroyed()) {
+                    Intent data = result.getData();
+                    String pickedAddr = data.getStringExtra(MapPickerActivity.RESULT_ADDRESS);
+                    double pickedLat = data.getDoubleExtra(MapPickerActivity.RESULT_LAT, 0.0);
+                    double pickedLng = data.getDoubleExtra(MapPickerActivity.RESULT_LNG, 0.0);
+                    if (activeBaseAddressDialogSession != null && activeBaseAddressDialogSession.isShowing()) {
+                        activeBaseAddressDialogSession.applyPickedLocation(pickedAddr, pickedLat, pickedLng);
+                    }
+                }
+            });
+
     private final ActivityResultLauncher<String[]> permissionsLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
+                if (pendingGpsFetchInDialog) {
+                    pendingGpsFetchInDialog = false;
+                    if (LocationHelper.hasLocationPermission(this)) {
+                        if (activeBaseAddressDialogSession != null && activeBaseAddressDialogSession.isShowing()) {
+                            activeBaseAddressDialogSession.fetchGpsNow();
+                        }
+                    } else {
+                        FixNowToast.showWarning(this, R.string.perm_location_denied);
+                    }
+                    return;
+                }
                 if (!LocationHelper.hasLocationPermission(this)) {
                     FixNowToast.showWarning(this, R.string.perm_location_denied);
                 }
-                refreshCurrentLocationAndMap();
+                refreshCurrentLocationAndMap(false);
             });
 
     @Override
@@ -110,10 +145,8 @@ public class TechnicianMainActivity extends AppCompatActivity
         viewModel.loadTechnicianProfile();
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private void setupUI() {
-        radarBottomSheetBehavior = BottomSheetBehavior.from(binding.cardRadarSummary);
-        radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
-
         adapter = new NearbyJobAdapter(currentLat, currentLng, (job, distanceKm) -> {
             Intent intent = new Intent(TechnicianMainActivity.this, JobDetailQuoteActivity.class);
             intent.putExtra("job", job);
@@ -123,13 +156,27 @@ public class TechnicianMainActivity extends AppCompatActivity
         });
 
         binding.rvNearbyJobs.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvNearbyJobs.setNestedScrollingEnabled(false);
         binding.rvNearbyJobs.setAdapter(adapter);
+
+        // Ngăn NestedScrollView chặn thao tác kéo/thu phóng bản đồ
+        binding.mapViewTechnician.setOnTouchListener((v, event) -> {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.getParent().requestDisallowInterceptTouchEvent(false);
+            }
+            return false;
+        });
 
         updateOnlinePillVisual(binding.switchOnline.isChecked());
 
+        UiMotionHelper.attachPressScale(binding.cardTechAvatar);
+        UiMotionHelper.attachPressScale(binding.btnNotifications);
+        UiMotionHelper.attachPressScale(binding.layoutBaseAddressPill);
+        UiMotionHelper.attachPressScale(binding.btnRescanRadar);
         UiMotionHelper.attachPressScale(binding.btnRecenterMap);
-        UiMotionHelper.attachPressScale(binding.layoutKpiNearby);
-        UiMotionHelper.attachPressScale(binding.layoutKpiHistory);
         UiMotionHelper.attachPressScale(binding.btnViewActiveJob);
 
         binding.switchOnline.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -140,22 +187,87 @@ public class TechnicianMainActivity extends AppCompatActivity
             viewModel.updateOnlineStatus(isChecked, currentLat, currentLng);
         });
 
-        binding.cardTechAvatar.setOnClickListener(v -> {
-            profileLauncher.launch(new Intent(TechnicianMainActivity.this, ProfileActivity.class));
-            UiMotionHelper.applyForwardTransition(this);
-        });
+        binding.cardTechAvatar.setOnClickListener(v -> openProfileScreen());
         binding.btnNotifications.setOnClickListener(v -> openNotificationCenter());
-        binding.btnTechHistory.setOnClickListener(v -> openHistoryScreen());
-        binding.layoutTechInfo.setOnClickListener(v -> openHistoryScreen());
-        binding.layoutKpiHistory.setOnClickListener(v -> openHistoryScreen());
-        binding.layoutKpiNearby.setOnClickListener(v -> toggleRadarSheetExpansion());
+        binding.layoutBaseAddressPill.setOnClickListener(v -> showBaseAddressDialog());
+        binding.btnRescanRadar.setOnClickListener(v -> viewModel.scanNearbyJobs(currentLat, currentLng));
         binding.btnRecenterMap.setOnClickListener(v -> {
-            refreshCurrentLocationAndMap();
+            refreshCurrentLocationAndMap(true);
             FixNowToast.showInfo(this, R.string.tech_recenter_map_desc);
         });
-        binding.btnLogout.setOnClickListener(v -> showLogoutConfirmDialog());
+
+        binding.bottomNavTechnician.setSelectedItemId(R.id.nav_tech_home);
+        binding.bottomNavTechnician.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_tech_home) {
+                binding.scrollTechHome.smoothScrollTo(0, 0);
+                return true;
+            } else if (itemId == R.id.nav_tech_active_job) {
+                if (currentActiveJob != null) {
+                    openActiveJob(currentActiveJob);
+                } else {
+                    Snackbar.make(binding.getRoot(), R.string.tech_no_active_job_hint, Snackbar.LENGTH_LONG)
+                            .setAnchorView(binding.bottomNavTechnician)
+                            .show();
+                }
+                return false;
+            } else if (itemId == R.id.nav_tech_history) {
+                openHistoryScreen();
+                return false;
+            } else if (itemId == R.id.nav_tech_profile) {
+                openProfileScreen();
+                return false;
+            }
+            return false;
+        });
 
         refreshUnreadNotificationDot();
+    }
+
+    private void openProfileScreen() {
+        profileLauncher.launch(new Intent(TechnicianMainActivity.this, ProfileActivity.class));
+        UiMotionHelper.applyForwardTransition(this);
+    }
+
+    private void showBaseAddressDialog() {
+        NguoiDung tech = viewModel.getTechnicianProfile().getValue();
+        String savedAddr = (tech != null && tech.getDiaChiGoc() != null && !tech.getDiaChiGoc().trim().isEmpty())
+                ? tech.getDiaChiGoc().trim()
+                : reverseGeocodedHintAddress;
+        double initialLat = (tech != null && tech.hasValidBaseCoordinates()) ? tech.getViDo() : currentLat;
+        double initialLng = (tech != null && tech.hasValidBaseCoordinates()) ? tech.getKinhDo() : currentLng;
+
+        activeBaseAddressDialogSession = BaseAddressDialogHelper.show(
+                this,
+                savedAddr,
+                initialLat,
+                initialLng,
+                () -> {
+                    pendingGpsFetchInDialog = true;
+                    permissionsLauncher.launch(new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    });
+                },
+                () -> {
+                    double seedLat = activeBaseAddressDialogSession != null
+                            ? activeBaseAddressDialogSession.getSelectedLat() : initialLat;
+                    double seedLng = activeBaseAddressDialogSession != null
+                            ? activeBaseAddressDialogSession.getSelectedLng() : initialLng;
+                    String seedAddr = activeBaseAddressDialogSession != null
+                            ? activeBaseAddressDialogSession.getCurrentInputText() : savedAddr;
+                    mapPickerLauncher.launch(MapPickerActivity.createIntent(this, seedLat, seedLng, seedAddr));
+                    UiMotionHelper.applyForwardTransition(this);
+                },
+                (addressText, lat, lng, geohash) -> {
+                    if (lat != 0.0 || lng != 0.0) {
+                        currentLat = lat;
+                        currentLng = lng;
+                        setupMapWithCurrentCoordinates();
+                    }
+                    viewModel.updateBaseAddress(addressText, lat, lng, geohash);
+                }
+        );
     }
 
     private void openNotificationCenter() {
@@ -181,21 +293,9 @@ public class TechnicianMainActivity extends AppCompatActivity
         UiMotionHelper.applyForwardTransition(this);
     }
 
-    private void expandRadarSheet() {
-        if (radarBottomSheetBehavior != null) {
-            radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
-        }
-    }
-
-    private void toggleRadarSheetExpansion() {
-        if (radarBottomSheetBehavior == null) {
-            return;
-        }
-        int state = radarBottomSheetBehavior.getState();
-        if (state == BottomSheetBehavior.STATE_COLLAPSED) {
-            radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
-        } else {
-            radarBottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+    private void scrollToNearbyJobsSection() {
+        if (binding != null && binding.scrollTechHome != null && binding.layoutNearbyHeader != null) {
+            binding.scrollTechHome.smoothScrollTo(0, Math.max(0, binding.layoutNearbyHeader.getTop() - 12));
         }
     }
 
@@ -234,7 +334,15 @@ public class TechnicianMainActivity extends AppCompatActivity
             int completed = user != null ? user.getSoDonHoanThanh() : 0;
             binding.tvTechStats.setText(String.format(Locale.getDefault(), "%.1f • %d đơn", rating, completed));
 
-            if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            updateBaseAddressPillDisplay(user);
+
+            if (user != null && user.hasValidBaseCoordinates()) {
+                currentLat = user.getViDo();
+                currentLng = user.getKinhDo();
+                setupMapWithCurrentCoordinates();
+            }
+
+            if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
                 viewModel.scanNearbyJobs(currentLat, currentLng);
             }
         });
@@ -245,15 +353,17 @@ public class TechnicianMainActivity extends AppCompatActivity
             }
         });
 
-        viewModel.getIsScanningRadar().observe(this, isScanning ->
-                binding.progressRadar.setVisibility(Boolean.TRUE.equals(isScanning) ? View.VISIBLE : View.GONE)
-        );
+        viewModel.getIsScanningRadar().observe(this, isScanning -> {
+            boolean scanning = Boolean.TRUE.equals(isScanning);
+            binding.progressRadar.setVisibility(scanning ? View.VISIBLE : View.GONE);
+            binding.btnRescanRadar.setEnabled(!scanning);
+        });
 
         viewModel.getNearbyJobs().observe(this, this::renderNearbyJobs);
 
         viewModel.getRadarError().observe(this, error -> {
             if (error != null) {
-                binding.tvRadarStatus.setText("Lỗi quét radar: " + error);
+                binding.tvRadarStatus.setText("Tạm lỗi mạng");
                 binding.tvFloatingRadarBanner.setText("Radar 5km: Tạm gián đoạn kết nối");
             }
         });
@@ -272,6 +382,17 @@ public class TechnicianMainActivity extends AppCompatActivity
         });
     }
 
+    private void updateBaseAddressPillDisplay(@Nullable NguoiDung user) {
+        String savedAddr = (user != null && user.getDiaChiGoc() != null) ? user.getDiaChiGoc().trim() : "";
+        if (!savedAddr.isEmpty()) {
+            binding.tvBaseAddress.setText(savedAddr);
+        } else if (!reverseGeocodedHintAddress.isEmpty()) {
+            binding.tvBaseAddress.setText(reverseGeocodedHintAddress);
+        } else {
+            binding.tvBaseAddress.setText(R.string.base_address_tech_tap_to_set);
+        }
+    }
+
     private void setSwitchCheckedSilently(boolean checked) {
         isUpdatingSwitchProgrammatically = true;
         binding.switchOnline.setChecked(checked);
@@ -284,30 +405,13 @@ public class TechnicianMainActivity extends AppCompatActivity
             binding.layoutOnlinePill.setBackgroundResource(R.drawable.bg_pill_success);
             binding.switchOnline.setText(R.string.tech_radar_online);
             binding.switchOnline.setTextColor(ContextCompat.getColor(this, R.color.pill_success_fg));
+            binding.tvOnlineStatusTitle.setText(R.string.tech_status_card_online_title);
         } else {
             binding.layoutOnlinePill.setBackgroundResource(R.drawable.bg_pill_primary_tonal);
             binding.switchOnline.setText(R.string.tech_radar_offline);
             binding.switchOnline.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            binding.tvOnlineStatusTitle.setText(R.string.tech_status_card_offline_title);
         }
-    }
-
-    private void showLogoutConfirmDialog() {
-        FixNowConfirmBottomSheet.show(
-                this,
-                getString(R.string.logout_confirm_title),
-                getString(R.string.logout_confirm_message),
-                getString(R.string.action_logout),
-                getString(R.string.action_cancel),
-                true,
-                () -> {
-                    viewModel.logout();
-                    Intent intent = new Intent(TechnicianMainActivity.this, LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    UiMotionHelper.applyBackTransition(this);
-                    finish();
-                }
-        );
     }
 
     private void requestNeededRuntimePermissions() {
@@ -323,7 +427,7 @@ public class TechnicianMainActivity extends AppCompatActivity
         }
 
         if (permissionsToRequest.isEmpty()) {
-            refreshCurrentLocationAndMap();
+            refreshCurrentLocationAndMap(false);
         } else {
             permissionsLauncher.launch(permissionsToRequest.toArray(new String[0]));
         }
@@ -341,15 +445,30 @@ public class TechnicianMainActivity extends AppCompatActivity
         OsmMapHelper.addMarker(binding.mapViewTechnician, currentLat, currentLng, "Vị trí của bạn", "Thợ FixNow");
     }
 
-    private void refreshCurrentLocationAndMap() {
+    private void refreshCurrentLocationAndMap(boolean forceGpsCenter) {
         LocationHelper.getCurrentLocation(this, (latitude, longitude, isFallback) -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
-            this.currentLat = latitude;
-            this.currentLng = longitude;
-            setupMapWithCurrentCoordinates();
-            viewModel.scanNearbyJobs(currentLat, currentLng);
+            NguoiDung tech = viewModel.getTechnicianProfile().getValue();
+            boolean hasSavedBase = tech != null && tech.hasValidBaseCoordinates();
+
+            if (!isFallback) {
+                AddressGeocoderHelper.reverseGeocode(this, latitude, longitude, result -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    reverseGeocodedHintAddress = result.addressText;
+                    updateBaseAddressPillDisplay(viewModel.getTechnicianProfile().getValue());
+                });
+            }
+
+            if (forceGpsCenter || !hasSavedBase) {
+                this.currentLat = latitude;
+                this.currentLng = longitude;
+                setupMapWithCurrentCoordinates();
+                viewModel.scanNearbyJobs(currentLat, currentLng);
+            }
         });
     }
 
@@ -375,8 +494,8 @@ public class TechnicianMainActivity extends AppCompatActivity
             binding.layoutNoJobs.setVisibility(View.VISIBLE);
             binding.rvNearbyJobs.setVisibility(View.GONE);
             if (viewModel.getRadarError().getValue() == null) {
-                binding.tvRadarStatus.setText("Radar 5km: Chưa có đơn mới");
-                binding.tvFloatingRadarBanner.setText("Radar 5km: Chưa phát hiện đơn mới quanh bạn");
+                binding.tvRadarStatus.setText("0 đơn");
+                binding.tvFloatingRadarBanner.setText("Radar 5km: Chưa phát hiện đơn mới");
             }
             if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
                 startRadarPulse();
@@ -385,8 +504,8 @@ public class TechnicianMainActivity extends AppCompatActivity
             stopRadarPulse();
             binding.layoutNoJobs.setVisibility(View.GONE);
             binding.rvNearbyJobs.setVisibility(View.VISIBLE);
-            binding.tvRadarStatus.setText("Radar 5km: Phát hiện " + jobCount + " yêu cầu");
-            binding.tvFloatingRadarBanner.setText("Phát hiện " + jobCount + " yêu cầu sửa chữa trong bán kính 5km");
+            binding.tvRadarStatus.setText(jobCount + " đơn chờ");
+            binding.tvFloatingRadarBanner.setText("Phát hiện " + jobCount + " yêu cầu quanh 5km");
             adapter.updateJobs(jobs, currentLat, currentLng);
 
             for (YeuCauSuaChua j : jobs) {
@@ -421,7 +540,7 @@ public class TechnicianMainActivity extends AppCompatActivity
                     title,
                     msg,
                     getString(R.string.tech_banner_new_job_action),
-                    this::expandRadarSheet
+                    this::scrollToNearbyJobsSection
             );
             FixNowNotificationHelper.postNearbyJobAlert(this, title, msg);
             refreshUnreadNotificationDot();
@@ -460,6 +579,7 @@ public class TechnicianMainActivity extends AppCompatActivity
     }
 
     private void renderActiveAssignedJob(@Nullable YeuCauSuaChua job) {
+        this.currentActiveJob = job;
         String jobId = job != null ? job.getMaYeuCau() : null;
         String status = job != null ? job.getTrangThai() : null;
         if (alertTransitionDetector.onActiveJobUpdated(jobId, status)) {
@@ -513,7 +633,10 @@ public class TechnicianMainActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         refreshUnreadNotificationDot();
-        if (binding.mapViewTechnician != null) {
+        if (binding != null && binding.bottomNavTechnician != null) {
+            binding.bottomNavTechnician.getMenu().findItem(R.id.nav_tech_home).setChecked(true);
+        }
+        if (binding != null && binding.mapViewTechnician != null) {
             binding.mapViewTechnician.onResume();
         }
         viewModel.scanNearbyJobs(currentLat, currentLng);
@@ -522,7 +645,7 @@ public class TechnicianMainActivity extends AppCompatActivity
     @Override
     protected void onPause() {
         super.onPause();
-        if (binding.mapViewTechnician != null) {
+        if (binding != null && binding.mapViewTechnician != null) {
             binding.mapViewTechnician.onPause();
         }
     }
@@ -537,12 +660,16 @@ public class TechnicianMainActivity extends AppCompatActivity
     @Override
     protected void onDestroy() {
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(notificationSheetCallbacks);
+        if (activeBaseAddressDialogSession != null && activeBaseAddressDialogSession.isShowing()) {
+            activeBaseAddressDialogSession.dismiss();
+            activeBaseAddressDialogSession = null;
+        }
         if (alertFeedbackHelper != null) {
             alertFeedbackHelper.release();
             alertFeedbackHelper = null;
         }
         stopRadarPulse();
-        if (binding.mapViewTechnician != null) {
+        if (binding != null && binding.mapViewTechnician != null) {
             binding.mapViewTechnician.onDetach();
         }
         super.onDestroy();

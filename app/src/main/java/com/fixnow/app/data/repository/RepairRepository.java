@@ -336,8 +336,10 @@ public class RepairRepository {
         request.setSoDienThoaiKhach(userPhone);
         request.setTrangThai(Constants.STATUS_CHO_BAO_GIA);
 
-        if (request.getChanDoanAi() != null && request.getChanDoanAi().getCategoryCode() != null) {
-            request.setChuyenMon(request.getChanDoanAi().getCategoryCode());
+        if (request.getChanDoanAi() != null
+                && request.getChanDoanAi().getCategoryCode() != null
+                && !request.getChanDoanAi().getCategoryCode().trim().isEmpty()) {
+            request.setChuyenMon(request.getChanDoanAi().getCategoryCode().trim());
         }
 
         if (request.getViDo() != 0 && request.getKinhDo() != 0) {

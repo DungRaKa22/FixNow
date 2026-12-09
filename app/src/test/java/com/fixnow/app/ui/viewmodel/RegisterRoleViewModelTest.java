@@ -259,4 +259,45 @@ public class RegisterRoleViewModelTest {
         vm.cancelGoogleOnboarding();
         assertEquals(1, repo.signOutCalls);
     }
+
+    @Test
+    public void registerWithBaseAddress_populatesCoordinatesForAllThreeRolesAndLandlordFallback() {
+        FakeAuthRepository customerRepo = new FakeAuthRepository();
+        RegisterRoleViewModel customerVm = new RegisterRoleViewModel(customerRepo);
+        customerVm.register(
+                "Khách Hàng Base", "0901111222", "k@fixnow.vn", "123456",
+                null, "", "",
+                "144 Xuân Thủy, Cầu Giấy", 21.0368, 105.7825, "w7erx"
+        );
+        assertEquals(1, customerRepo.registerCalls);
+        assertEquals("144 Xuân Thủy, Cầu Giấy", customerRepo.lastProfile.getDiaChiGoc());
+        assertEquals(21.0368, customerRepo.lastProfile.getViDo(), 0.0001);
+        assertEquals(105.7825, customerRepo.lastProfile.getKinhDo(), 0.0001);
+        assertEquals("w7erx", customerRepo.lastProfile.getGeohash());
+
+        FakeAuthRepository landlordRepo = new FakeAuthRepository();
+        RegisterRoleViewModel landlordVm = new RegisterRoleViewModel(landlordRepo);
+        landlordVm.selectRole(Constants.ROLE_CHU_TRO);
+        landlordVm.register(
+                "Chủ Trọ Base", "0902222333", "c@fixnow.vn", "123456",
+                null, "Trọ Thành Công", "",
+                "88 Thành Công, Ba Đình", 21.022, 105.816, "w7erm"
+        );
+        assertEquals(1, landlordRepo.registerCalls);
+        assertEquals("88 Thành Công, Ba Đình", landlordRepo.lastProfile.getDiaChiGoc());
+        assertEquals("88 Thành Công, Ba Đình", landlordRepo.lastProfile.getDanhSachNhaTro().get(0).getDiaChi());
+        assertEquals(21.022, landlordRepo.lastProfile.getDanhSachNhaTro().get(0).getViDo(), 0.0001);
+
+        FakeAuthRepository techRepo = new FakeAuthRepository();
+        RegisterRoleViewModel techVm = new RegisterRoleViewModel(techRepo);
+        techVm.selectRole(Constants.ROLE_THO);
+        techVm.register(
+                "Thợ Base", "0903333444", "t@fixnow.vn", "123456",
+                Collections.singletonList(Constants.CAT_DIEN), "", "",
+                "10 Trần Thái Tông", 21.031, 105.789, "w7ers"
+        );
+        assertEquals(1, techRepo.registerCalls);
+        assertEquals("10 Trần Thái Tông", techRepo.lastProfile.getDiaChiGoc());
+        assertEquals(21.031, techRepo.lastProfile.getViDo(), 0.0001);
+    }
 }

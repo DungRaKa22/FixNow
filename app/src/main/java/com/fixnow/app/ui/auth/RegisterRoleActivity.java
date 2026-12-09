@@ -1,5 +1,6 @@
 package com.fixnow.app.ui.auth;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -9,6 +10,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.ColorRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -21,9 +24,12 @@ import com.fixnow.app.data.model.NguoiDung;
 import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.databinding.ActivityRegisterRoleBinding;
 import com.fixnow.app.ui.common.FixNowToast;
+import com.fixnow.app.ui.common.MapPickerActivity;
 import com.fixnow.app.ui.viewmodel.RegisterRoleViewModel;
+import com.fixnow.app.utils.AddressGeocoderHelper;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.GoogleSignInHelper;
+import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.radiobutton.MaterialRadioButton;
@@ -31,6 +37,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class RegisterRoleActivity extends AppCompatActivity {
 
@@ -41,6 +48,54 @@ public class RegisterRoleActivity extends AppCompatActivity {
 
     private ActivityRegisterRoleBinding binding;
     private RegisterRoleViewModel viewModel;
+
+    private double baseLat = 0.0;
+    private double baseLng = 0.0;
+    private String baseGeohash = "";
+    private String lastGpsResolvedAddress = "";
+    private boolean isGeocodingAddress = false;
+
+    private final ActivityResultLauncher<String[]> gpsPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (LocationHelper.hasLocationPermission(this)) {
+                    fetchBaseAddressFromGps();
+                } else {
+                    FixNowToast.showWarning(this, R.string.perm_location_denied);
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> mapPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || result.getData() == null
+                        || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Intent data = result.getData();
+                String pickedAddr = data.getStringExtra(MapPickerActivity.RESULT_ADDRESS);
+                double pickedLat = data.getDoubleExtra(MapPickerActivity.RESULT_LAT, 0.0);
+                double pickedLng = data.getDoubleExtra(MapPickerActivity.RESULT_LNG, 0.0);
+                String pickedHash = data.getStringExtra(MapPickerActivity.RESULT_GEOHASH);
+                if (pickedAddr != null && !pickedAddr.trim().isEmpty()
+                        && MapPickerActivity.isValidCoords(pickedLat, pickedLng)) {
+                    String trimmed = pickedAddr.trim();
+                    baseLat = pickedLat;
+                    baseLng = pickedLng;
+                    baseGeohash = pickedHash != null ? pickedHash.trim() : "";
+                    lastGpsResolvedAddress = trimmed;
+                    binding.etBaseAddress.setText(trimmed);
+                    binding.etBaseAddress.setSelection(trimmed.length());
+                    binding.tvRegisterGpsStatus.setVisibility(View.VISIBLE);
+                    binding.tvRegisterGpsStatus.setText(String.format(
+                            Locale.US,
+                            getString(R.string.base_address_coord_ready),
+                            baseLat,
+                            baseLng
+                    ));
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,6 +146,8 @@ public class RegisterRoleActivity extends AppCompatActivity {
         binding.cardRoleChuTro.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_CHU_TRO));
         binding.cardRoleTho.setOnClickListener(v -> viewModel.selectRole(Constants.ROLE_THO));
 
+        binding.btnRegisterUseGps.setOnClickListener(v -> handleUseGpsClicked());
+        binding.btnRegisterPickMap.setOnClickListener(v -> openMapPickerForBaseAddress());
         binding.btnRegister.setOnClickListener(v -> performRegister());
         binding.tvGoToLogin.setOnClickListener(v -> {
             finish();
@@ -236,16 +293,96 @@ public class RegisterRoleActivity extends AppCompatActivity {
         ));
     }
 
+    private void handleUseGpsClicked() {
+        if (LocationHelper.hasLocationPermission(this)) {
+            fetchBaseAddressFromGps();
+        } else {
+            gpsPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+    }
+
+    private void openMapPickerForBaseAddress() {
+        String currentText = binding.etBaseAddress.getText() != null
+                ? binding.etBaseAddress.getText().toString().trim()
+                : "";
+        Intent intent = MapPickerActivity.createIntent(this, baseLat, baseLng, currentText);
+        mapPickerLauncher.launch(intent);
+        UiMotionHelper.applyForwardTransition(this);
+    }
+
+    private void fetchBaseAddressFromGps() {
+        binding.btnRegisterUseGps.setEnabled(false);
+        binding.btnRegisterPickMap.setEnabled(false);
+        binding.tvRegisterGpsStatus.setVisibility(View.VISIBLE);
+        binding.tvRegisterGpsStatus.setText(R.string.base_address_fetching_gps);
+        LocationHelper.getCurrentLocation(this, (latitude, longitude, isFallback) -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            AddressGeocoderHelper.reverseGeocode(this, latitude, longitude, result -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                binding.btnRegisterUseGps.setEnabled(true);
+                binding.btnRegisterPickMap.setEnabled(true);
+                baseLat = result.lat;
+                baseLng = result.lng;
+                baseGeohash = result.geohash;
+                lastGpsResolvedAddress = result.addressText;
+                binding.etBaseAddress.setText(result.addressText);
+                binding.etBaseAddress.setSelection(result.addressText.length());
+                binding.tvRegisterGpsStatus.setText(String.format(
+                        Locale.US,
+                        getString(R.string.base_address_coord_ready),
+                        baseLat,
+                        baseLng
+                ));
+            });
+        });
+    }
+
     private void performRegister() {
+        if (isGeocodingAddress) {
+            return;
+        }
         String fullName = binding.etFullName.getText() != null ? binding.etFullName.getText().toString() : "";
         String phone = binding.etPhone.getText() != null ? binding.etPhone.getText().toString() : "";
         String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString() : "";
         String password = binding.etPassword.getText() != null ? binding.etPassword.getText().toString() : "";
         String propName = binding.etPropertyName.getText() != null ? binding.etPropertyName.getText().toString() : "";
         String propAddr = binding.etPropertyAddress.getText() != null ? binding.etPropertyAddress.getText().toString() : "";
+        String baseAddr = binding.etBaseAddress.getText() != null ? binding.etBaseAddress.getText().toString().trim() : "";
         List<String> skills = collectSelectedSkills();
 
-        viewModel.register(fullName, phone, email, password, skills, propName, propAddr);
+        boolean needsForwardGeocode = !baseAddr.isEmpty()
+                && (!baseAddr.equals(lastGpsResolvedAddress) || (baseLat == 0.0 && baseLng == 0.0));
+        if (!needsForwardGeocode) {
+            viewModel.register(
+                    fullName, phone, email, password, skills, propName, propAddr,
+                    baseAddr, baseLat, baseLng, baseGeohash
+            );
+            return;
+        }
+
+        isGeocodingAddress = true;
+        setLoading(true);
+        AddressGeocoderHelper.forwardGeocode(this, baseAddr, baseLat, baseLng, result -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            isGeocodingAddress = false;
+            setLoading(false);
+            baseLat = result.lat;
+            baseLng = result.lng;
+            baseGeohash = result.geohash;
+            viewModel.register(
+                    fullName, phone, email, password, skills, propName, propAddr,
+                    result.addressText, baseLat, baseLng, baseGeohash
+            );
+        });
     }
 
     private void navigateToHome(NguoiDung createdUser) {
@@ -306,6 +443,8 @@ public class RegisterRoleActivity extends AppCompatActivity {
     private void setLoading(boolean isLoading) {
         binding.progressBarRegister.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         binding.btnRegister.setEnabled(!isLoading);
+        binding.btnRegisterUseGps.setEnabled(!isLoading);
+        binding.btnRegisterPickMap.setEnabled(!isLoading);
         boolean googleMode = Boolean.TRUE.equals(viewModel.getIsGoogleOnboardingMode().getValue());
         binding.btnRegister.setText(isLoading
                 ? ""

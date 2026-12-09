@@ -3,6 +3,7 @@ package com.fixnow.app;
 import android.app.Application;
 
 import com.cloudinary.android.MediaManager;
+import com.fixnow.app.data.remote.media.CloudinaryUploader;
 import com.fixnow.app.utils.ThemePreferenceHelper;
 import com.google.firebase.FirebaseApp;
 
@@ -26,7 +27,8 @@ public class FixNowApplication extends Application {
         // Cấu hình User-Agent cho OpenStreetMap (osmdroid) tuân thủ chính sách sử dụng
         Configuration.getInstance().setUserAgentValue(getPackageName());
 
-        // Khởi tạo Cloudinary Android SDK cho lưu trữ đa phương tiện
+        // Khởi tạo Cloudinary uploader (OkHttp trực tiếp) & SDK dự phòng
+        CloudinaryUploader.init(this);
         initCloudinary();
     }
 

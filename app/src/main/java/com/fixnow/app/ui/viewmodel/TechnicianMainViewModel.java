@@ -177,6 +177,64 @@ public class TechnicianMainViewModel extends ViewModel {
         );
     }
 
+    public void updateBaseAddress(@Nullable String diaChiGoc,
+                                  double lat,
+                                  double lng,
+                                  @Nullable String geohash) {
+        String sanitizedAddr = AuthRepository.sanitizeBaseAddress(diaChiGoc);
+        if (sanitizedAddr.isEmpty()) {
+            updateLiveData(toastMessage, "Vui lòng nhập hoặc lấy địa chỉ từ GPS");
+            return;
+        }
+        NguoiDung tech = technicianProfile.getValue();
+        String uid = (tech != null && tech.getUid() != null && !tech.getUid().trim().isEmpty())
+                ? tech.getUid()
+                : authRepository.getCurrentUserId();
+        if (uid == null || uid.trim().isEmpty()) {
+            updateLiveData(toastMessage, "Đang tải hồ sơ thợ, vui lòng thử lại");
+            return;
+        }
+
+        authRepository.updateBaseAddress(uid, sanitizedAddr, lat, lng, geohash, new AuthRepository.Callback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                if (tech != null) {
+                    tech.setDiaChiGoc(sanitizedAddr);
+                    tech.setViDo(lat);
+                    tech.setKinhDo(lng);
+                    tech.setGeohash(geohash != null ? geohash : "");
+                    updateLiveData(technicianProfile, tech);
+                    if (tech.isTrangThaiTrucTuyen() && (lat != 0.0 || lng != 0.0)) {
+                        geoRepository.updateTechnicianOnlineStatus(
+                                tech, true, lat, lng,
+                                new GeoTechnicianRepository.Callback<Void>() {
+                                    @Override
+                                    public void onSuccess(Void unused) {
+                                    }
+
+                                    @Override
+                                    public void onError(Exception ignored) {
+                                    }
+                                }
+                        );
+                    }
+                }
+                updateLiveData(toastMessage, "Đã cập nhật địa chỉ gốc");
+                if (lat != 0.0 || lng != 0.0) {
+                    scanNearbyJobs(lat, lng);
+                }
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
+                        ? exception.getMessage()
+                        : "Không thể lưu địa chỉ gốc";
+                updateLiveData(toastMessage, msg);
+            }
+        });
+    }
+
     public void startListeningActiveAssignedJob() {
         NguoiDung tech = technicianProfile.getValue();
         String techId = (tech != null && tech.getUid() != null && !tech.getUid().trim().isEmpty())

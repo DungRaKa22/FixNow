@@ -313,4 +313,53 @@ public class AuthRepositoryTest {
         assertEquals(0, persisted[0].getSoDonHoanThanh());
         assertTrue(persisted[0].getNgayTao() > 0);
     }
+
+    @Test
+    public void testBaseAddressSanitizationAndUpdateMapsForAllThreeRoles() {
+        assertEquals("", AuthRepository.sanitizeBaseAddress(null));
+        assertEquals("", AuthRepository.sanitizeBaseAddress("   "));
+        assertEquals("144 Xuân Thủy, Cầu Giấy", AuthRepository.sanitizeBaseAddress("  144 Xuân Thủy, Cầu Giấy  "));
+
+        StringBuilder overlong = new StringBuilder();
+        for (int i = 0; i < 340; i++) {
+            overlong.append('A');
+        }
+        assertEquals(300, AuthRepository.sanitizeBaseAddress(overlong.toString()).length());
+
+        Map<String, Object> baseMap = AuthRepository.buildBaseAddressUpdateMap(
+                "  144 Xuân Thủy  ", 21.0368, 105.7825, ""
+        );
+        assertEquals("144 Xuân Thủy", baseMap.get("diaChiGoc"));
+        assertEquals(21.0368, (Double) baseMap.get("viDo"), 0.0001);
+        assertEquals(105.7825, (Double) baseMap.get("kinhDo"), 0.0001);
+        assertFalse(((String) baseMap.get("geohash")).isEmpty());
+
+        for (String role : Arrays.asList(Constants.ROLE_KHACH_HANG, Constants.ROLE_CHU_TRO, Constants.ROLE_THO)) {
+            Map<String, Object> profileMap = AuthRepository.buildProfileUpdateMap(
+                    role,
+                    "Nguyễn Văn A",
+                    "0901234567",
+                    "",
+                    "",
+                    Constants.ROLE_THO.equals(role) ? Collections.singletonList(Constants.CAT_DIEN) : null,
+                    Constants.ROLE_CHU_TRO.equals(role)
+                            ? Collections.singletonList(new NhaTro("Trọ A", "ĐC A", 0.0, 0.0, ""))
+                            : null,
+                    "Số 1 Đại Cồ Việt",
+                    21.007,
+                    105.843,
+                    ""
+            );
+            assertEquals("Số 1 Đại Cồ Việt", profileMap.get("diaChiGoc"));
+            assertEquals(21.007, (Double) profileMap.get("viDo"), 0.0001);
+            assertEquals(105.843, (Double) profileMap.get("kinhDo"), 0.0001);
+            assertFalse(((String) profileMap.get("geohash")).isEmpty());
+        }
+
+        NguoiDung user = new NguoiDung();
+        assertFalse(user.hasValidBaseCoordinates());
+        user.setViDo(21.036);
+        user.setKinhDo(105.782);
+        assertTrue(user.hasValidBaseCoordinates());
+    }
 }

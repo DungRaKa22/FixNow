@@ -31,7 +31,9 @@ import com.fixnow.app.data.remote.media.CloudinaryUploader;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.databinding.ActivityCreateRequestBinding;
 import com.fixnow.app.ui.common.FixNowToast;
+import com.fixnow.app.ui.common.MapPickerActivity;
 import com.fixnow.app.ui.viewmodel.CreateRequestViewModel;
+import com.fixnow.app.utils.AddressGeocoderHelper;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.FixBotFeedbackHelper;
 import com.fixnow.app.utils.LocationHelper;
@@ -56,6 +58,11 @@ public class CreateRequestActivity extends AppCompatActivity {
     private static final String KEY_SELECTED_IMAGE_URI = "selected_image_uri";
     private static final String KEY_PENDING_CAMERA_VIDEO_URI = "pending_camera_video_uri";
     private static final String KEY_SELECTED_VIDEO_URI = "selected_video_uri";
+    private static final String KEY_CURRENT_LAT = "current_lat";
+    private static final String KEY_CURRENT_LNG = "current_lng";
+    private static final String KEY_HAS_EXPLICIT_COORDS = "has_explicit_coords";
+    private static final String KEY_HAS_EXPLICIT_ADDRESS = "has_explicit_address";
+    private static final String KEY_HAS_RESOLVED_COORDS = "has_resolved_coords";
     private static final int MAX_VIDEO_DURATION_SECONDS = 15;
 
     private ActivityCreateRequestBinding binding;
@@ -70,6 +77,9 @@ public class CreateRequestActivity extends AppCompatActivity {
     private double currentLat = LocationHelper.DEFAULT_LAT;
     private double currentLng = LocationHelper.DEFAULT_LNG;
     private boolean hasExplicitExtraCoords = false;
+    private boolean hasExplicitExtraAddress = false;
+    private boolean hasResolvedRealCoords = false;
+    private boolean pendingFillAddressFromGps = false;
 
     private ObjectAnimator scanPulseAnimator;
     private ObjectAnimator laserScanAnimator;
@@ -142,13 +152,40 @@ public class CreateRequestActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                if (!hasExplicitExtraCoords) {
-                    if (LocationHelper.hasLocationPermission(this)) {
-                        loadDeviceLocation();
-                    } else if (result.containsKey(Manifest.permission.ACCESS_FINE_LOCATION)
-                            || result.containsKey(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                        FixNowToast.showWarning(this, R.string.perm_location_denied);
+                if (LocationHelper.hasLocationPermission(this)) {
+                    if (pendingFillAddressFromGps || !hasExplicitExtraCoords) {
+                        loadDeviceLocation(pendingFillAddressFromGps);
+                        pendingFillAddressFromGps = false;
                     }
+                } else if (result.containsKey(Manifest.permission.ACCESS_FINE_LOCATION)
+                        || result.containsKey(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                    pendingFillAddressFromGps = false;
+                    FixNowToast.showWarning(this, R.string.perm_location_denied);
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> mapPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || result.getData() == null
+                        || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Intent data = result.getData();
+                String pickedAddr = data.getStringExtra(MapPickerActivity.RESULT_ADDRESS);
+                double pickedLat = data.getDoubleExtra(MapPickerActivity.RESULT_LAT, 0.0);
+                double pickedLng = data.getDoubleExtra(MapPickerActivity.RESULT_LNG, 0.0);
+                if (MapPickerActivity.isValidCoords(pickedLat, pickedLng)) {
+                    currentLat = pickedLat;
+                    currentLng = pickedLng;
+                    hasExplicitExtraCoords = true;
+                    hasResolvedRealCoords = true;
+                }
+                if (pickedAddr != null && !pickedAddr.trim().isEmpty()) {
+                    String trimmed = pickedAddr.trim();
+                    hasExplicitExtraAddress = true;
+                    binding.etAddress.setText(trimmed);
+                    binding.etAddress.setSelection(trimmed.length());
+                    binding.tilAddress.setError(null);
                 }
             });
 
@@ -178,6 +215,14 @@ public class CreateRequestActivity extends AppCompatActivity {
             if (selectedVideoUri != null) {
                 showSelectedVideoState(resolveUriFileSize(selectedVideoUri));
             }
+            if (savedInstanceState.containsKey(KEY_CURRENT_LAT)
+                    && savedInstanceState.containsKey(KEY_CURRENT_LNG)) {
+                currentLat = savedInstanceState.getDouble(KEY_CURRENT_LAT, currentLat);
+                currentLng = savedInstanceState.getDouble(KEY_CURRENT_LNG, currentLng);
+            }
+            hasExplicitExtraCoords = savedInstanceState.getBoolean(KEY_HAS_EXPLICIT_COORDS, false);
+            hasExplicitExtraAddress = savedInstanceState.getBoolean(KEY_HAS_EXPLICIT_ADDRESS, false);
+            hasResolvedRealCoords = savedInstanceState.getBoolean(KEY_HAS_RESOLVED_COORDS, false);
         }
 
         readIntentExtras(savedInstanceState == null);
@@ -204,6 +249,11 @@ public class CreateRequestActivity extends AppCompatActivity {
         if (selectedVideoUri != null) {
             outState.putParcelable(KEY_SELECTED_VIDEO_URI, selectedVideoUri);
         }
+        outState.putDouble(KEY_CURRENT_LAT, currentLat);
+        outState.putDouble(KEY_CURRENT_LNG, currentLng);
+        outState.putBoolean(KEY_HAS_EXPLICIT_COORDS, hasExplicitExtraCoords);
+        outState.putBoolean(KEY_HAS_EXPLICIT_ADDRESS, hasExplicitExtraAddress);
+        outState.putBoolean(KEY_HAS_RESOLVED_COORDS, hasResolvedRealCoords);
     }
 
     @Override
@@ -231,8 +281,11 @@ public class CreateRequestActivity extends AppCompatActivity {
         }
 
         String extraAddress = intent.getStringExtra(EXTRA_ADDRESS);
-        if (isFirstCreation && extraAddress != null && !extraAddress.trim().isEmpty()) {
-            binding.etAddress.setText(extraAddress.trim());
+        if (extraAddress != null && !extraAddress.trim().isEmpty()) {
+            hasExplicitExtraAddress = true;
+            if (isFirstCreation) {
+                binding.etAddress.setText(extraAddress.trim());
+            }
         }
 
         String prefillDescription = intent.getStringExtra(EXTRA_PREFILL_DESCRIPTION);
@@ -242,10 +295,12 @@ public class CreateRequestActivity extends AppCompatActivity {
 
         double extraLat = intent.getDoubleExtra(EXTRA_LAT, 0.0);
         double extraLng = intent.getDoubleExtra(EXTRA_LNG, 0.0);
-        if (intent.hasExtra(EXTRA_LAT) && intent.hasExtra(EXTRA_LNG) && extraLat != 0.0 && extraLng != 0.0) {
+        if (isFirstCreation && intent.hasExtra(EXTRA_LAT) && intent.hasExtra(EXTRA_LNG)
+                && extraLat != 0.0 && extraLng != 0.0) {
             this.currentLat = extraLat;
             this.currentLng = extraLng;
             this.hasExplicitExtraCoords = true;
+            this.hasResolvedRealCoords = true;
         }
     }
 
@@ -353,16 +408,40 @@ public class CreateRequestActivity extends AppCompatActivity {
 
         binding.btnAiDiagnose.setOnClickListener(v -> performAiDiagnosis());
         binding.btnSubmitRequest.setOnClickListener(v -> performSubmitRequest());
+        binding.tilAddress.setEndIconOnClickListener(v -> handleUseGpsForAddressClicked());
+        binding.btnCreateUseGps.setOnClickListener(v -> handleUseGpsForAddressClicked());
+        binding.btnCreatePickMap.setOnClickListener(v -> openMapPickerForAddress());
 
         UiMotionHelper.attachPressScale(binding.btnCapturePhoto);
         UiMotionHelper.attachPressScale(binding.btnPickGallery);
         UiMotionHelper.attachPressScale(binding.btnRecordVideo);
         UiMotionHelper.attachPressScale(binding.btnPickVideo);
+        UiMotionHelper.attachPressScale(binding.btnCreateUseGps);
+        UiMotionHelper.attachPressScale(binding.btnCreatePickMap);
         UiMotionHelper.attachPressScale(binding.btnAiDiagnose);
         UiMotionHelper.attachPressScale(binding.btnSubmitRequest);
     }
 
     private void observeViewModel() {
+        viewModel.getUserProfile().observe(this, user -> {
+            if (user == null) {
+                return;
+            }
+            if (!hasExplicitExtraAddress) {
+                String currentText = binding.etAddress.getText() != null
+                        ? binding.etAddress.getText().toString().trim()
+                        : "";
+                if (currentText.isEmpty() && user.getDiaChiGoc() != null && !user.getDiaChiGoc().trim().isEmpty()) {
+                    binding.etAddress.setText(user.getDiaChiGoc().trim());
+                }
+            }
+            if (!hasExplicitExtraCoords && user.hasValidBaseCoordinates()) {
+                this.currentLat = user.getViDo();
+                this.currentLng = user.getKinhDo();
+                this.hasResolvedRealCoords = true;
+            }
+        });
+
         viewModel.getIsAiScanning().observe(this, isScanning ->
                 setAiLoading(Boolean.TRUE.equals(isScanning)));
 
@@ -396,7 +475,7 @@ public class CreateRequestActivity extends AppCompatActivity {
         viewModel.getToastMessage().observe(this, msg -> {
             if (msg != null && !msg.isEmpty()) {
                 String lower = msg.toLowerCase(Locale.getDefault());
-                if (lower.contains("lỗi") || lower.contains("không thể") || lower.contains("thất bại")) {
+                if (lower.contains("lỗi") || lower.contains("không thể") || lower.contains("thất bại") || lower.contains("quá lâu")) {
                     FixNowToast.showError(CreateRequestActivity.this, msg);
                 } else if (lower.contains("vui lòng") || lower.contains("chưa")) {
                     FixNowToast.showWarning(CreateRequestActivity.this, msg);
@@ -413,7 +492,7 @@ public class CreateRequestActivity extends AppCompatActivity {
 
         if (!hasExplicitExtraCoords) {
             if (LocationHelper.hasLocationPermission(this)) {
-                loadDeviceLocation();
+                loadDeviceLocation(false);
             } else {
                 permissionsToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
                 permissionsToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION);
@@ -432,13 +511,55 @@ public class CreateRequestActivity extends AppCompatActivity {
         }
     }
 
-    private void loadDeviceLocation() {
+    private void openMapPickerForAddress() {
+        String currentText = binding.etAddress.getText() != null
+                ? binding.etAddress.getText().toString().trim()
+                : "";
+        double initLat = hasResolvedRealCoords ? currentLat : 0.0;
+        double initLng = hasResolvedRealCoords ? currentLng : 0.0;
+        Intent intent = MapPickerActivity.createIntent(this, initLat, initLng, currentText);
+        intent.putExtra(MapPickerActivity.EXTRA_TITLE, "Chấm vị trí sửa chữa");
+        mapPickerLauncher.launch(intent);
+        UiMotionHelper.applyForwardTransition(this);
+    }
+
+    private void handleUseGpsForAddressClicked() {
+        if (LocationHelper.hasLocationPermission(this)) {
+            loadDeviceLocation(true);
+        } else {
+            pendingFillAddressFromGps = true;
+            runtimePermissionsLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+    }
+
+    private void loadDeviceLocation(boolean fillAddressText) {
+        if (fillAddressText) {
+            FixNowToast.showInfo(this, R.string.base_address_fetching_gps);
+        }
         LocationHelper.getCurrentLocation(this, (latitude, longitude, isFallback) -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
             this.currentLat = latitude;
             this.currentLng = longitude;
+            if (!isFallback) {
+                this.hasResolvedRealCoords = true;
+            }
+            if (fillAddressText || (!hasExplicitExtraAddress
+                    && (binding.etAddress.getText() == null || binding.etAddress.getText().toString().trim().isEmpty())
+                    && !isFallback)) {
+                AddressGeocoderHelper.reverseGeocode(this, latitude, longitude, result -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    binding.etAddress.setText(result.addressText);
+                    binding.etAddress.setSelection(result.addressText.length());
+                    binding.tilAddress.setError(null);
+                });
+            }
         });
     }
 

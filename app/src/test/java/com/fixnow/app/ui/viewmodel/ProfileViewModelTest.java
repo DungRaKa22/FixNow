@@ -40,6 +40,10 @@ public class ProfileViewModelTest {
         String lastAvatar;
         List<String> lastSkills;
         List<NhaTro> lastProperties;
+        String lastBaseAddress;
+        Double lastBaseLat;
+        Double lastBaseLng;
+        String lastBaseGeohash;
         Exception updateError;
 
         FakeAuthRepository() {
@@ -83,6 +87,27 @@ public class ProfileViewModelTest {
             } else {
                 callback.onSuccess(null);
             }
+        }
+
+        @Override
+        public void updateUserProfile(String uid,
+                                      String role,
+                                      String hoTen,
+                                      String soDienThoai,
+                                      String gioiThieu,
+                                      @Nullable String anhDaiDien,
+                                      @Nullable List<String> kyNang,
+                                      @Nullable List<NhaTro> danhSachNhaTro,
+                                      @Nullable String diaChiGoc,
+                                      @Nullable Double viDo,
+                                      @Nullable Double kinhDo,
+                                      @Nullable String geohash,
+                                      Callback<Void> callback) {
+            lastBaseAddress = diaChiGoc;
+            lastBaseLat = viDo;
+            lastBaseLng = kinhDo;
+            lastBaseGeohash = geohash;
+            updateUserProfile(uid, role, hoTen, soDienThoai, gioiThieu, anhDaiDien, kyNang, danhSachNhaTro, callback);
         }
     }
 
@@ -215,5 +240,26 @@ public class ProfileViewModelTest {
 
         assertEquals(0, repo.updateCalls);
         assertEquals("Đang tải hồ sơ, vui lòng thử lại", vm.getToastMessage().getValue());
+    }
+
+    @Test
+    public void saveProfile_withBaseAddress_persistsAddressAndCoordinates() {
+        FakeAuthRepository repo = new FakeAuthRepository();
+        NguoiDung customer = new NguoiDung();
+        customer.setUid("u_cust");
+        customer.setVaiTro(Constants.ROLE_KHACH_HANG);
+        repo.profileResult = customer;
+
+        ProfileViewModel vm = new ProfileViewModel(repo, (ctx, uri) -> null, (f, cb) -> {}, Runnable::run);
+        vm.loadProfile();
+        vm.saveProfile("Nguyễn A", "0901234567", "Bio", "144 Xuân Thủy", 21.0368, 105.7825, "w7er");
+
+        assertEquals(1, repo.updateCalls);
+        assertEquals("144 Xuân Thủy", repo.lastBaseAddress);
+        assertEquals(21.0368, repo.lastBaseLat, 0.0001);
+        assertEquals(105.7825, repo.lastBaseLng, 0.0001);
+        assertEquals("w7er", repo.lastBaseGeohash);
+        assertEquals("144 Xuân Thủy", customer.getDiaChiGoc());
+        assertTrue(Boolean.TRUE.equals(vm.getSaveSuccess().getValue()));
     }
 }

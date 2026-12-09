@@ -36,6 +36,9 @@ public class TechnicianMainViewModelTest {
         int logoutCalls = 0;
         NguoiDung profileToReturn;
         Exception profileError;
+        String lastBaseAddress;
+        double lastBaseLat;
+        double lastBaseLng;
 
         FakeAuthRepository() {
             super(null, null);
@@ -54,6 +57,14 @@ public class TechnicianMainViewModelTest {
             } else {
                 callback.onSuccess(profileToReturn);
             }
+        }
+
+        @Override
+        public void updateBaseAddress(String uid, String diaChiGoc, double viDo, double kinhDo, String geohash, Callback<Void> callback) {
+            lastBaseAddress = diaChiGoc;
+            lastBaseLat = viDo;
+            lastBaseLng = kinhDo;
+            callback.onSuccess(null);
         }
 
         @Override
@@ -256,5 +267,29 @@ public class TechnicianMainViewModelTest {
 
         vm.logout();
         assertEquals(1, authRepo.logoutCalls);
+    }
+
+    @Test
+    public void testUpdateBaseAddressSyncsOnlineTechnicianAndRescansRadar() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();
+
+        NguoiDung tech = new NguoiDung();
+        tech.setUid("tech_01");
+        tech.setHoTen("Thợ Minh");
+        tech.setTrangThaiTrucTuyen(true);
+        tech.setKyNang(Collections.singletonList(Constants.CAT_DIEN));
+        authRepo.profileToReturn = tech;
+
+        TechnicianMainViewModel vm = new TechnicianMainViewModel(authRepo, geoRepo);
+        vm.loadTechnicianProfile();
+
+        vm.updateBaseAddress("  10 Trần Thái Tông  ", 21.031, 105.789, "w7er");
+        assertEquals("10 Trần Thái Tông", authRepo.lastBaseAddress);
+        assertEquals("10 Trần Thái Tông", vm.getTechnicianProfile().getValue().getDiaChiGoc());
+        assertEquals(21.031, geoRepo.lastOnlineLatSynced, 0.0001);
+        assertEquals(105.789, geoRepo.lastOnlineLngSynced, 0.0001);
+        assertEquals(Boolean.TRUE, geoRepo.lastOnlineFlagSynced);
+        assertEquals("Đã cập nhật địa chỉ gốc", vm.getToastMessage().getValue());
     }
 }

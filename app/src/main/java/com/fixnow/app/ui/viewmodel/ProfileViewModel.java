@@ -15,6 +15,7 @@ import com.fixnow.app.data.model.NhaTro;
 import com.fixnow.app.data.remote.media.CloudinaryUploader;
 import com.fixnow.app.data.remote.media.MediaCompressor;
 import com.fixnow.app.data.repository.AuthRepository;
+import com.fixnow.app.data.repository.GeoTechnicianRepository;
 import com.fixnow.app.utils.Constants;
 
 import java.io.File;
@@ -42,6 +43,8 @@ public class ProfileViewModel extends ViewModel {
     }
 
     private final AuthRepository authRepository;
+    @Nullable
+    private final GeoTechnicianRepository geoTechnicianRepository;
     private final ImageFileCompressor imageFileCompressor;
     private final ImageUploader imageUploader;
     private final Executor backgroundExecutor;
@@ -61,6 +64,7 @@ public class ProfileViewModel extends ViewModel {
     public ProfileViewModel() {
         this(
                 AuthRepository.getInstance(),
+                GeoTechnicianRepository.getInstance(),
                 (context, uri) -> {
                     if (context == null || uri == null) {
                         return null;
@@ -77,7 +81,16 @@ public class ProfileViewModel extends ViewModel {
                             @NonNull ImageFileCompressor imageFileCompressor,
                             @NonNull ImageUploader imageUploader,
                             @NonNull Executor backgroundExecutor) {
+        this(authRepository, null, imageFileCompressor, imageUploader, backgroundExecutor);
+    }
+
+    public ProfileViewModel(@NonNull AuthRepository authRepository,
+                            @Nullable GeoTechnicianRepository geoTechnicianRepository,
+                            @NonNull ImageFileCompressor imageFileCompressor,
+                            @NonNull ImageUploader imageUploader,
+                            @NonNull Executor backgroundExecutor) {
         this.authRepository = authRepository;
+        this.geoTechnicianRepository = geoTechnicianRepository;
         this.imageFileCompressor = imageFileCompressor;
         this.imageUploader = imageUploader;
         this.backgroundExecutor = backgroundExecutor;
@@ -245,6 +258,16 @@ public class ProfileViewModel extends ViewModel {
     }
 
     public void saveProfile(@Nullable String rawName, @Nullable String rawPhone, @Nullable String rawBio) {
+        saveProfile(rawName, rawPhone, rawBio, null, null, null, null);
+    }
+
+    public void saveProfile(@Nullable String rawName,
+                            @Nullable String rawPhone,
+                            @Nullable String rawBio,
+                            @Nullable String rawBaseAddress,
+                            @Nullable Double baseLat,
+                            @Nullable Double baseLng,
+                            @Nullable String baseGeohash) {
         NguoiDung current = userProfile.getValue();
         if (current == null || Boolean.TRUE.equals(isLoading.getValue())) {
             updateLiveData(toastMessage, "Đang tải hồ sơ, vui lòng thử lại");
@@ -307,33 +330,69 @@ public class ProfileViewModel extends ViewModel {
 
         updateLiveData(isSaving, true);
         String currentAvatar = avatarUrl.getValue() != null ? avatarUrl.getValue().trim() : "";
-        authRepository.updateUserProfile(
-                uid,
-                role,
-                trimmedName,
-                trimmedPhone,
-                trimmedBio,
-                currentAvatar,
-                techSkills,
-                props,
-                new AuthRepository.Callback<Void>() {
-                    @Override
-                    public void onSuccess(Void result) {
-                        updateLiveData(isSaving, false);
-                        updateLiveData(toastMessage, "Đã cập nhật hồ sơ thành công!");
-                        updateLiveData(saveSuccess, true);
-                    }
-
-                    @Override
-                    public void onError(Exception exception) {
-                        updateLiveData(isSaving, false);
-                        String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
-                                ? exception.getMessage()
-                                : "Không thể cập nhật hồ sơ";
-                        updateLiveData(toastMessage, msg);
-                    }
+        AuthRepository.Callback<Void> callback = new AuthRepository.Callback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                current.setHoTen(trimmedName);
+                current.setSoDienThoai(trimmedPhone);
+                current.setGioiThieu(trimmedBio);
+                current.setAnhDaiDien(currentAvatar);
+                if (rawBaseAddress != null) {
+                    current.setDiaChiGoc(AuthRepository.sanitizeBaseAddress(rawBaseAddress));
                 }
-        );
+                if (baseLat != null && baseLng != null) {
+                    current.setViDo(baseLat);
+                    current.setKinhDo(baseLng);
+                    current.setGeohash(baseGeohash != null ? baseGeohash : "");
+                }
+
+                // Đồng bộ vị trí online nếu thợ đang trực tuyến và có tọa độ địa chỉ gốc hợp lệ
+                if (Constants.ROLE_THO.equals(role)
+                        && current.isTrangThaiTrucTuyen()
+                        && geoTechnicianRepository != null
+                        && baseLat != null && baseLng != null
+                        && (baseLat != 0.0 || baseLng != 0.0)) {
+                    geoTechnicianRepository.updateTechnicianOnlineStatus(
+                            current, true, baseLat, baseLng,
+                            new GeoTechnicianRepository.Callback<Void>() {
+                                @Override
+                                public void onSuccess(Void unused) {
+                                }
+
+                                @Override
+                                public void onError(Exception ignored) {
+                                }
+                            }
+                    );
+                }
+
+                updateLiveData(isSaving, false);
+                updateLiveData(toastMessage, "Đã cập nhật hồ sơ thành công!");
+                updateLiveData(saveSuccess, true);
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                updateLiveData(isSaving, false);
+                String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
+                        ? exception.getMessage()
+                        : "Không thể cập nhật hồ sơ";
+                updateLiveData(toastMessage, msg);
+            }
+        };
+
+        if (rawBaseAddress == null && baseLat == null && baseLng == null && baseGeohash == null) {
+            authRepository.updateUserProfile(
+                    uid, role, trimmedName, trimmedPhone, trimmedBio,
+                    currentAvatar, techSkills, props, callback
+            );
+        } else {
+            authRepository.updateUserProfile(
+                    uid, role, trimmedName, trimmedPhone, trimmedBio,
+                    currentAvatar, techSkills, props,
+                    rawBaseAddress, baseLat, baseLng, baseGeohash, callback
+            );
+        }
     }
 
     public void clearToastMessage() {

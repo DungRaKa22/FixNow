@@ -1,5 +1,6 @@
 package com.fixnow.app.ui.profile;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -30,9 +31,12 @@ import com.fixnow.app.ui.auth.LoginActivity;
 import com.fixnow.app.ui.auth.OnboardingDialogFragment;
 import com.fixnow.app.ui.common.FixNowConfirmBottomSheet;
 import com.fixnow.app.ui.common.FixNowToast;
+import com.fixnow.app.ui.common.MapPickerActivity;
 import com.fixnow.app.ui.viewmodel.ProfileViewModel;
+import com.fixnow.app.utils.AddressGeocoderHelper;
 import com.fixnow.app.utils.Constants;
 import com.fixnow.app.utils.GoogleSignInHelper;
+import com.fixnow.app.utils.LocationHelper;
 import com.fixnow.app.utils.ThemePreferenceHelper;
 import com.fixnow.app.utils.UiMotionHelper;
 import com.google.android.material.button.MaterialButton;
@@ -51,10 +55,52 @@ public class ProfileActivity extends AppCompatActivity {
     private boolean hasPopulatedForm = false;
     private AlertDialog propertyDialog;
 
+    private double baseLat = 0.0;
+    private double baseLng = 0.0;
+    private String baseGeohash = "";
+    private String lastGpsResolvedAddress = "";
+    private boolean isGeocodingAddress = false;
+
     private final ActivityResultLauncher<String> avatarPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null && !isFinishing() && !isDestroyed()) {
                     viewModel.uploadAvatar(this, uri);
+                }
+            });
+
+    private final ActivityResultLauncher<String[]> gpsPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (LocationHelper.hasLocationPermission(this)) {
+                    fetchBaseAddressFromGps();
+                } else {
+                    FixNowToast.showWarning(this, R.string.perm_location_denied);
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> mapPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || result.getData() == null
+                        || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Intent data = result.getData();
+                String pickedAddr = data.getStringExtra(MapPickerActivity.RESULT_ADDRESS);
+                double pickedLat = data.getDoubleExtra(MapPickerActivity.RESULT_LAT, 0.0);
+                double pickedLng = data.getDoubleExtra(MapPickerActivity.RESULT_LNG, 0.0);
+                String pickedHash = data.getStringExtra(MapPickerActivity.RESULT_GEOHASH);
+                if (pickedAddr != null && !pickedAddr.trim().isEmpty()
+                        && MapPickerActivity.isValidCoords(pickedLat, pickedLng)) {
+                    String trimmed = pickedAddr.trim();
+                    baseLat = pickedLat;
+                    baseLng = pickedLng;
+                    baseGeohash = pickedHash != null ? pickedHash.trim() : "";
+                    lastGpsResolvedAddress = trimmed;
+                    binding.etProfileBaseAddress.setText(trimmed);
+                    binding.etProfileBaseAddress.setSelection(trimmed.length());
+                    updateCoordStatusLabel();
                 }
             });
 
@@ -84,6 +130,8 @@ public class ProfileActivity extends AppCompatActivity {
         UiMotionHelper.attachPressScale(binding.cardProfileLogout);
 
         binding.btnChangeAvatar.setOnClickListener(v -> avatarPickerLauncher.launch("image/*"));
+        binding.btnProfileUseGps.setOnClickListener(v -> handleUseGpsClicked());
+        binding.btnProfilePickMap.setOnClickListener(v -> openMapPickerForBaseAddress());
         binding.btnProfileAddProperty.setOnClickListener(v -> showPropertyEditorDialog(-1, null));
         binding.btnSaveProfile.setOnClickListener(v -> submitProfileSave());
 
@@ -232,6 +280,16 @@ public class ProfileActivity extends AppCompatActivity {
             binding.etProfileName.setText(name);
             binding.etProfilePhone.setText(user.getSoDienThoai() != null ? user.getSoDienThoai() : "");
             binding.etProfileBio.setText(user.getGioiThieu() != null ? user.getGioiThieu() : "");
+
+            String savedAddr = user.getDiaChiGoc() != null ? user.getDiaChiGoc().trim() : "";
+            binding.etProfileBaseAddress.setText(savedAddr);
+            baseLat = user.getViDo();
+            baseLng = user.getKinhDo();
+            baseGeohash = user.getGeohash() != null ? user.getGeohash().trim() : "";
+            if (!savedAddr.isEmpty() && user.hasValidBaseCoordinates()) {
+                lastGpsResolvedAddress = savedAddr;
+            }
+            updateCoordStatusLabel();
         }
     }
 
@@ -402,16 +460,78 @@ public class ProfileActivity extends AppCompatActivity {
         propertyDialog.show();
     }
 
+    private void handleUseGpsClicked() {
+        if (LocationHelper.hasLocationPermission(this)) {
+            fetchBaseAddressFromGps();
+        } else {
+            gpsPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+    }
+
+    private void openMapPickerForBaseAddress() {
+        String currentText = binding.etProfileBaseAddress.getText() != null
+                ? binding.etProfileBaseAddress.getText().toString().trim()
+                : "";
+        Intent intent = MapPickerActivity.createIntent(this, baseLat, baseLng, currentText);
+        mapPickerLauncher.launch(intent);
+        UiMotionHelper.applyForwardTransition(this);
+    }
+
+    private void fetchBaseAddressFromGps() {
+        binding.btnProfileUseGps.setEnabled(false);
+        binding.btnProfilePickMap.setEnabled(false);
+        binding.tvProfileCoordStatus.setText(R.string.base_address_fetching_gps);
+        LocationHelper.getCurrentLocation(this, (latitude, longitude, isFallback) -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            AddressGeocoderHelper.reverseGeocode(this, latitude, longitude, result -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                updateActionButtonsState();
+                baseLat = result.lat;
+                baseLng = result.lng;
+                baseGeohash = result.geohash;
+                lastGpsResolvedAddress = result.addressText;
+                binding.etProfileBaseAddress.setText(result.addressText);
+                binding.etProfileBaseAddress.setSelection(result.addressText.length());
+                updateCoordStatusLabel();
+            });
+        });
+    }
+
+    private void updateCoordStatusLabel() {
+        if (baseLat != 0.0 || baseLng != 0.0) {
+            binding.tvProfileCoordStatus.setText(String.format(
+                    Locale.US,
+                    getString(R.string.base_address_coord_ready),
+                    baseLat,
+                    baseLng
+            ));
+        } else {
+            binding.tvProfileCoordStatus.setText(R.string.base_address_coord_pending);
+        }
+    }
+
     private void updateActionButtonsState() {
         boolean hasProfile = viewModel.getUserProfile().getValue() != null;
         boolean loading = Boolean.TRUE.equals(viewModel.getIsLoading().getValue());
         boolean uploading = Boolean.TRUE.equals(viewModel.getIsUploadingAvatar().getValue());
-        boolean saving = Boolean.TRUE.equals(viewModel.getIsSaving().getValue());
+        boolean saving = Boolean.TRUE.equals(viewModel.getIsSaving().getValue()) || isGeocodingAddress;
         binding.btnChangeAvatar.setEnabled(hasProfile && !loading && !uploading && !saving);
+        binding.btnProfileUseGps.setEnabled(hasProfile && !loading && !uploading && !saving);
+        binding.btnProfilePickMap.setEnabled(hasProfile && !loading && !uploading && !saving);
         binding.btnSaveProfile.setEnabled(hasProfile && !loading && !uploading && !saving);
     }
 
     private void submitProfileSave() {
+        if (isGeocodingAddress) {
+            return;
+        }
         NguoiDung user = viewModel.getUserProfile().getValue();
         if (user != null && Constants.ROLE_THO.equals(user.getVaiTro())) {
             viewModel.setSelectedSkills(collectCheckedSkills());
@@ -419,7 +539,47 @@ public class ProfileActivity extends AppCompatActivity {
         String name = binding.etProfileName.getText() != null ? binding.etProfileName.getText().toString() : "";
         String phone = binding.etProfilePhone.getText() != null ? binding.etProfilePhone.getText().toString() : "";
         String bio = binding.etProfileBio.getText() != null ? binding.etProfileBio.getText().toString() : "";
-        viewModel.saveProfile(name, phone, bio);
+        String rawAddr = binding.etProfileBaseAddress.getText() != null
+                ? binding.etProfileBaseAddress.getText().toString().trim()
+                : "";
+
+        if (rawAddr.isEmpty()) {
+            baseLat = 0.0;
+            baseLng = 0.0;
+            baseGeohash = "";
+            lastGpsResolvedAddress = "";
+            viewModel.saveProfile(name, phone, bio, "", 0.0, 0.0, "");
+            return;
+        }
+
+        boolean needsForwardGeocode = !rawAddr.equals(lastGpsResolvedAddress) || (baseLat == 0.0 && baseLng == 0.0);
+        if (!needsForwardGeocode) {
+            viewModel.saveProfile(name, phone, bio, rawAddr, baseLat, baseLng, baseGeohash);
+            return;
+        }
+
+        isGeocodingAddress = true;
+        binding.progressSaveProfile.setVisibility(View.VISIBLE);
+        binding.btnSaveProfile.setText("");
+        updateActionButtonsState();
+
+        AddressGeocoderHelper.forwardGeocode(this, rawAddr, baseLat, baseLng, result -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            isGeocodingAddress = false;
+            binding.progressSaveProfile.setVisibility(View.GONE);
+            binding.btnSaveProfile.setText(R.string.profile_save_btn);
+            updateActionButtonsState();
+
+            baseLat = result.lat;
+            baseLng = result.lng;
+            baseGeohash = result.geohash;
+            lastGpsResolvedAddress = result.addressText;
+            updateCoordStatusLabel();
+
+            viewModel.saveProfile(name, phone, bio, result.addressText, baseLat, baseLng, baseGeohash);
+        });
     }
 
     @Override

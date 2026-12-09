@@ -40,6 +40,10 @@ public class CustomerMainViewModelTest {
         Exception profileError;
         List<NhaTro> addPropertyResult;
         Exception addPropertyError;
+        String lastBaseAddress;
+        double lastBaseLat;
+        double lastBaseLng;
+        Exception baseAddressError;
 
         FakeAuthRepository() {
             super(null, null);
@@ -66,6 +70,18 @@ public class CustomerMainViewModelTest {
                 callback.onError(addPropertyError);
             } else {
                 callback.onSuccess(addPropertyResult);
+            }
+        }
+
+        @Override
+        public void updateBaseAddress(String uid, String diaChiGoc, double viDo, double kinhDo, String geohash, Callback<Void> callback) {
+            lastBaseAddress = diaChiGoc;
+            lastBaseLat = viDo;
+            lastBaseLng = kinhDo;
+            if (baseAddressError != null) {
+                callback.onError(baseAddressError);
+            } else {
+                callback.onSuccess(null);
             }
         }
 
@@ -326,5 +342,27 @@ public class CustomerMainViewModelTest {
 
         assertEquals(1, authRepo.logoutCalls);
         assertTrue(repairRepo.removedFlags.get(0).get());
+    }
+
+    @Test
+    public void testUpdateBaseAddressUpdatesProfileAndTriggersOnlineTechScan() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeRepairRepository repairRepo = new FakeRepairRepository();
+        FakeGeoTechnicianRepository geoRepo = new FakeGeoTechnicianRepository();
+
+        NguoiDung customer = new NguoiDung();
+        customer.setUid("cust_01");
+        customer.setVaiTro(Constants.ROLE_KHACH_HANG);
+        authRepo.profileToReturn = customer;
+
+        CustomerMainViewModel vm = new CustomerMainViewModel(authRepo, repairRepo, geoRepo);
+        vm.loadUserProfile();
+
+        vm.updateBaseAddress("  144 Xuân Thủy, Cầu Giấy  ", 21.0368, 105.7825, "w7er");
+        assertEquals("144 Xuân Thủy, Cầu Giấy", authRepo.lastBaseAddress);
+        assertEquals("144 Xuân Thủy, Cầu Giấy", vm.getUserProfile().getValue().getDiaChiGoc());
+        assertEquals(21.0368, vm.getUserProfile().getValue().getViDo(), 0.0001);
+        assertEquals(1, geoRepo.nearbyOnlineCalls);
+        assertEquals("Đã cập nhật địa chỉ gốc", vm.getToastMessage().getValue());
     }
 }

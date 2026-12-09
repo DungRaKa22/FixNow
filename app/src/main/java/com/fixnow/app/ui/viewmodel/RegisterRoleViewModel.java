@@ -133,12 +133,27 @@ public class RegisterRoleViewModel extends ViewModel {
                          List<String> skills,
                          String propName,
                          String propAddress) {
+        register(fullName, phone, email, password, skills, propName, propAddress, "", 0.0, 0.0, "");
+    }
+
+    public void register(String fullName,
+                         String phone,
+                         String email,
+                         String password,
+                         List<String> skills,
+                         String propName,
+                         String propAddress,
+                         @Nullable String baseAddress,
+                         double baseLat,
+                         double baseLng,
+                         @Nullable String baseGeohash) {
         String trimmedFullName = fullName != null ? fullName.trim() : "";
         String trimmedPhone = phone != null ? phone.trim() : "";
         String trimmedEmail = email != null ? email.trim() : "";
         String rawPassword = password != null ? password : "";
         String trimmedPropName = propName != null ? propName.trim() : "";
         String trimmedPropAddr = propAddress != null ? propAddress.trim() : "";
+        String sanitizedBaseAddr = AuthRepository.sanitizeBaseAddress(baseAddress);
 
         clearErrors();
 
@@ -173,6 +188,21 @@ public class RegisterRoleViewModel extends ViewModel {
         NguoiDung profile = new NguoiDung();
         profile.setHoTen(AuthRepository.sanitizeDisplayName(trimmedFullName));
         profile.setSoDienThoai(trimmedPhone);
+        profile.setDiaChiGoc(sanitizedBaseAddr);
+        if (!Double.isNaN(baseLat) && !Double.isNaN(baseLng)
+                && baseLat >= -90.0 && baseLat <= 90.0
+                && baseLng >= -180.0 && baseLng <= 180.0
+                && (baseLat != 0.0 || baseLng != 0.0)) {
+            profile.setViDo(baseLat);
+            profile.setKinhDo(baseLng);
+            String cleanHash = baseGeohash != null ? baseGeohash.trim() : "";
+            profile.setGeohash(cleanHash.length() > 20 ? cleanHash.substring(0, 20) : cleanHash);
+        } else {
+            profile.setViDo(0.0);
+            profile.setKinhDo(0.0);
+            profile.setGeohash("");
+        }
+
         if (googleMode) {
             profile.setAnhDaiDien(AuthRepository.sanitizeAvatarUrl(prefillAvatarUrl));
         } else {
@@ -200,10 +230,17 @@ public class RegisterRoleViewModel extends ViewModel {
             String safePropName = trimmedPropName.length() > 100
                     ? trimmedPropName.substring(0, 100)
                     : trimmedPropName;
-            String safePropAddr = trimmedPropAddr.length() > 300
-                    ? trimmedPropAddr.substring(0, 300)
-                    : trimmedPropAddr;
-            NhaTro nhaTro = new NhaTro(safePropName, safePropAddr, 0.0, 0.0, "");
+            String effectivePropAddr = trimmedPropAddr.isEmpty() ? sanitizedBaseAddr : trimmedPropAddr;
+            String safePropAddr = effectivePropAddr.length() > 300
+                    ? effectivePropAddr.substring(0, 300)
+                    : effectivePropAddr;
+            double propLat = (trimmedPropAddr.isEmpty() || trimmedPropAddr.equals(sanitizedBaseAddr))
+                    ? profile.getViDo() : 0.0;
+            double propLng = (trimmedPropAddr.isEmpty() || trimmedPropAddr.equals(sanitizedBaseAddr))
+                    ? profile.getKinhDo() : 0.0;
+            String propHash = (propLat != 0.0 || propLng != 0.0) && profile.getGeohash() != null
+                    ? profile.getGeohash() : "";
+            NhaTro nhaTro = new NhaTro(safePropName, safePropAddr, propLat, propLng, propHash);
             profile.setDanhSachNhaTro(Collections.singletonList(nhaTro));
         } else {
             profile.setVaiTro(Constants.ROLE_KHACH_HANG);

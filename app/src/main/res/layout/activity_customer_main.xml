@@ -65,11 +65,14 @@
                     android:layout_marginTop="8dp"
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/bg_pill_primary_tonal"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="10dp"
                     android:paddingTop="5dp"
-                    android:paddingEnd="12dp"
+                    android:paddingEnd="10dp"
                     android:paddingBottom="5dp"
                     app:layout_constrainedWidth="true"
                     app:layout_constraintEnd_toStartOf="@id/flNotificationBell"
@@ -91,10 +94,18 @@
                         android:layout_marginStart="6dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="Xuân Thủy, Cầu Giấy, Hà Nội"
+                        android:text="@string/base_address_tap_to_set"
                         android:textColor="@color/primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/base_address_dialog_title"
+                        android:src="@drawable/ic_edit"
+                        app:tint="@color/primary" />
                 </LinearLayout>
 
                 <!-- Notification Bell Button with Live Unread Red Dot -->

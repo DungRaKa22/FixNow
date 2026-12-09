@@ -6,8 +6,9 @@ rules_version = '2';
 //
 // Collection: nguoi_dung/{userId} (userId == request.auth.uid)
 //   uid, hoTen, email, soDienThoai, anhDaiDien?, vaiTro, trangThaiTrucTuyen,
-//   kyNang, gioiThieu?, viDo, kinhDo, geohash?, diemDanhGia, soDonHoanThanh,
-//   danhSachNhaTro, ngayTao
+//   kyNang, gioiThieu?, viDo, kinhDo, geohash?, diaChiGoc?, diemDanhGia,
+//   soDonHoanThanh, danhSachNhaTro, ngayTao
+//   - diaChiGoc: string | null (optional/nullable, <= 300 chars)
 //
 // Collection: yeu_cau_sua_chua/{requestId}
 //   maYeuCau, maKhachHang, tenKhachHang, soDienThoaiKhach?, chuyenMon,
@@ -150,7 +151,7 @@ service cloud.firestore {
     }
 
     function isValidUser(data, userId) {
-      return data.keys().size() <= 16 &&
+      return data.keys().size() <= 17 &&
         data.uid == userId &&
         isStr(data.hoTen, 1, 100) &&
         isValidEmail(data.email) &&
@@ -164,6 +165,7 @@ service cloud.firestore {
         isOptStr(data, 'gioiThieu', 1000) &&
         isLat(data.viDo) && isLng(data.kinhDo) &&
         isOptStr(data, 'geohash', 20) &&
+        isOptStr(data, 'diaChiGoc', 300) &&
         data.diemDanhGia is number && data.diemDanhGia >= 0.0 && data.diemDanhGia <= 5.0 &&
         data.soDonHoanThanh is int && data.soDonHoanThanh >= 0 &&
         data.danhSachNhaTro is list && data.danhSachNhaTro.size() <= 50 &&
@@ -277,10 +279,10 @@ service cloud.firestore {
          resource.data.uid == request.auth.uid &&
          affected.hasOnly([
            'danhSachNhaTro', 'trangThaiTrucTuyen', 'viDo', 'kinhDo', 'geohash',
-           'hoTen', 'soDienThoai', 'anhDaiDien', 'gioiThieu', 'kyNang'
+           'diaChiGoc', 'hoTen', 'soDienThoai', 'anhDaiDien', 'gioiThieu', 'kyNang'
          ]) &&
          (!affected.hasAny(['danhSachNhaTro']) || resource.data.vaiTro == 'CHU_TRO') &&
-         (!affected.hasAny(['trangThaiTrucTuyen', 'viDo', 'kinhDo', 'geohash', 'kyNang']) ||
+         (!affected.hasAny(['trangThaiTrucTuyen', 'kyNang']) ||
           resource.data.vaiTro == 'THO'))
         ||
         // 2. Cross-user rating & completed-job counter update during job review transaction

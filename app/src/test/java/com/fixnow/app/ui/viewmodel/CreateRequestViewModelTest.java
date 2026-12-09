@@ -418,4 +418,74 @@ public class CreateRequestViewModelTest {
         assertEquals("", repairRepo.capturedRequest.getVideoUrl());
         assertTrue(emittedToasts.contains("Tải video không thành công, tiếp tục đăng đơn..."));
     }
+
+    @Test
+    public void testSubmitRequestHandlesImageCompressorErrorWithoutHanging() {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeRepairRepository repairRepo = new FakeRepairRepository();
+        TrackingInlineExecutorService executor = new TrackingInlineExecutorService();
+
+        CreateRequestViewModel vm = new CreateRequestViewModel(
+                authRepo,
+                repairRepo,
+                (b64, d, cb) -> {},
+                (ctx, uri) -> "b64",
+                (ctx, uri) -> {
+                    throw new OutOfMemoryError("Simulated OOM during image decode");
+                },
+                (file, cb) -> {},
+                executor
+        ) {
+            @Override
+            protected boolean hasSelectedImage(@Nullable Uri imageUri) {
+                return true;
+            }
+        };
+
+        vm.submitRequest(null, null, "Chập điện ổ cắm", "144 Xuân Thủy", 21.03, 105.79, Constants.CAT_DIEN);
+
+        assertFalse(Boolean.TRUE.equals(vm.getIsSubmitting().getValue()));
+        assertEquals(1, repairRepo.createCalls);
+        assertEquals("req_new_1", vm.getCreatedRequestId().getValue());
+    }
+
+    @Test
+    public void testSubmitRequestStalledFirestoreWriteTimesOutAndStopsSpinner() throws Exception {
+        FakeAuthRepository authRepo = new FakeAuthRepository();
+        FakeRepairRepository stalledRepairRepo = new FakeRepairRepository() {
+            @Override
+            public void createRepairRequest(YeuCauSuaChua request, Callback<String> callback) {
+                createCalls++;
+                capturedRequest = request;
+                // Deliberately never invokes callback (simulates offline/stalled gRPC write)
+            }
+        };
+        TrackingInlineExecutorService executor = new TrackingInlineExecutorService();
+
+        CreateRequestViewModel vm = new CreateRequestViewModel(
+                authRepo,
+                stalledRepairRepo,
+                (b64, d, cb) -> {},
+                (ctx, uri) -> "b64",
+                (ctx, uri) -> null,
+                (file, cb) -> {},
+                executor
+        );
+        vm.setFirestoreTimeoutMsForTest(80L);
+
+        vm.submitRequest(null, null, "Mất điện phòng ngủ", "144 Xuân Thủy", Double.NaN, Double.NaN, Constants.CAT_DIEN);
+        assertTrue(Boolean.TRUE.equals(vm.getIsSubmitting().getValue()));
+
+        // Wait briefly for timeout guard to fire
+        long deadline = System.currentTimeMillis() + 1500L;
+        while (Boolean.TRUE.equals(vm.getIsSubmitting().getValue()) && System.currentTimeMillis() < deadline) {
+            Thread.sleep(20L);
+        }
+
+        assertFalse("Spinner must stop on timeout", Boolean.TRUE.equals(vm.getIsSubmitting().getValue()));
+        assertNotNull(vm.getToastMessage().getValue());
+        assertTrue(vm.getToastMessage().getValue().contains("quá lâu"));
+        assertEquals(21.036237, stalledRepairRepo.capturedRequest.getViDo(), 0.001);
+        vm.onCleared();
+    }
 }

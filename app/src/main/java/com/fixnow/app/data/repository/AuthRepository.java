@@ -211,6 +211,8 @@ public class AuthRepository {
                         String uid = user.getUid();
                         profile.setUid(uid);
                         profile.setEmail(email);
+                        profile.setDiaChiGoc(sanitizeBaseAddress(profile.getDiaChiGoc()));
+                        normalizeBaseCoordinates(profile);
                         if (profile.getNgayTao() == 0) {
                             profile.setNgayTao(System.currentTimeMillis());
                         }
@@ -403,6 +405,8 @@ public class AuthRepository {
         profile.setHoTen(sanitizedName);
         profile.setSoDienThoai(sanitizedPhone);
         profile.setAnhDaiDien(finalAvatar);
+        profile.setDiaChiGoc(sanitizeBaseAddress(profile.getDiaChiGoc()));
+        normalizeBaseCoordinates(profile);
         profile.setTrangThaiTrucTuyen(Constants.ROLE_THO.equals(role));
         profile.setDiemDanhGia(0.0);
         profile.setSoDonHoanThanh(0);
@@ -558,11 +562,47 @@ public class AuthRepository {
                                                             @Nullable String anhDaiDien,
                                                             @Nullable List<String> kyNang,
                                                             @Nullable List<NhaTro> danhSachNhaTro) {
+        return buildProfileUpdateMap(
+                role, hoTen, soDienThoai, gioiThieu, anhDaiDien, kyNang, danhSachNhaTro,
+                null, null, null, null
+        );
+    }
+
+    public static Map<String, Object> buildProfileUpdateMap(String role,
+                                                            String hoTen,
+                                                            String soDienThoai,
+                                                            String gioiThieu,
+                                                            @Nullable String anhDaiDien,
+                                                            @Nullable List<String> kyNang,
+                                                            @Nullable List<NhaTro> danhSachNhaTro,
+                                                            @Nullable String diaChiGoc,
+                                                            @Nullable Double viDo,
+                                                            @Nullable Double kinhDo,
+                                                            @Nullable String geohash) {
         Map<String, Object> updates = new HashMap<>();
         updates.put("hoTen", hoTen != null ? hoTen.trim() : "");
         updates.put("soDienThoai", soDienThoai != null ? soDienThoai.trim() : "");
         updates.put("gioiThieu", gioiThieu != null ? gioiThieu.trim() : "");
         updates.put("anhDaiDien", anhDaiDien != null ? anhDaiDien.trim() : "");
+
+        if (diaChiGoc != null) {
+            updates.put("diaChiGoc", sanitizeBaseAddress(diaChiGoc));
+        }
+        if (viDo != null && kinhDo != null && isValidCoordinateBounds(viDo, kinhDo)) {
+            if (viDo != 0.0 || kinhDo != 0.0) {
+                updates.put("viDo", viDo);
+                updates.put("kinhDo", kinhDo);
+                String normalizedHash = geohash != null ? geohash.trim() : "";
+                if (normalizedHash.isEmpty()) {
+                    normalizedHash = RepairRepository.computeGeoHash(viDo, kinhDo);
+                }
+                updates.put("geohash", normalizedHash.length() > 20 ? normalizedHash.substring(0, 20) : normalizedHash);
+            } else {
+                updates.put("viDo", 0.0);
+                updates.put("kinhDo", 0.0);
+                updates.put("geohash", "");
+            }
+        }
 
         if (Constants.ROLE_THO.equals(role)) {
             List<String> normalizedSkills = normalizeSkillsForRole(kyNang);
@@ -586,6 +626,53 @@ public class AuthRepository {
         return updates;
     }
 
+    public static Map<String, Object> buildBaseAddressUpdateMap(@Nullable String diaChiGoc,
+                                                                double viDo,
+                                                                double kinhDo,
+                                                                @Nullable String geohash) {
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("diaChiGoc", sanitizeBaseAddress(diaChiGoc));
+        if (isValidCoordinateBounds(viDo, kinhDo) && (viDo != 0.0 || kinhDo != 0.0)) {
+            updates.put("viDo", viDo);
+            updates.put("kinhDo", kinhDo);
+            String normalizedHash = geohash != null ? geohash.trim() : "";
+            if (normalizedHash.isEmpty()) {
+                normalizedHash = RepairRepository.computeGeoHash(viDo, kinhDo);
+            }
+            updates.put("geohash", normalizedHash.length() > 20 ? normalizedHash.substring(0, 20) : normalizedHash);
+        } else {
+            updates.put("viDo", 0.0);
+            updates.put("kinhDo", 0.0);
+            updates.put("geohash", "");
+        }
+        return updates;
+    }
+
+    public void updateBaseAddress(String uid,
+                                  @Nullable String diaChiGoc,
+                                  double viDo,
+                                  double kinhDo,
+                                  @Nullable String geohash,
+                                  Callback<Void> callback) {
+        if (callback == null) {
+            return;
+        }
+        if (uid == null || uid.trim().isEmpty()) {
+            callback.onError(new IllegalArgumentException("Uid người dùng không hợp lệ"));
+            return;
+        }
+        if (firestore == null) {
+            callback.onError(new IllegalStateException("Cơ sở dữ liệu chưa sẵn sàng"));
+            return;
+        }
+        Map<String, Object> updates = buildBaseAddressUpdateMap(diaChiGoc, viDo, kinhDo, geohash);
+        firestore.collection(Constants.COLLECTION_NGUOI_DUNG)
+                .document(uid)
+                .update(updates)
+                .addOnSuccessListener(aVoid -> callback.onSuccess(null))
+                .addOnFailureListener(callback::onError);
+    }
+
     public void updateUserProfile(String uid,
                                   String role,
                                   String hoTen,
@@ -595,6 +682,25 @@ public class AuthRepository {
                                   @Nullable List<String> kyNang,
                                   @Nullable List<NhaTro> danhSachNhaTro,
                                   Callback<Void> callback) {
+        updateUserProfile(
+                uid, role, hoTen, soDienThoai, gioiThieu, anhDaiDien, kyNang, danhSachNhaTro,
+                null, null, null, null, callback
+        );
+    }
+
+    public void updateUserProfile(String uid,
+                                  String role,
+                                  String hoTen,
+                                  String soDienThoai,
+                                  String gioiThieu,
+                                  @Nullable String anhDaiDien,
+                                  @Nullable List<String> kyNang,
+                                  @Nullable List<NhaTro> danhSachNhaTro,
+                                  @Nullable String diaChiGoc,
+                                  @Nullable Double viDo,
+                                  @Nullable Double kinhDo,
+                                  @Nullable String geohash,
+                                  Callback<Void> callback) {
         if (callback == null) {
             return;
         }
@@ -603,7 +709,8 @@ public class AuthRepository {
             return;
         }
         Map<String, Object> updates = buildProfileUpdateMap(
-                role, hoTen, soDienThoai, gioiThieu, anhDaiDien, kyNang, danhSachNhaTro
+                role, hoTen, soDienThoai, gioiThieu, anhDaiDien, kyNang, danhSachNhaTro,
+                diaChiGoc, viDo, kinhDo, geohash
         );
         firestore.collection(Constants.COLLECTION_NGUOI_DUNG)
                 .document(uid)
@@ -628,6 +735,40 @@ public class AuthRepository {
             return trimmed;
         }
         return "";
+    }
+
+    @NonNull
+    public static String sanitizeBaseAddress(@Nullable String rawAddress) {
+        if (rawAddress == null) {
+            return "";
+        }
+        String trimmed = rawAddress.trim();
+        if (trimmed.length() > 300) {
+            return trimmed.substring(0, 300);
+        }
+        return trimmed;
+    }
+
+    private static boolean isValidCoordinateBounds(double lat, double lng) {
+        return !Double.isNaN(lat) && !Double.isNaN(lng)
+                && lat >= -90.0 && lat <= 90.0
+                && lng >= -180.0 && lng <= 180.0;
+    }
+
+    private static void normalizeBaseCoordinates(@NonNull NguoiDung profile) {
+        double lat = profile.getViDo();
+        double lng = profile.getKinhDo();
+        if (isValidCoordinateBounds(lat, lng) && (lat != 0.0 || lng != 0.0)) {
+            String hash = profile.getGeohash() != null ? profile.getGeohash().trim() : "";
+            if (hash.isEmpty()) {
+                hash = RepairRepository.computeGeoHash(lat, lng);
+            }
+            profile.setGeohash(hash.length() > 20 ? hash.substring(0, 20) : hash);
+        } else {
+            profile.setViDo(0.0);
+            profile.setKinhDo(0.0);
+            profile.setGeohash("");
+        }
     }
 
     @NonNull

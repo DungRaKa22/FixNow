@@ -1,0 +1,37 @@
+# ==============================================================================
+# FixNow Android - Mẫu cấu hình môi trường cục bộ (local.properties.example)
+# ==============================================================================
+# Hướng dẫn:
+# 1. Mở thư mục dự án trong Android Studio để IDE tự tạo tệp `local.properties`
+#    với đường dẫn `sdk.dir` của máy bạn.
+# 2. (Tùy chọn) Sao chép các dòng cấu hình bên dưới vào tệp `local.properties`
+#    nếu bạn muốn tự biên dịch kèm khóa API thực tế hoặc ký bản Release.
+# 3. Nếu không cấu hình các khóa tùy chọn này, dự án VẪN BIÊN DỊCH và CHẠY ĐƯỢC
+#    bình thường (Vision AI tự động chuyển sang tầng dự phòng nội bộ).
+# ==============================================================================
+
+# Đường dẫn Android SDK trên máy (Android Studio tự điền)
+# Ví dụ Windows: sdk.dir=C\:\\Users\\<TenNguoiDung>\\AppData\\Local\\Android\\Sdk
+# Ví dụ macOS:   sdk.dir=/Users/<TenNguoiDung>/Library/Android/sdk
+sdk.dir=YOUR_ANDROID_SDK_PATH
+
+# --- Vision AI (Tùy chọn) ---
+# Khóa Google AI Studio cho Gemini Vision (tầng ưu tiên 1)
+GEMINI_API_KEY=
+
+# Khóa OpenAI cho GPT-4o-mini Vision (tầng dự phòng 2, có thể để trống)
+OPENAI_API_KEY=
+
+# --- Cloudinary Upload ảnh/video không cần máy chủ (Tùy chọn) ---
+CLOUDINARY_CLOUD_NAME=fixnow
+CLOUDINARY_UPLOAD_PRESET=fixnow_unsigned
+
+# --- Google Sign-In (Tùy chọn) ---
+# Mặc định ứng dụng tự đọc `default_web_client_id` từ app/google-services.json
+GOOGLE_WEB_CLIENT_ID=
+
+# --- Ký số APK Release (Tùy chọn, chỉ cần khi tự build bản Release đã ký) ---
+# RELEASE_STORE_FILE=keystore/fixnow-release.jks
+# RELEASE_KEY_ALIAS=fixnow_release
+# RELEASE_STORE_PASSWORD=
+# RELEASE_KEY_PASSWORD=

@@ -50,6 +50,42 @@
     <string name="tech_banner_assigned_msg">Đơn #%1$s tại %2$s đang chờ bạn di chuyển tới.</string>
     <string name="tech_banner_assigned_action">Mở đơn ngay</string>
     <string name="tech_drag_hint">Kéo lên để xem thêm đơn</string>
+    <string name="tech_nav_active_job">Đơn đang làm</string>
+    <string name="tech_nav_income">Thu nhập</string>
+    <string name="tech_no_active_job_hint">Hiện chưa có đơn sửa chữa nào đang thực hiện</string>
+    <string name="tech_status_card_online_title">Đang trực tuyến nhận đơn</string>
+    <string name="tech_status_card_offline_title">Đang ngoại tuyến</string>
+    <string name="tech_rescan_radar_btn">Quét lại đơn quanh 5km</string>
+    <string name="tech_nearby_section_title">Đơn chờ báo giá gần bạn</string>
+    <string name="tech_map_section_title">Bản đồ Radar 5km</string>
+    <string name="tech_map_recenter_btn">Định vị GPS</string>
+
+    <!-- Base Address (All 3 Roles) -->
+    <string name="base_address_label">Địa chỉ gốc</string>
+    <string name="base_address_label_optional">Địa chỉ gốc (tùy chọn)</string>
+    <string name="base_address_register_hint">Địa chỉ gốc (tùy chọn — giúp tìm thợ/đơn gần bạn)</string>
+    <string name="base_address_profile_hint">Địa chỉ gốc (nhập tay hoặc lấy từ GPS)</string>
+    <string name="base_address_hint">Ví dụ: 144 Xuân Thủy, Cầu Giấy, Hà Nội</string>
+    <string name="base_address_use_gps">Lấy địa chỉ từ GPS hiện tại</string>
+    <string name="base_address_tap_to_set">Chạm để đặt địa chỉ gốc</string>
+    <string name="base_address_tech_tap_to_set">Chạm để đặt địa chỉ gốc hoạt động</string>
+    <string name="base_address_dialog_title">Cập nhật địa chỉ gốc</string>
+    <string name="base_address_dialog_subtitle">Dùng để định vị khu vực hoạt động mặc định và quét thợ/đơn quanh bán kính 5km.</string>
+    <string name="base_address_dialog_save">Lưu địa chỉ</string>
+    <string name="base_address_coord_ready">✓ Đã gắn tọa độ (%1$.4f, %2$.4f)</string>
+    <string name="base_address_coord_pending">Nhập tay, lấy từ GPS hoặc chấm trực tiếp trên bản đồ</string>
+    <string name="base_address_fetching_gps">Đang lấy vị trí GPS và giải mã địa chỉ...</string>
+    <string name="base_address_empty_error">Vui lòng nhập, lấy GPS hoặc chấm vị trí trên bản đồ</string>
+    <string name="base_address_saved_toast">Đã cập nhật địa chỉ gốc</string>
+    <string name="base_address_use_gps_short">Lấy GPS</string>
+    <string name="base_address_pick_map">Chấm trên bản đồ</string>
+    <string name="map_picker_title">Chọn vị trí trên bản đồ</string>
+    <string name="map_picker_search_hint">Tìm đường, phường, quận để di chuyển tới...</string>
+    <string name="map_picker_search_btn">Tìm</string>
+    <string name="map_picker_hint_drag">Chạm hoặc kéo bản đồ để đặt ghim đúng vị trí</string>
+    <string name="map_picker_resolving">Đang lấy địa chỉ tại điểm ghim...</string>
+    <string name="map_picker_confirm_btn">XÁC NHẬN VỊ TRÍ NÀY</string>
+    <string name="map_picker_not_found">Không tìm thấy địa điểm này, hãy thử nhập rõ hơn</string>
 
     <!-- Technician Quote & Progress -->
     <string name="tech_quote_job_missing">Không tìm thấy dữ liệu yêu cầu</string>

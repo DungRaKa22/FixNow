@@ -20,6 +20,7 @@ import com.fixnow.app.data.remote.media.MediaCompressor;
 import com.fixnow.app.data.repository.AuthRepository;
 import com.fixnow.app.data.repository.RepairRepository;
 import com.fixnow.app.utils.Constants;
+import com.fixnow.app.utils.LocationHelper;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,6 +28,10 @@ import java.util.Collections;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -70,6 +75,8 @@ public class CreateRequestViewModel extends ViewModel {
     private final MutableLiveData<String> addressError = new MutableLiveData<>();
 
     private final AtomicInteger imageGeneration = new AtomicInteger(0);
+    private final ScheduledExecutorService timeoutScheduler = Executors.newSingleThreadScheduledExecutor();
+    private long firestoreTimeoutMs = 25_000L;
     private boolean isPreloadingProfile = false;
 
     public CreateRequestViewModel() {
@@ -105,7 +112,7 @@ public class CreateRequestViewModel extends ViewModel {
                 },
                 CloudinaryUploader::uploadFile,
                 CloudinaryUploader::uploadVideo,
-                Executors.newSingleThreadExecutor()
+                Executors.newFixedThreadPool(2)
         );
     }
 
@@ -329,6 +336,10 @@ public class CreateRequestViewModel extends ViewModel {
             return;
         }
 
+        if (context != null) {
+            CloudinaryUploader.init(context);
+        }
+
         updateLiveData(isSubmitting, true);
 
         if (hasSelectedImage(imageUri)) {
@@ -357,7 +368,7 @@ public class CreateRequestViewModel extends ViewModel {
                             uploadVideoThenCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "", videoUri);
                         }
                     });
-                } catch (Exception e) {
+                } catch (Throwable e) {
                     updateLiveData(toastMessage, "Tải ảnh không thành công, tiếp tục đăng đơn...");
                     uploadVideoThenCreateRequest(trimmedDesc, trimmedAddress, lat, lng, preselectedCategory, "", videoUri);
                 }
@@ -393,7 +404,7 @@ public class CreateRequestViewModel extends ViewModel {
                         resolveProfileAndCreateRequest(description, address, lat, lng, preselectedCategory, imageUrl, "");
                     }
                 });
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 updateLiveData(toastMessage, "Tải video không thành công, tiếp tục đăng đơn...");
                 resolveProfileAndCreateRequest(description, address, lat, lng, preselectedCategory, imageUrl, "");
             }
@@ -420,20 +431,42 @@ public class CreateRequestViewModel extends ViewModel {
             return;
         }
 
-        authRepository.getCurrentUserProfile(new AuthRepository.Callback<NguoiDung>() {
-            @Override
-            public void onSuccess(NguoiDung user) {
-                if (user != null) {
-                    updateLiveData(userProfile, user);
-                }
-                createFirestoreRequest(user, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
-            }
-
-            @Override
-            public void onError(Exception exception) {
+        final AtomicBoolean profileDone = new AtomicBoolean(false);
+        final ScheduledFuture<?> profileTimeoutTask = scheduleGuard(Math.min(firestoreTimeoutMs, 10_000L), () -> {
+            if (profileDone.compareAndSet(false, true)) {
                 createFirestoreRequest(null, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
             }
         });
+
+        try {
+            authRepository.getCurrentUserProfile(new AuthRepository.Callback<NguoiDung>() {
+                @Override
+                public void onSuccess(NguoiDung user) {
+                    cancelQuietly(profileTimeoutTask);
+                    if (!profileDone.compareAndSet(false, true)) {
+                        return;
+                    }
+                    if (user != null) {
+                        updateLiveData(userProfile, user);
+                    }
+                    createFirestoreRequest(user, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
+                }
+
+                @Override
+                public void onError(Exception exception) {
+                    cancelQuietly(profileTimeoutTask);
+                    if (!profileDone.compareAndSet(false, true)) {
+                        return;
+                    }
+                    createFirestoreRequest(null, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
+                }
+            });
+        } catch (Throwable ignored) {
+            cancelQuietly(profileTimeoutTask);
+            if (profileDone.compareAndSet(false, true)) {
+                createFirestoreRequest(null, description, address, lat, lng, preselectedCategory, imageUrl, videoUrl);
+            }
+        }
     }
 
     private void createFirestoreRequest(@Nullable NguoiDung user,
@@ -444,60 +477,118 @@ public class CreateRequestViewModel extends ViewModel {
                                         @Nullable String preselectedCategory,
                                         String imageUrl,
                                         String videoUrl) {
-        YeuCauSuaChua req = new YeuCauSuaChua();
-        req.setMoTaSuCo(description);
-        req.setDiaChiText(address);
-        req.setViDo(lat);
-        req.setKinhDo(lng);
+        final AtomicBoolean submitDone = new AtomicBoolean(false);
+        ScheduledFuture<?> submitTimeoutTask = null;
+        try {
+            YeuCauSuaChua req = new YeuCauSuaChua();
+            req.setMoTaSuCo(description);
+            req.setDiaChiText(address);
 
-        if (imageUrl != null && !imageUrl.isEmpty()) {
-            req.setDanhSachAnh(Collections.singletonList(imageUrl));
-        }
-        req.setVideoUrl(videoUrl != null ? videoUrl : "");
+            double safeLat = isValidCoordinate(lat, -90.0, 90.0) ? lat : LocationHelper.DEFAULT_LAT;
+            double safeLng = isValidCoordinate(lng, -180.0, 180.0) ? lng : LocationHelper.DEFAULT_LNG;
+            req.setViDo(safeLat);
+            req.setKinhDo(safeLng);
 
-        KetQuaChanDoanAi currentAi = aiResult.getValue();
-        String aiCategory = (currentAi != null && currentAi.getCategoryCode() != null)
-                ? currentAi.getCategoryCode().trim()
-                : "";
-        if (currentAi != null) {
-            req.setChanDoanAi(currentAi);
-        }
-        if (!aiCategory.isEmpty()) {
-            req.setChuyenMon(aiCategory);
-        } else if (preselectedCategory != null && !preselectedCategory.trim().isEmpty()) {
-            req.setChuyenMon(preselectedCategory.trim());
-        } else {
-            req.setChuyenMon(Constants.CAT_GIA_DUNG);
-        }
+            if (imageUrl != null && !imageUrl.isEmpty()) {
+                req.setDanhSachAnh(Collections.singletonList(imageUrl));
+            }
+            req.setVideoUrl(videoUrl != null ? videoUrl : "");
 
-        String authUid = authRepository.getCurrentUserId();
-        String uid = (authUid != null && !authUid.trim().isEmpty()) ? authUid : "guest_user";
-        String customerName = (user != null && user.getHoTen() != null && !user.getHoTen().trim().isEmpty())
-                ? user.getHoTen().trim()
-                : "Khách hàng FixNow";
-        String customerPhone = (user != null && user.getSoDienThoai() != null && !user.getSoDienThoai().trim().isEmpty())
-                ? user.getSoDienThoai().trim()
-                : "";
-
-        RepairRepository.prepareRequestForSubmission(req, uid, customerName, customerPhone);
-
-        repairRepository.createRepairRequest(req, new RepairRepository.Callback<String>() {
-            @Override
-            public void onSuccess(String requestId) {
-                updateLiveData(isSubmitting, false);
-                updateLiveData(toastMessage, "Đăng yêu cầu thành công! Đang phát sóng tìm thợ...");
-                updateLiveData(createdRequestId, requestId);
+            KetQuaChanDoanAi currentAi = aiResult.getValue();
+            String aiCategory = (currentAi != null && currentAi.getCategoryCode() != null)
+                    ? currentAi.getCategoryCode().trim()
+                    : "";
+            if (currentAi != null) {
+                req.setChanDoanAi(currentAi);
+            }
+            if (!aiCategory.isEmpty()) {
+                req.setChuyenMon(aiCategory);
+            } else if (preselectedCategory != null && !preselectedCategory.trim().isEmpty()) {
+                req.setChuyenMon(preselectedCategory.trim());
+            } else {
+                req.setChuyenMon(Constants.CAT_GIA_DUNG);
             }
 
-            @Override
-            public void onError(Exception exception) {
+            String authUid = authRepository.getCurrentUserId();
+            String uid = (authUid != null && !authUid.trim().isEmpty()) ? authUid : "guest_user";
+            String customerName = (user != null && user.getHoTen() != null && !user.getHoTen().trim().isEmpty())
+                    ? user.getHoTen().trim()
+                    : "Khách hàng FixNow";
+            String customerPhone = (user != null && user.getSoDienThoai() != null && !user.getSoDienThoai().trim().isEmpty())
+                    ? user.getSoDienThoai().trim()
+                    : "";
+
+            RepairRepository.prepareRequestForSubmission(req, uid, customerName, customerPhone);
+
+            submitTimeoutTask = scheduleGuard(firestoreTimeoutMs, () -> {
+                if (submitDone.compareAndSet(false, true)) {
+                    updateLiveData(isSubmitting, false);
+                    updateLiveData(toastMessage, "Kết nối máy chủ quá lâu. Vui lòng kiểm tra mạng và thử lại!");
+                }
+            });
+            final ScheduledFuture<?> timeoutHandle = submitTimeoutTask;
+
+            repairRepository.createRepairRequest(req, new RepairRepository.Callback<String>() {
+                @Override
+                public void onSuccess(String requestId) {
+                    cancelQuietly(timeoutHandle);
+                    if (!submitDone.compareAndSet(false, true)) {
+                        return;
+                    }
+                    updateLiveData(isSubmitting, false);
+                    updateLiveData(toastMessage, "Đăng yêu cầu thành công! Đang phát sóng tìm thợ...");
+                    updateLiveData(createdRequestId, requestId);
+                }
+
+                @Override
+                public void onError(Exception exception) {
+                    cancelQuietly(timeoutHandle);
+                    if (!submitDone.compareAndSet(false, true)) {
+                        return;
+                    }
+                    updateLiveData(isSubmitting, false);
+                    String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
+                            ? exception.getMessage()
+                            : "Đăng đơn thất bại";
+                    updateLiveData(toastMessage, msg);
+                }
+            });
+        } catch (Throwable error) {
+            cancelQuietly(submitTimeoutTask);
+            if (submitDone.compareAndSet(false, true)) {
                 updateLiveData(isSubmitting, false);
-                String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
-                        ? exception.getMessage()
+                String msg = (error.getMessage() != null && !error.getMessage().trim().isEmpty())
+                        ? error.getMessage()
                         : "Đăng đơn thất bại";
                 updateLiveData(toastMessage, msg);
             }
-        });
+        }
+    }
+
+    void setFirestoreTimeoutMsForTest(long timeoutMs) {
+        this.firestoreTimeoutMs = Math.max(10L, timeoutMs);
+    }
+
+    private static boolean isValidCoordinate(double val, double min, double max) {
+        return !Double.isNaN(val) && !Double.isInfinite(val) && val >= min && val <= max;
+    }
+
+    @Nullable
+    private ScheduledFuture<?> scheduleGuard(long delayMs, @NonNull Runnable action) {
+        if (timeoutScheduler.isShutdown()) {
+            return null;
+        }
+        try {
+            return timeoutScheduler.schedule(action, delayMs, TimeUnit.MILLISECONDS);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void cancelQuietly(@Nullable ScheduledFuture<?> future) {
+        if (future != null) {
+            future.cancel(false);
+        }
     }
 
     protected boolean hasSelectedImage(@Nullable Uri imageUri) {
@@ -524,6 +615,7 @@ public class CreateRequestViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
+        timeoutScheduler.shutdownNow();
         if (backgroundExecutor instanceof ExecutorService) {
             ((ExecutorService) backgroundExecutor).shutdownNow();
         }

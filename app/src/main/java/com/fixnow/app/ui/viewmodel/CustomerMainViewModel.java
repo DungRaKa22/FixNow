@@ -163,6 +163,48 @@ public class CustomerMainViewModel extends ViewModel {
         updateLiveData(selectedProperty, property);
     }
 
+    public void updateBaseAddress(@Nullable String diaChiGoc,
+                                  double lat,
+                                  double lng,
+                                  @Nullable String geohash) {
+        String sanitizedAddr = AuthRepository.sanitizeBaseAddress(diaChiGoc);
+        if (sanitizedAddr.isEmpty()) {
+            updateLiveData(toastMessage, "Vui lòng nhập hoặc lấy địa chỉ từ GPS");
+            return;
+        }
+        String uid = getCurrentUserId();
+        if (uid == null || uid.trim().isEmpty()) {
+            updateLiveData(toastMessage, "Phiên đăng nhập không hợp lệ");
+            return;
+        }
+
+        authRepository.updateBaseAddress(uid, sanitizedAddr, lat, lng, geohash, new AuthRepository.Callback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                NguoiDung current = userProfile.getValue();
+                if (current != null) {
+                    current.setDiaChiGoc(sanitizedAddr);
+                    current.setViDo(lat);
+                    current.setKinhDo(lng);
+                    current.setGeohash(geohash != null ? geohash : "");
+                    updateLiveData(userProfile, current);
+                }
+                updateLiveData(toastMessage, "Đã cập nhật địa chỉ gốc");
+                if (lat != 0.0 || lng != 0.0) {
+                    loadNearbyOnlineTechnicians(lat, lng);
+                }
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                String msg = (exception != null && exception.getMessage() != null && !exception.getMessage().trim().isEmpty())
+                        ? exception.getMessage()
+                        : "Không thể lưu địa chỉ gốc";
+                updateLiveData(toastMessage, msg);
+            }
+        });
+    }
+
     public void addLandlordProperty(String name, String address, double lat, double lng) {
         String trimmedName = name != null ? name.trim() : "";
         String trimmedAddress = address != null ? address.trim() : "";
